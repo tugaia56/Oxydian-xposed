@@ -176,6 +176,10 @@ public class ModPacks {
                 || Constants.Packages.SYSTEM_UI.equals(packageName)) {
             mods.add(it.tugaia56.obsidian.xposed.hooks.settings.CouiSwitchMod.class);
         }
+        if (it.tugaia56.obsidian.xposed.hooks.plus.PlusPickerMod.PKG.equals(packageName)) {
+            mods.add(it.tugaia56.obsidian.xposed.hooks.plus.PlusPickerMod.class);   // Plus Messenger: finestra di scelta del colore
+            mods.add(it.tugaia56.obsidian.xposed.hooks.plus.PlusSaveThemeMod.class);   // Plus Messenger: copia del tema salvato
+        }
         if (it.tugaia56.obsidian.xposed.hooks.dialer.DialerKeypadMod.PKG.equals(packageName)) {
             mods.add(it.tugaia56.obsidian.xposed.hooks.dialer.DialerKeypadMod.class);   // Telefono Google: tasti del tastierino
         }
