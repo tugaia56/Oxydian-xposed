@@ -52,9 +52,6 @@ public class AppColorRemapMod extends XposedMods {
                 {0xFFF23433, ACC}, {0xFFFB6361, ACC}, {0xFFF4F4F5, ACC}, {0xFF222324, BTN},
                 {0xFFFAFAFB, ACC50}, {0xFF09BF5B, ACC}});   // i cerchi di "Fai di piu' con MEGA": accento trasparente
         ICONS.put("mega.privacy.android.app", new int[][]{{0xFF04101E, 0xFFFFFFFF}, {0xFF303233, 0xFFFFFFFF}});   // icone scure su + e cerchi: bianche
-        // Prime Video: freccia Amazon blu -> accento. Le barre quasi nere in alto e in basso (#010102) restano: quel colore
-        // non passa da nessuna chiamata Java di disegno che si intercetta (provato 2026-11-29)
-        MAP.put("com.amazon.avod.thirdpartyclient", new int[][]{{0xFF0070F0, ACC}});
         CARD.put("com.google.android.apps.weather", new int[]{0xFF871F21, 0xFF101319, 0xFF0E0E0E});
     }
 
