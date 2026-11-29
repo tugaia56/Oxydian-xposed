@@ -671,4 +671,10 @@
         <item>Dal basso in alto</item>
         <item>Radiale (dal centro)</item>
     </string-array>
+    <string-array name="sdm_style_entries">
+        <item>Originale</item>
+        <item>A - Con bordo</item>
+        <item>B - Grigio</item>
+        <item>C - Accento leggero</item>
+    </string-array>
 </resources>

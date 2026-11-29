@@ -1462,4 +1462,9 @@
         <item>Filled</item>
         <item>Dark with border</item>
     </string-array>
+    <string name="nav_sdmaid_summary">Bottom bar, cards and buttons</string>
+    <string name="sdm_note">In SD Maid pick the Material You theme style, tick SD Maid in LSPosed for Oxydian, then reopen it.</string>
+    <string name="sdm_bar_title">Bottom bar and cards</string>
+    <string name="sdm_buttons_title">Buttons</string>
+    <string name="sdm_applied">Saved: reopen SD Maid</string>
 </resources>

@@ -15,6 +15,7 @@
         <item>com.embermitre.pixolor.app</item>
         <item>mega.privacy.android.app</item>
         <item>org.telegram.plus</item>
+        <item>eu.darken.sdmse</item>
         <item>io.github.chsbuffer.revancedxposed</item>
         <item>com.dynamixsoftware.printershare</item>
         <item>com.google.android.contacts</item>
@@ -978,5 +979,11 @@
         <item>Top to bottom</item>
         <item>Bottom to top</item>
         <item>Radial (from the centre)</item>
+    </string-array>
+    <string-array name="sdm_style_entries">
+        <item>Original</item>
+        <item>A - Border</item>
+        <item>B - Grey</item>
+        <item>C - Light accent</item>
     </string-array>
 </resources>

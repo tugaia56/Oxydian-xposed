@@ -61,7 +61,12 @@ public class AppsFragment extends Fragment {
                         R.drawable.ic_recents,
                         getString(R.string.nav_launcher), getString(R.string.nav_launcher_summary),
                         () -> navigate(new LauncherFragment(), getString(R.string.nav_launcher)),
-                        0xFF009688, "launcher", "recenti", "recents", "task switcher", "multitasking")
+                        0xFF009688, "launcher", "recenti", "recents", "task switcher", "multitasking"),
+                new NavAdapter.NavItem(
+                        R.drawable.ic_settings,
+                        "SD Maid SE", getString(R.string.nav_sdmaid_summary),
+                        () -> navigate(new SdMaidFragment(), "SD Maid SE"),
+                        0xFF4CAF50, "sd maid", "pulizia", "cleaner", "barra", "bar", "pulsanti", "buttons", "bordo", "border")
         );
         ((RecyclerView) view).setAdapter(new NavAdapter(new java.util.ArrayList<>(
                 it.tugaia56.obsidian.ui.PureAndroidFilter.filter(requireContext(), items))));
