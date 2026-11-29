@@ -183,6 +183,9 @@ public class ModPacks {
         if (it.tugaia56.obsidian.xposed.hooks.printershare.PrinterShareMod.PKG.equals(packageName)) {
             mods.add(it.tugaia56.obsidian.xposed.hooks.printershare.PrinterShareMod.class);   // PrinterShare: scritte azzurre in accento
         }
+        if (it.tugaia56.obsidian.xposed.hooks.morphe.NexAlloyAppItalianMod.PKG.equals(packageName)) {
+            mods.add(it.tugaia56.obsidian.xposed.hooks.morphe.NexAlloyAppItalianMod.class);   // NexAlloy: nomi e descrizioni delle patch in italiano
+        }
         if (it.tugaia56.obsidian.xposed.hooks.dialer.DialerKeypadMod.PKG.equals(packageName)) {
             mods.add(it.tugaia56.obsidian.xposed.hooks.dialer.DialerKeypadMod.class);   // Telefono Google: tasti del tastierino
         }
