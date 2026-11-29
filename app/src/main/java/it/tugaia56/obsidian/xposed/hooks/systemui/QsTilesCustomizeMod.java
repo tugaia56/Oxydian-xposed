@@ -155,6 +155,7 @@ public class QsTilesCustomizeMod extends XposedMods {
     private static final String KEY_TILE_BORDER_COLOR  = "qs_tile_border_custom_color"; // "_use_accent" affiancata, stesso pattern di singleColorRow()
     private static final String KEY_ICON_BORDER_ON     = "qs_icon_border_enabled";
     private static final String KEY_ICON_BORDER_COLOR  = "qs_icon_border_custom_color";
+    private static final String KEY_TILE_BORDER_OFF_ONLY = "qs_tile_border_only_off";
     private static final float TILE_BORDER_WIDTH_DP = 1.5f; // stesso spessore di Bordo barra volume
     // Tono scuro nativo delle card larghe MAI attive (Torcia/Riavvia) — misurato via pixel-pick su
     // screenshot reale 2026-09-23 (RGB ~42,45,58) — usato per neutralizzare l'accento nativo sulle
@@ -590,6 +591,7 @@ public class QsTilesCustomizeMod extends XposedMods {
     private Integer mTileViewFlagActiveAttr;
 
     private boolean mTileBorderOn;
+    private boolean mTileBorderOffOnly;
     private int mTileBorderColor = it.tugaia56.obsidian.xposed.utils.AccentUtil.themeAccent(0xFF908DFF);
     private boolean mIconBorderOn;
     private int mIconBorderColor = it.tugaia56.obsidian.xposed.utils.AccentUtil.themeAccent(0xFF908DFF);
@@ -711,6 +713,7 @@ public class QsTilesCustomizeMod extends XposedMods {
                 ? appAccentColor() : Xprefs.getInt(KEY_TILE_BG_MEDIA_COLOR, 0x19FFFFFF);
 
         mTileBorderOn = Xprefs.getBoolean(KEY_TILE_BORDER_ON, false);
+        mTileBorderOffOnly = Xprefs.getBoolean(KEY_TILE_BORDER_OFF_ONLY, false);
         mTileBorderColor = Xprefs.getBoolean(KEY_TILE_BORDER_COLOR + "_use_accent", false)
                 ? appAccentColor() : Xprefs.getInt(KEY_TILE_BORDER_COLOR, it.tugaia56.obsidian.xposed.utils.AccentUtil.themeAccent(0xFF908DFF));
 
@@ -1411,6 +1414,7 @@ public class QsTilesCustomizeMod extends XposedMods {
                     // gemello in hookTileBgHighlight): restano 100% stock, pillola/ovale nativa.
                     boolean gBorderOn = gIcon ? mIconBorderOn : (mTileBorderOn && OWNER_TILE.equals(mGradientOwner.get(p.thisObject)));
                     if (!gBorderOn) return;
+                    if (!gIcon && mTileBorderOffOnly && isDrawableStateActive((Drawable) p.thisObject, lp)) return;
                     try {
                         android.graphics.Canvas canvas = (android.graphics.Canvas) p.args[0];
                         android.graphics.Rect bounds = gb;
@@ -1641,7 +1645,8 @@ public class QsTilesCustomizeMod extends XposedMods {
                             if (useOwnShape) drawShaped(canvas, bounds, fillPaint);
                             else canvas.drawRoundRect(bounds.left, bounds.top, bounds.right, bounds.bottom, radius, radius, fillPaint);
                         }
-                        if (borderOn) {
+                        if (borderOn && !(!bigCardIcon && mTileBorderOffOnly
+                                && isDrawableStateActive((Drawable) p.thisObject, lp))) {
                             float strokeWidth = tileBorderWidthPx();
                             float inset = strokeWidth / 2f;
                             android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);

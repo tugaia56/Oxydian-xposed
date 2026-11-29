@@ -1128,6 +1128,8 @@
     <string name="qs_tiles_bg_active_accent_summary">Warna selalu mengikuti aksen saat ini, diperbarui otomatis jika Anda mengubahnya</string>
     <string name="qs_tiles_border_title">Bingkai ubin</string>
     <string name="qs_tiles_border_summary">Bingkai berwarna di sekeliling ubin besar, ubin kecil, penggeser, dan Media</string>
+    <string name="qs_tiles_border_off_only_title">Garis tepi hanya pada tombol mati</string>
+    <string name="qs_tiles_border_off_only_summary">Tombol yang aktif tanpa garis tepi</string>
     <string name="qs_tiles_border_color_title">Warna bingkai</string>
     <string name="qs_tiles_shape_title">Bentuk ubin</string>
     <string name="qs_tiles_shape_summary">Hanya mengubah bentuk ubin kecil (segi delapan, elips, dll.) — untuk mewarnai isian, latar “Ubin kecil” di atas juga harus aktif</string>

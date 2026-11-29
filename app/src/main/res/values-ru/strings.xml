@@ -1128,6 +1128,8 @@
     <string name="qs_tiles_bg_active_accent_summary">Цвет всегда следует текущему акценту и обновляется автоматически при его смене</string>
     <string name="qs_tiles_border_title">Рамка плитки</string>
     <string name="qs_tiles_border_summary">Цветная рамка вокруг больших и малых плиток, ползунков и медиа</string>
+    <string name="qs_tiles_border_off_only_title">Рамка только у выключенных кнопок</string>
+    <string name="qs_tiles_border_off_only_summary">Включённые кнопки без рамки</string>
     <string name="qs_tiles_border_color_title">Цвет рамки</string>
     <string name="qs_tiles_shape_title">Форма плитки</string>
     <string name="qs_tiles_shape_summary">Меняет форму только малых плиток (восьмиугольник, эллипс и т. д.) — чтобы закрасить заливку, выше также должен быть включён фон «Малые плитки»</string>

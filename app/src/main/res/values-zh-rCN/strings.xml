@@ -1128,6 +1128,8 @@
     <string name="qs_tiles_bg_active_accent_summary">颜色始终跟随当前强调色，更改后会自动更新</string>
     <string name="qs_tiles_border_title">磁贴边框</string>
     <string name="qs_tiles_border_summary">为大磁贴、小磁贴、滑块和媒体添加彩色边框</string>
+    <string name="qs_tiles_border_off_only_title">仅未开启的按钮显示边框</string>
+    <string name="qs_tiles_border_off_only_summary">已开启的按钮无边框</string>
     <string name="qs_tiles_border_color_title">边框颜色</string>
     <string name="qs_tiles_shape_title">磁贴形状</string>
     <string name="qs_tiles_shape_summary">仅更改小磁贴的形状（八边形、椭圆等）— 若要为填充上色，还需开启上方的“小磁贴”背景</string>

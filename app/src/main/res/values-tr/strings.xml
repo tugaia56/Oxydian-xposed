@@ -1128,6 +1128,8 @@
     <string name="qs_tiles_bg_active_accent_summary">Renk her zaman geçerli vurguyu izler, değiştirirseniz otomatik güncellenir</string>
     <string name="qs_tiles_border_title">Kutucuk kenarlığı</string>
     <string name="qs_tiles_border_summary">Büyük kutucukların, küçük kutucukların, kaydırıcıların ve Medya\'nın çevresinde renkli kenarlık</string>
+    <string name="qs_tiles_border_off_only_title">Kenarlık yalnızca kapalı düğmelerde</string>
+    <string name="qs_tiles_border_off_only_summary">Açık düğmelerde kenarlık olmaz</string>
     <string name="qs_tiles_border_color_title">Kenarlık rengi</string>
     <string name="qs_tiles_shape_title">Kutucuk şekli</string>
     <string name="qs_tiles_shape_summary">Yalnızca küçük kutucukların şeklini değiştirir (sekizgen, elips vb.) — dolguyu renklendirmek için yukarıdaki \"Küçük kutucuklar\" arka planının da açık olması gerekir</string>

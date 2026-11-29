@@ -536,6 +536,8 @@
     <string name="qs_tiles_bg_active_accent_summary">Il colore segue sempre l\'Accento attuale, si aggiorna se lo cambi</string>
     <string name="qs_tiles_border_title">Bordo riquadri</string>
     <string name="qs_tiles_border_summary">Bordo colorato attorno a riquadri grandi, riquadri piccoli, cursori e Media</string>
+    <string name="qs_tiles_border_off_only_title">Bordo solo sui pulsanti spenti</string>
+    <string name="qs_tiles_border_off_only_summary">I pulsanti accesi restano senza bordo</string>
     <string name="qs_tiles_border_color_title">Colore Bordo</string>
     <string name="qs_tiles_shape_title">Forma riquadri</string>
     <string name="qs_tiles_shape_summary">Cambia la forma dei soli riquadri piccoli (ottagono, ellisse, ecc.) — per colorare anche il riempimento serve «Riquadri piccoli» attivo qui sopra</string>

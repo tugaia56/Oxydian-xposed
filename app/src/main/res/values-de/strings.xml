@@ -1128,6 +1128,8 @@
     <string name="qs_tiles_bg_active_accent_summary">Die Farbe folgt immer dem aktuellen Akzent und aktualisiert sich automatisch, wenn du ihn änderst</string>
     <string name="qs_tiles_border_title">Kachelrahmen</string>
     <string name="qs_tiles_border_summary">Farbiger Rahmen um große Kacheln, kleine Kacheln, Schieberegler und Medien</string>
+    <string name="qs_tiles_border_off_only_title">Rahmen nur bei inaktiven Tasten</string>
+    <string name="qs_tiles_border_off_only_summary">Aktive Tasten haben keinen Rahmen</string>
     <string name="qs_tiles_border_color_title">Rahmenfarbe</string>
     <string name="qs_tiles_shape_title">Kachelform</string>
     <string name="qs_tiles_shape_summary">Ändert nur die Form der kleinen Kacheln (Achteck, Ellipse usw.) – für die Füllfarbe muss außerdem oben der Hintergrund „Kleine Kacheln“ aktiv sein</string>

@@ -1128,6 +1128,8 @@
     <string name="qs_tiles_bg_active_accent_summary">Màu luôn theo màu nhấn hiện tại, tự cập nhật nếu bạn đổi</string>
     <string name="qs_tiles_border_title">Viền ô</string>
     <string name="qs_tiles_border_summary">Viền màu quanh ô lớn, ô nhỏ, thanh trượt và Phương tiện</string>
+    <string name="qs_tiles_border_off_only_title">Chỉ viền nút đang tắt</string>
+    <string name="qs_tiles_border_off_only_summary">Nút đang bật không có viền</string>
     <string name="qs_tiles_border_color_title">Màu viền</string>
     <string name="qs_tiles_shape_title">Hình dạng ô</string>
     <string name="qs_tiles_shape_summary">Chỉ đổi hình dạng của ô nhỏ (bát giác, elip, v.v.) — để tô màu phần nền, cũng cần bật nền “Ô nhỏ” ở trên</string>

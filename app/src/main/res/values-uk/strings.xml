@@ -1128,6 +1128,8 @@
     <string name="qs_tiles_bg_active_accent_summary">Колір завжди відповідає поточному акценту й автоматично оновлюється, якщо його змінити</string>
     <string name="qs_tiles_border_title">Рамка плитки</string>
     <string name="qs_tiles_border_summary">Кольорова рамка навколо великих і малих плиток, повзунків і медіа</string>
+    <string name="qs_tiles_border_off_only_title">Рамка лише у вимкнених кнопок</string>
+    <string name="qs_tiles_border_off_only_summary">Увімкнені кнопки без рамки</string>
     <string name="qs_tiles_border_color_title">Колір рамки</string>
     <string name="qs_tiles_shape_title">Форма плитки</string>
     <string name="qs_tiles_shape_summary">Змінює форму лише малих плиток (восьмикутник, еліпс тощо) — щоб зафарбувати заливку, вище також має бути ввімкнене тло «Малі плитки»</string>

@@ -1128,6 +1128,8 @@
     <string name="qs_tiles_bg_active_accent_summary">El color siempre sigue el acento actual y se actualiza automáticamente si lo cambias</string>
     <string name="qs_tiles_border_title">Borde del mosaico</string>
     <string name="qs_tiles_border_summary">Borde de color alrededor de mosaicos grandes, mosaicos pequeños, controles deslizantes y Multimedia</string>
+    <string name="qs_tiles_border_off_only_title">Borde solo en botones apagados</string>
+    <string name="qs_tiles_border_off_only_summary">Los botones encendidos no tienen borde</string>
     <string name="qs_tiles_border_color_title">Color del borde</string>
     <string name="qs_tiles_shape_title">Forma del mosaico</string>
     <string name="qs_tiles_shape_summary">Cambia solo la forma de los mosaicos pequeños (octágono, elipse, etc.) — para colorear el relleno también hace falta activar arriba el fondo de «Mosaicos pequeños»</string>

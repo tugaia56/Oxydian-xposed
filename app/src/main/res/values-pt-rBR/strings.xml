@@ -1128,6 +1128,8 @@
     <string name="qs_tiles_bg_active_accent_summary">A cor sempre segue o destaque atual e atualiza automaticamente se você o mudar</string>
     <string name="qs_tiles_border_title">Borda do bloco</string>
     <string name="qs_tiles_border_summary">Borda colorida ao redor de blocos grandes, blocos pequenos, controles deslizantes e Mídia</string>
+    <string name="qs_tiles_border_off_only_title">Borda só nos botões desligados</string>
+    <string name="qs_tiles_border_off_only_summary">Botões ligados ficam sem borda</string>
     <string name="qs_tiles_border_color_title">Cor da borda</string>
     <string name="qs_tiles_shape_title">Forma do bloco</string>
     <string name="qs_tiles_shape_summary">Muda apenas a forma dos blocos pequenos (octógono, elipse etc.) — para colorir o preenchimento, o fundo de “Blocos pequenos” acima também precisa estar ativado</string>
