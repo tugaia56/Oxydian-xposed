@@ -68,6 +68,7 @@ import de.robv.android.xposed.callbacks.XC_InitPackageResources;
  *   DSTNFNDB  – Dumbbell                  (gradiente orizzontale accent-bg-accent)
  *   DSTNFNDL  – Duoline                   (gradiente verticale accent-bg-accent)
  *   DSTNFNIOS – iOS                       (gradiente verticale bg chiarito → bg)
+ *   DSTNFNIOSG – iOS vetro                (bianco 18% + bordo bianco 35% di 1dp)
  *   DSTNFNDOT – Puntini                   (texture di puntini, a runtime)
  *   DSTNFNLNS – Righe                     (hatching diagonale, a runtime)
  *   DSTNFNGRN – Rumore                    (grana/rumore fine, a runtime)
@@ -747,6 +748,18 @@ public class DstNotifStyle {
                               // tutti gli altri preset (scuri) ma abbastanza scuro da leggere.
                 return gradient(GradientDrawable.Orientation.TOP_BOTTOM,
                         new int[]{0xF2888888, 0xF2707070}, r);
+
+            case "DSTNFNIOSG": { // iOS vetro — bianco molto trasparente con bordo bianco sottile (valori del
+                                 // pacchetto "Control Center Style" di XxxY). Due soli strati: la forma va disegnata
+                                 // una volta sola, con la copia di riempimento le trasparenze si sommerebbero.
+                // Il bordo resta sempre quello originale, anche con il bordo sfumato acceso: setStroke diretto dopo
+                // simpleShape (che lo forzerebbe), anche sullo strato di guardia.
+                GradientDrawable glass = simpleShape(0x2EFFFFFF, 0, 0, r);
+                glass.setStroke(Math.max(1, Math.round(1f * density)), 0x59FFFFFF);
+                GradientDrawable guard = indexOneGuard(r);
+                guard.setStroke(0, Color.TRANSPARENT);
+                return tintBlockedLayer(new Drawable[]{glass, guard});
+            }
 
             default:
                 return null;
