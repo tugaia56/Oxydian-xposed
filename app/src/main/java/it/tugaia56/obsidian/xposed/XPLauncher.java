@@ -78,6 +78,7 @@ public class XPLauncher {
                     || lpparam.packageName.equals(it.tugaia56.obsidian.xposed.hooks.messages.MessagesBubbleMod.PKG)
                     || lpparam.packageName.equals(it.tugaia56.obsidian.xposed.hooks.dialer.DialerKeypadMod.PKG)
                     || lpparam.packageName.equals(it.tugaia56.obsidian.xposed.hooks.plus.PlusPickerMod.PKG)
+                    || lpparam.packageName.equals(it.tugaia56.obsidian.xposed.hooks.printershare.PrinterShareMod.PKG)
                     || it.tugaia56.obsidian.xposed.hooks.contacts.RisingTabBarMod.handles(lpparam.packageName)
                     || it.tugaia56.obsidian.xposed.hooks.contacts.AppColorRemapMod.handles(lpparam.packageName)) hookOtherPackage(lpparam);
             return;
