@@ -52,6 +52,9 @@ public class AppColorRemapMod extends XposedMods {
                 {0xFFF23433, ACC}, {0xFFFB6361, ACC}, {0xFFF4F4F5, ACC}, {0xFF222324, BTN},
                 {0xFFFAFAFB, ACC50}, {0xFF09BF5B, ACC}});   // i cerchi di "Fai di piu' con MEGA": accento trasparente
         ICONS.put("mega.privacy.android.app", new int[][]{{0xFF04101E, 0xFFFFFFFF}, {0xFF303233, 0xFFFFFFFF}});   // icone scure su + e cerchi: bianche
+        // Prime Video: freccia Amazon blu -> accento. Le barre quasi nere in alto e in basso (#010102) restano: quel colore
+        // non passa da nessuna chiamata Java di disegno che si intercetta (provato 2026-11-29)
+        MAP.put("com.amazon.avod.thirdpartyclient", new int[][]{{0xFF0070F0, ACC}});
         CARD.put("com.google.android.apps.weather", new int[]{0xFF871F21, 0xFF101319, 0xFF0E0E0E});
     }
 
@@ -245,6 +248,36 @@ public class AppColorRemapMod extends XposedMods {
         XposedBridge.log("[ Obsidian ] AppColorRemapMod: rules for " + lpparam.packageName);
     }
 
+    /** Colori sostituiti nel momento del disegno, per le app che non passano da Paint.setColor. */
+    private void installDrawRemap() {
+        // sostituzione dei colori nel momento del disegno (su Android 16 Paint.setColor chiamato dal framework non passa dal nostro hook)
+        try {
+            XC_MethodHook drawHook = new XC_MethodHook() {
+                @Override protected void beforeHookedMethod(MethodHookParam param) {
+                    try {
+                        Object[] a = param.args;
+                        if (param.method.getName().equals("drawColor")) {
+                            if (a.length > 0 && a[0] instanceof Integer) { int c = (Integer) a[0]; int m = remap(c); if (m != c) a[0] = m; }
+                            return;
+                        }
+                        int pi = a.length - 1;
+                        if (!(a[pi] instanceof android.graphics.Paint)) return;
+                        android.graphics.Paint P = (android.graphics.Paint) a[pi];
+                        if (P.getShader() != null) return;
+                        int c = P.getColor(), m = remap(c);
+                        if (m == c) return;
+                        android.graphics.Paint np = new android.graphics.Paint(P);
+                        np.setColor(m);
+                        a[pi] = np;
+                    } catch (Throwable ignored) {}
+                }
+            };
+            Class<?> rc = Class.forName("android.graphics.BaseRecordingCanvas");
+            for (String m : new String[]{"drawRect", "drawRoundRect", "drawPath", "drawOval", "drawCircle", "drawArc", "drawPaint", "drawColor", "drawText", "drawTextRun"})
+                XposedBridge.hookAllMethods(rc, m, drawHook);
+        } catch (Throwable t) { XposedBridge.log("[ Obsidian ] AppColorRemapMod draw: " + t); }
+    }
+
     /**
      * Solid Explorer: l'accento del Theme al posto del viola #673ab7 nel selettore di colore primario/secondario.
      */
@@ -376,32 +409,7 @@ public class AppColorRemapMod extends XposedMods {
                 }
             });
         } catch (Throwable t) { XposedBridge.log("[ Obsidian ] AppColorRemapMod Solid background: " + t); }
-        // sostituzione dei colori nel momento del disegno (su Android 16 Paint.setColor chiamato dal framework non passa dal nostro hook)
-        try {
-            XC_MethodHook drawHook = new XC_MethodHook() {
-                @Override protected void beforeHookedMethod(MethodHookParam param) {
-                    try {
-                        Object[] a = param.args;
-                        if (param.method.getName().equals("drawColor")) {
-                            if (a.length > 0 && a[0] instanceof Integer) { int c = (Integer) a[0]; int m = remap(c); if (m != c) a[0] = m; }
-                            return;
-                        }
-                        int pi = a.length - 1;
-                        if (!(a[pi] instanceof android.graphics.Paint)) return;
-                        android.graphics.Paint P = (android.graphics.Paint) a[pi];
-                        if (P.getShader() != null) return;
-                        int c = P.getColor(), m = remap(c);
-                        if (m == c) return;
-                        android.graphics.Paint np = new android.graphics.Paint(P);
-                        np.setColor(m);
-                        a[pi] = np;
-                    } catch (Throwable ignored) {}
-                }
-            };
-            Class<?> rc = Class.forName("android.graphics.BaseRecordingCanvas");
-            for (String m : new String[]{"drawRect", "drawRoundRect", "drawPath", "drawOval", "drawCircle", "drawArc", "drawPaint", "drawColor", "drawText", "drawTextRun"})
-                XposedBridge.hookAllMethods(rc, m, drawHook);
-        } catch (Throwable t) { XposedBridge.log("[ Obsidian ] AppColorRemapMod Solid draw: " + t); }
+        installDrawRemap();
         // selettore colori: il 4o dei 20 colori (viola #673ab7) diventa l'accento del Theme
         try {
             XposedBridge.hookAllMethods(Resources.class, "getIntArray", new XC_MethodHook() {
