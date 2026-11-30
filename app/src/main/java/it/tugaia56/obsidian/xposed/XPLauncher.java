@@ -80,6 +80,7 @@ public class XPLauncher {
                     || lpparam.packageName.equals(it.tugaia56.obsidian.xposed.hooks.plus.PlusPickerMod.PKG)
                     || lpparam.packageName.equals(it.tugaia56.obsidian.xposed.hooks.contacts.ContactsSyncAdMod.PKG)
                     || lpparam.packageName.equals(it.tugaia56.obsidian.xposed.hooks.sdmaid.SdMaidMod.PKG)
+                    || lpparam.packageName.equals(it.tugaia56.obsidian.xposed.hooks.tether.TetherSplashMod.PKG)
                     || lpparam.packageName.equals(it.tugaia56.obsidian.xposed.hooks.morphe.NexAlloyAppItalianMod.PKG)
                     || lpparam.packageName.equals(it.tugaia56.obsidian.xposed.hooks.printershare.PrinterShareMod.PKG)
                     || it.tugaia56.obsidian.xposed.hooks.contacts.RisingTabBarMod.handles(lpparam.packageName)

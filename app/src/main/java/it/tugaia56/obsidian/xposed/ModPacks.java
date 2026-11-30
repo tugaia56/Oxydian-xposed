@@ -192,6 +192,9 @@ public class ModPacks {
         if (it.tugaia56.obsidian.xposed.hooks.contacts.ContactsSyncAdMod.PKG.equals(packageName)) {
             mods.add(it.tugaia56.obsidian.xposed.hooks.contacts.ContactsSyncAdMod.class);   // Sincronizzazione contatti: colore del riquadro pubblicita'
         }
+        if (it.tugaia56.obsidian.xposed.hooks.tether.TetherSplashMod.PKG.equals(packageName)) {
+            mods.add(it.tugaia56.obsidian.xposed.hooks.tether.TetherSplashMod.class);   // TP-Link Tether: schermata di avvio scura
+        }
         if (it.tugaia56.obsidian.xposed.hooks.dialer.DialerKeypadMod.PKG.equals(packageName)) {
             mods.add(it.tugaia56.obsidian.xposed.hooks.dialer.DialerKeypadMod.class);   // Telefono Google: tasti del tastierino
         }
