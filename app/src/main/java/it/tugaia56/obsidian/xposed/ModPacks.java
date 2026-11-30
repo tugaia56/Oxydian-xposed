@@ -189,6 +189,9 @@ public class ModPacks {
         if (it.tugaia56.obsidian.xposed.hooks.sdmaid.SdMaidMod.PKG.equals(packageName)) {
             mods.add(it.tugaia56.obsidian.xposed.hooks.sdmaid.SdMaidMod.class);   // SD Maid SE: bordo accento a card e barra in basso
         }
+        if (it.tugaia56.obsidian.xposed.hooks.contacts.ContactsSyncAdMod.PKG.equals(packageName)) {
+            mods.add(it.tugaia56.obsidian.xposed.hooks.contacts.ContactsSyncAdMod.class);   // Sincronizzazione contatti: colore del riquadro pubblicita'
+        }
         if (it.tugaia56.obsidian.xposed.hooks.dialer.DialerKeypadMod.PKG.equals(packageName)) {
             mods.add(it.tugaia56.obsidian.xposed.hooks.dialer.DialerKeypadMod.class);   // Telefono Google: tasti del tastierino
         }
