@@ -181,11 +181,15 @@ public class SdMaidMod extends XposedMods {
         });
     }
 
-    /** La forma della barra (con il suo incavo) limitata a un rettangolo con i soli angoli in basso arrotondati. */
-    private static Path roundedBottom(Path bar, RectF box, float radius, float inset) {
+    /**
+     * La forma della barra (con il suo incavo) limitata a una pillola: quattro angoli uguali a quelli dello schermo. Il
+     * margine tiene il bordo staccato dai lati: a filo, a destra e sinistra se ne vedeva meno e sembrava piu' sottile.
+     */
+    private static Path pillShape(Path bar, RectF box, float corner, float margin) {
         Path limit = new Path();
-        RectF area = new RectF(box.left + inset, box.top, box.right - inset, box.bottom - inset);
-        limit.addRoundRect(area, new float[]{0, 0, 0, 0, radius, radius, radius, radius}, Path.Direction.CW);
+        RectF area = new RectF(box.left + margin, box.top, box.right - margin, box.bottom - margin);
+        float radius = Math.max(0f, corner - margin);
+        limit.addRoundRect(area, radius, radius, Path.Direction.CW);
         Path shaped = new Path(bar);
         return shaped.op(limit, Path.Op.INTERSECT) ? shaped : bar;
     }
@@ -239,11 +243,11 @@ public class SdMaidMod extends XposedMods {
                     }
                     if (bar && a[0] instanceof Path) {
                         // prima si copre tutta la fascia con lo sfondo: cosi' i bordi delle card dietro non spuntano
-                        // dall'incavo ne' dagli angoli; poi la barra, con gli angoli in basso un po' arrotondati
+                        // dall'incavo ne' dagli angoli; poi la barra, con gli stessi angoli sopra e sotto
                         Paint cover = new Paint();
                         cover.setColor(mBackground);
                         ((Canvas) param.thisObject).drawRect(box, cover);
-                        a[0] = roundedBottom((Path) a[0], box, screenCorner(density), 0.75f * density);
+                        a[0] = pillShape((Path) a[0], box, screenCorner(density), 2f * density);
                     }
                     if (fill != null) {
                         Paint changed = new Paint(paint);
