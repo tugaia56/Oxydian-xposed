@@ -1418,4 +1418,40 @@
     <string name="corner_all_mixed">数值不一致</string>
     <string name="corner_switch_title">模块圆角半径</string>
     <string name="corner_switch_summary">开启：模块使用下方选择的半径。关闭：由系统或 Oxydian 主题覆盖层决定半径。</string>
+    <string name="power_menu_icons_color_title">重启/关机图标颜色</string>
+    <string name="power_menu_icons_color_summary">两个图标的颜色</string>
+    <string name="nav_dialer">Google 电话</string>
+    <string name="nav_dialer_summary">拨号键：背景、边框和数字颜色</string>
+    <string name="dial_note">仅在 Google 电话应用中生效，需在 LSPosed 的 Oxydian 作用域中勾选电话。关闭后重新打开即可看到变化。</string>
+    <string name="dial_section_keys">拨号键</string>
+    <string name="dial_fill_title">按键背景</string>
+    <string name="dial_border_title">按键边框</string>
+    <string name="dial_border_summary">每个按键周围的边框</string>
+    <string name="dial_border_color_title">边框颜色</string>
+    <string name="dial_number_title">数字颜色</string>
+    <string name="nav_pmbar">手机管家</string>
+    <string name="nav_pmbar_summary">底栏边框（首页、工具）</string>
+    <string name="pmbar_note">仅在 OnePlus 手机管家中生效，需在 LSPosed 的 Oxydian 作用域中勾选。关闭后重新打开即可看到变化。</string>
+    <string name="pmbar_border_title">底栏边框</string>
+    <string name="pmbar_border_summary">“首页/工具”栏周围的边框</string>
+    <string name="nav_apps">应用</string>
+    <string name="nav_apps_summary">桌面、通讯录、信息、电话、手机管家、SD Maid SE</string>
+    <string name="pmbar_fill_title">底栏背景</string>
+    <string name="launcher_recents_style_title">按钮样式</string>
+    <string name="nav_sdmaid_summary">底栏、卡片和按钮</string>
+    <string name="sdm_note">在 SD Maid 中选择 Material You 主题样式，在 LSPosed 中为 Oxydian 勾选 SD Maid，然后重新打开。</string>
+    <string name="sdm_bar_title">底栏和卡片</string>
+    <string name="sdm_buttons_title">按钮</string>
+    <string name="sdm_applied">已保存：请重新打开 SD Maid</string>
+    <string name="apps_hidden_note">模块也会在以下应用中生效，本页没有对应选项。请在 Xposed（Oxydian 作用域）中勾选该应用并重新打开。\n\nAlexa, aCalendar+, APKMirror, APKUpdater, Aurora Store, Box, Call Recorder, Chrome, Claude, Connect IQ, Discord, Dreo, Drive, Dropbox, F-Droid, Firefox, OnePlus Camera, Garmin Connect, GitHub, Google, My Devices, My Files, Icon Pack Studio, LogFox, MEGA, Google Weather, NexAlloy, Pixolor, Plus Messenger, PrinterShare, SafeInCloud, Personal Safety, Contacts Sync, Solid Explorer, TP-Link Tether, Wunderground.\n\n以及 Android 的权限对话框。</string>
+    <string-array name="launcher_recents_style_entries">
+        <item>填充</item>
+        <item>深色带边框</item>
+    </string-array>
+    <string-array name="sdm_style_entries">
+        <item>原版</item>
+        <item>A - 边框</item>
+        <item>B - 灰色</item>
+        <item>C - 浅强调色</item>
+    </string-array>
 </resources>

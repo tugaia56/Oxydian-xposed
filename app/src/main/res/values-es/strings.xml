@@ -1418,4 +1418,40 @@
     <string name="corner_all_mixed">Valores distintos</string>
     <string name="corner_switch_title">Radio de esquinas del módulo</string>
     <string name="corner_switch_summary">Activado: el módulo usa los radios elegidos abajo. Desactivado: el sistema, o el overlay del tema Oxydian, decide el radio.</string>
+    <string name="power_menu_icons_color_title">Color de los iconos Reiniciar/Apagar</string>
+    <string name="power_menu_icons_color_summary">Color de los dos iconos</string>
+    <string name="nav_dialer">Teléfono de Google</string>
+    <string name="nav_dialer_summary">Teclas del teclado: fondo, borde y color de los números</string>
+    <string name="dial_note">Solo funciona en la app Teléfono de Google y requiere marcar Teléfono en el ámbito de Oxydian en LSPosed. Cierra y vuelve a abrir Teléfono.</string>
+    <string name="dial_section_keys">Teclas del teclado</string>
+    <string name="dial_fill_title">Fondo de las teclas</string>
+    <string name="dial_border_title">Borde de las teclas</string>
+    <string name="dial_border_summary">Borde alrededor de cada tecla</string>
+    <string name="dial_border_color_title">Color del borde</string>
+    <string name="dial_number_title">Color de los números</string>
+    <string name="nav_pmbar">Gestor del teléfono</string>
+    <string name="nav_pmbar_summary">Borde de la barra inferior (Inicio, Herramientas)</string>
+    <string name="pmbar_note">Solo funciona en el Gestor del teléfono de OnePlus y requiere marcarlo en el ámbito de Oxydian en LSPosed. Ciérralo y vuelve a abrirlo.</string>
+    <string name="pmbar_border_title">Borde de la barra inferior</string>
+    <string name="pmbar_border_summary">Borde alrededor de la barra Inicio / Herramientas</string>
+    <string name="nav_apps">Aplicaciones</string>
+    <string name="nav_apps_summary">Launcher, Contactos, Mensajes, Teléfono, Gestor del teléfono, SD Maid SE</string>
+    <string name="pmbar_fill_title">Fondo de la barra inferior</string>
+    <string name="launcher_recents_style_title">Estilo del botón</string>
+    <string name="nav_sdmaid_summary">Barra inferior, tarjetas y botones</string>
+    <string name="sdm_note">En SD Maid elige el estilo Material You, marca SD Maid en LSPosed para Oxydian y vuelve a abrirlo.</string>
+    <string name="sdm_bar_title">Barra inferior y tarjetas</string>
+    <string name="sdm_buttons_title">Botones</string>
+    <string name="sdm_applied">Guardado: vuelve a abrir SD Maid</string>
+    <string name="apps_hidden_note">El módulo también actúa en estas apps, sin opciones en esta página. Marca la app en Xposed (ámbito de Oxydian) y vuelve a abrirla.\n\nAlexa, aCalendar+, APKMirror, APKUpdater, Aurora Store, Box, Call Recorder, Chrome, Claude, Connect IQ, Discord, Dreo, Drive, Dropbox, F-Droid, Firefox, OnePlus Camera, Garmin Connect, GitHub, Google, My Devices, My Files, Icon Pack Studio, LogFox, MEGA, Google Weather, NexAlloy, Pixolor, Plus Messenger, PrinterShare, SafeInCloud, Personal Safety, Contacts Sync, Solid Explorer, TP-Link Tether, Wunderground.\n\nTambién en los diálogos de permisos de Android.</string>
+    <string-array name="launcher_recents_style_entries">
+        <item>Relleno</item>
+        <item>Oscuro con borde</item>
+    </string-array>
+    <string-array name="sdm_style_entries">
+        <item>Original</item>
+        <item>A - Borde</item>
+        <item>B - Gris</item>
+        <item>C - Acento claro</item>
+    </string-array>
 </resources>

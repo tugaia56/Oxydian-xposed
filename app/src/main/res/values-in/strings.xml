@@ -1418,4 +1418,40 @@
     <string name="corner_all_mixed">Nilai berbeda</string>
     <string name="corner_switch_title">Radius sudut modul</string>
     <string name="corner_switch_summary">Aktif: modul memakai radius yang dipilih di bawah. Nonaktif: sistem, atau overlay Tema Oxydian, yang menentukan radius.</string>
+    <string name="power_menu_icons_color_title">Warna ikon Mulai ulang/Matikan</string>
+    <string name="power_menu_icons_color_summary">Warna kedua ikon</string>
+    <string name="nav_dialer">Telepon Google</string>
+    <string name="nav_dialer_summary">Tombol angka: latar, garis tepi, dan warna angka</string>
+    <string name="dial_note">Hanya berfungsi di aplikasi Telepon Google dan Telepon harus dicentang dalam cakupan Oxydian di LSPosed. Tutup lalu buka lagi.</string>
+    <string name="dial_section_keys">Tombol angka</string>
+    <string name="dial_fill_title">Latar tombol</string>
+    <string name="dial_border_title">Garis tepi tombol</string>
+    <string name="dial_border_summary">Garis tepi di sekeliling tiap tombol</string>
+    <string name="dial_border_color_title">Warna garis tepi</string>
+    <string name="dial_number_title">Warna angka</string>
+    <string name="nav_pmbar">Pengelola ponsel</string>
+    <string name="nav_pmbar_summary">Garis tepi bilah bawah (Beranda, Alat)</string>
+    <string name="pmbar_note">Hanya berfungsi di Pengelola ponsel OnePlus dan harus dicentang dalam cakupan Oxydian di LSPosed. Tutup lalu buka lagi.</string>
+    <string name="pmbar_border_title">Garis tepi bilah bawah</string>
+    <string name="pmbar_border_summary">Garis tepi di sekeliling bilah Beranda / Alat</string>
+    <string name="nav_apps">Aplikasi</string>
+    <string name="nav_apps_summary">Peluncur, Kontak, Pesan, Telepon, Pengelola ponsel, SD Maid SE</string>
+    <string name="pmbar_fill_title">Latar bilah bawah</string>
+    <string name="launcher_recents_style_title">Gaya tombol</string>
+    <string name="nav_sdmaid_summary">Bilah bawah, kartu, dan tombol</string>
+    <string name="sdm_note">Di SD Maid pilih gaya tema Material You, centang SD Maid di LSPosed untuk Oxydian, lalu buka lagi.</string>
+    <string name="sdm_bar_title">Bilah bawah dan kartu</string>
+    <string name="sdm_buttons_title">Tombol</string>
+    <string name="sdm_applied">Tersimpan: buka lagi SD Maid</string>
+    <string name="apps_hidden_note">Modul juga bekerja di aplikasi berikut, tanpa opsi di halaman ini. Centang aplikasinya di Xposed (cakupan Oxydian) lalu buka lagi.\n\nAlexa, aCalendar+, APKMirror, APKUpdater, Aurora Store, Box, Call Recorder, Chrome, Claude, Connect IQ, Discord, Dreo, Drive, Dropbox, F-Droid, Firefox, OnePlus Camera, Garmin Connect, GitHub, Google, My Devices, My Files, Icon Pack Studio, LogFox, MEGA, Google Weather, NexAlloy, Pixolor, Plus Messenger, PrinterShare, SafeInCloud, Personal Safety, Contacts Sync, Solid Explorer, TP-Link Tether, Wunderground.\n\nJuga pada dialog izin Android.</string>
+    <string-array name="launcher_recents_style_entries">
+        <item>Terisi</item>
+        <item>Gelap bergaris tepi</item>
+    </string-array>
+    <string-array name="sdm_style_entries">
+        <item>Asli</item>
+        <item>A - Garis tepi</item>
+        <item>B - Abu-abu</item>
+        <item>C - Aksen terang</item>
+    </string-array>
 </resources>

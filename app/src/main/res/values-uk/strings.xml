@@ -1418,4 +1418,40 @@
     <string name="corner_all_mixed">Різні значення</string>
     <string name="corner_switch_title">Радіус кутів модуля</string>
     <string name="corner_switch_summary">Увімк.: модуль використовує радіуси, вибрані нижче. Вимк.: радіус визначає система або оверлей теми Oxydian.</string>
+    <string name="power_menu_icons_color_title">Колір значків перезавантаження та вимкнення</string>
+    <string name="power_menu_icons_color_summary">Колір двох значків</string>
+    <string name="nav_dialer">Google Телефон</string>
+    <string name="nav_dialer_summary">Клавіші набору: тло, рамка й колір цифр</string>
+    <string name="dial_note">Працює лише в застосунку Google Телефон; позначте його в області дії Oxydian у LSPosed. Закрийте та знову відкрийте.</string>
+    <string name="dial_section_keys">Клавіші набору</string>
+    <string name="dial_fill_title">Тло клавіш</string>
+    <string name="dial_border_title">Рамка клавіш</string>
+    <string name="dial_border_summary">Рамка навколо кожної клавіші</string>
+    <string name="dial_border_color_title">Колір рамки</string>
+    <string name="dial_number_title">Колір цифр</string>
+    <string name="nav_pmbar">Менеджер телефона</string>
+    <string name="nav_pmbar_summary">Рамка нижньої панелі (Головна, Інструменти)</string>
+    <string name="pmbar_note">Працює лише в менеджері телефона OnePlus; позначте його в області дії Oxydian у LSPosed. Закрийте та знову відкрийте.</string>
+    <string name="pmbar_border_title">Рамка нижньої панелі</string>
+    <string name="pmbar_border_summary">Рамка навколо панелі «Головна / Інструменти»</string>
+    <string name="nav_apps">Застосунки</string>
+    <string name="nav_apps_summary">Лаунчер, Контакти, Повідомлення, Телефон, Менеджер телефона, SD Maid SE</string>
+    <string name="pmbar_fill_title">Тло нижньої панелі</string>
+    <string name="launcher_recents_style_title">Стиль кнопки</string>
+    <string name="nav_sdmaid_summary">Нижня панель, картки та кнопки</string>
+    <string name="sdm_note">У SD Maid виберіть стиль теми Material You, позначте SD Maid у LSPosed для Oxydian і відкрийте знову.</string>
+    <string name="sdm_bar_title">Нижня панель і картки</string>
+    <string name="sdm_buttons_title">Кнопки</string>
+    <string name="sdm_applied">Збережено: відкрийте SD Maid знову</string>
+    <string name="apps_hidden_note">Модуль працює і в цих застосунках, без налаштувань на цій сторінці. Позначте застосунок у Xposed (область Oxydian) і відкрийте знову.\n\nAlexa, aCalendar+, APKMirror, APKUpdater, Aurora Store, Box, Call Recorder, Chrome, Claude, Connect IQ, Discord, Dreo, Drive, Dropbox, F-Droid, Firefox, OnePlus Camera, Garmin Connect, GitHub, Google, My Devices, My Files, Icon Pack Studio, LogFox, MEGA, Google Weather, NexAlloy, Pixolor, Plus Messenger, PrinterShare, SafeInCloud, Personal Safety, Contacts Sync, Solid Explorer, TP-Link Tether, Wunderground.\n\nА також у діалогах дозволів Android.</string>
+    <string-array name="launcher_recents_style_entries">
+        <item>Заливка</item>
+        <item>Темна з рамкою</item>
+    </string-array>
+    <string-array name="sdm_style_entries">
+        <item>Оригінал</item>
+        <item>A - Рамка</item>
+        <item>B - Сірий</item>
+        <item>C - Світлий акцент</item>
+    </string-array>
 </resources>

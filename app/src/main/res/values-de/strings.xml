@@ -1418,4 +1418,40 @@
     <string name="corner_all_mixed">Unterschiedliche Werte</string>
     <string name="corner_switch_title">Eckenradius des Moduls</string>
     <string name="corner_switch_summary">An: Das Modul verwendet die unten gewählten Radien. Aus: Das System oder das Oxydian-Theme-Overlay bestimmt den Radius.</string>
+    <string name="power_menu_icons_color_title">Farbe der Symbole Neustart/Ausschalten</string>
+    <string name="power_menu_icons_color_summary">Farbe der beiden Symbole</string>
+    <string name="nav_dialer">Google Telefon</string>
+    <string name="nav_dialer_summary">Wähltasten: Hintergrund, Rahmen und Ziffernfarbe</string>
+    <string name="dial_note">Funktioniert nur in der Google-Telefon-App; Telefon muss in LSPosed im Bereich von Oxydian angehakt sein. App schließen und neu öffnen.</string>
+    <string name="dial_section_keys">Wähltasten</string>
+    <string name="dial_fill_title">Tastenhintergrund</string>
+    <string name="dial_border_title">Tastenrahmen</string>
+    <string name="dial_border_summary">Rahmen um jede Taste</string>
+    <string name="dial_border_color_title">Rahmenfarbe</string>
+    <string name="dial_number_title">Ziffernfarbe</string>
+    <string name="nav_pmbar">Telefonmanager</string>
+    <string name="nav_pmbar_summary">Rahmen um die untere Leiste (Start, Tools)</string>
+    <string name="pmbar_note">Funktioniert nur im OnePlus-Telefonmanager; er muss in LSPosed im Bereich von Oxydian angehakt sein. Schließen und neu öffnen.</string>
+    <string name="pmbar_border_title">Rahmen der unteren Leiste</string>
+    <string name="pmbar_border_summary">Rahmen um die Leiste Start / Tools</string>
+    <string name="nav_apps">Apps</string>
+    <string name="nav_apps_summary">Launcher, Kontakte, Nachrichten, Telefon, Telefonmanager, SD Maid SE</string>
+    <string name="pmbar_fill_title">Hintergrund der unteren Leiste</string>
+    <string name="launcher_recents_style_title">Schaltflächenstil</string>
+    <string name="nav_sdmaid_summary">Untere Leiste, Karten und Schaltflächen</string>
+    <string name="sdm_note">Wähle in SD Maid den Stil Material You, hake SD Maid in LSPosed für Oxydian an und öffne es neu.</string>
+    <string name="sdm_bar_title">Untere Leiste und Karten</string>
+    <string name="sdm_buttons_title">Schaltflächen</string>
+    <string name="sdm_applied">Gespeichert: SD Maid neu öffnen</string>
+    <string name="apps_hidden_note">Das Modul arbeitet auch in diesen Apps, ohne Optionen auf dieser Seite. Hake die App in Xposed (Bereich von Oxydian) an und öffne sie neu.\n\nAlexa, aCalendar+, APKMirror, APKUpdater, Aurora Store, Box, Call Recorder, Chrome, Claude, Connect IQ, Discord, Dreo, Drive, Dropbox, F-Droid, Firefox, OnePlus Camera, Garmin Connect, GitHub, Google, My Devices, My Files, Icon Pack Studio, LogFox, MEGA, Google Weather, NexAlloy, Pixolor, Plus Messenger, PrinterShare, SafeInCloud, Personal Safety, Contacts Sync, Solid Explorer, TP-Link Tether, Wunderground.\n\nAuch in den Berechtigungsdialogen von Android.</string>
+    <string-array name="launcher_recents_style_entries">
+        <item>Gefüllt</item>
+        <item>Dunkel mit Rahmen</item>
+    </string-array>
+    <string-array name="sdm_style_entries">
+        <item>Original</item>
+        <item>A - Rahmen</item>
+        <item>B - Grau</item>
+        <item>C - Heller Akzent</item>
+    </string-array>
 </resources>

@@ -1418,4 +1418,40 @@
     <string name="corner_all_mixed">Farklı değerler</string>
     <string name="corner_switch_title">Modül köşe yarıçapı</string>
     <string name="corner_switch_summary">Açık: modül aşağıda seçilen yarıçapları kullanır. Kapalı: yarıçapı sistem veya Oxydian Tema katmanı belirler.</string>
+    <string name="power_menu_icons_color_title">Yeniden başlat/Kapat simge rengi</string>
+    <string name="power_menu_icons_color_summary">İki simgenin rengi</string>
+    <string name="nav_dialer">Google Telefon</string>
+    <string name="nav_dialer_summary">Tuş takımı: arka plan, kenarlık ve rakam rengi</string>
+    <string name="dial_note">Yalnızca Google Telefon uygulamasında çalışır; LSPosed’de Oxydian kapsamında Telefon işaretli olmalı. Uygulamayı kapatıp yeniden açın.</string>
+    <string name="dial_section_keys">Tuş takımı</string>
+    <string name="dial_fill_title">Tuş arka planı</string>
+    <string name="dial_border_title">Tuş kenarlığı</string>
+    <string name="dial_border_summary">Her tuşun çevresinde kenarlık</string>
+    <string name="dial_border_color_title">Kenarlık rengi</string>
+    <string name="dial_number_title">Rakam rengi</string>
+    <string name="nav_pmbar">Telefon yöneticisi</string>
+    <string name="nav_pmbar_summary">Alt çubuğun kenarlığı (Ana sayfa, Araçlar)</string>
+    <string name="pmbar_note">Yalnızca OnePlus Telefon yöneticisinde çalışır; LSPosed’de Oxydian kapsamında işaretli olmalı. Kapatıp yeniden açın.</string>
+    <string name="pmbar_border_title">Alt çubuk kenarlığı</string>
+    <string name="pmbar_border_summary">Ana sayfa / Araçlar çubuğunun çevresinde kenarlık</string>
+    <string name="nav_apps">Uygulamalar</string>
+    <string name="nav_apps_summary">Başlatıcı, Kişiler, Mesajlar, Telefon, Telefon yöneticisi, SD Maid SE</string>
+    <string name="pmbar_fill_title">Alt çubuk arka planı</string>
+    <string name="launcher_recents_style_title">Düğme stili</string>
+    <string name="nav_sdmaid_summary">Alt çubuk, kartlar ve düğmeler</string>
+    <string name="sdm_note">SD Maid’de Material You tema stilini seçin, LSPosed’de Oxydian için SD Maid’i işaretleyin ve yeniden açın.</string>
+    <string name="sdm_bar_title">Alt çubuk ve kartlar</string>
+    <string name="sdm_buttons_title">Düğmeler</string>
+    <string name="sdm_applied">Kaydedildi: SD Maid’i yeniden açın</string>
+    <string name="apps_hidden_note">Modül bu uygulamalarda da çalışır; bu sayfada seçenekleri yoktur. Uygulamayı Xposed’de (Oxydian kapsamı) işaretleyip yeniden açın.\n\nAlexa, aCalendar+, APKMirror, APKUpdater, Aurora Store, Box, Call Recorder, Chrome, Claude, Connect IQ, Discord, Dreo, Drive, Dropbox, F-Droid, Firefox, OnePlus Camera, Garmin Connect, GitHub, Google, My Devices, My Files, Icon Pack Studio, LogFox, MEGA, Google Weather, NexAlloy, Pixolor, Plus Messenger, PrinterShare, SafeInCloud, Personal Safety, Contacts Sync, Solid Explorer, TP-Link Tether, Wunderground.\n\nAndroid izin pencerelerinde de.</string>
+    <string-array name="launcher_recents_style_entries">
+        <item>Dolu</item>
+        <item>Koyu, kenarlıklı</item>
+    </string-array>
+    <string-array name="sdm_style_entries">
+        <item>Orijinal</item>
+        <item>A - Kenarlık</item>
+        <item>B - Gri</item>
+        <item>C - Açık vurgu</item>
+    </string-array>
 </resources>

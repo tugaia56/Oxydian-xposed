@@ -12,3 +12,4 @@ Changed:
 - Contacts and Launcher follow the Theme background
 - Alexa, Dreo, Garmin Connect 5.31.1 and Connect IQ 2.51.1
 - Power menu: the chosen background stays; a transparent handle disappears completely
+- Translations of the new entries in the other languages

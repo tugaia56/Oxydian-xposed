@@ -1455,7 +1455,7 @@
     <string name="pmbar_border_title">Bottom bar border</string>
     <string name="pmbar_border_summary">Border around the Home / Tools bar</string>
     <string name="nav_apps">Apps</string>
-    <string name="nav_apps_summary">Launcher, Contacts, Messages, Phone, Phone Manager</string>
+    <string name="nav_apps_summary">Launcher, Contacts, Messages, Phone, Phone Manager, SD Maid SE</string>
     <string name="pmbar_fill_title">Bottom bar background</string>
     <string name="launcher_recents_style_title">Button style</string>
     <string-array name="launcher_recents_style_entries">

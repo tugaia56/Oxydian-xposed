@@ -12,3 +12,4 @@ Aggiornato:
 - Contatti e Launcher seguono lo sfondo del Theme
 - Alexa, Dreo, Garmin Connect 5.31.1 e Connect IQ 2.51.1
 - Menù di spegnimento: lo sfondo scelto resta; la maniglia trasparente sparisce del tutto
+- Traduzioni delle nuove voci nelle altre lingue

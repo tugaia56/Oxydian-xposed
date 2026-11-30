@@ -1418,4 +1418,40 @@
     <string name="corner_all_mixed">Giá trị khác nhau</string>
     <string name="corner_switch_title">Bán kính góc của mô-đun</string>
     <string name="corner_switch_summary">Bật: mô-đun dùng các bán kính chọn bên dưới. Tắt: hệ thống hoặc lớp phủ Oxydian Theme quyết định bán kính.</string>
+    <string name="power_menu_icons_color_title">Màu biểu tượng Khởi động lại/Tắt nguồn</string>
+    <string name="power_menu_icons_color_summary">Màu của hai biểu tượng</string>
+    <string name="nav_dialer">Điện thoại của Google</string>
+    <string name="nav_dialer_summary">Phím số: nền, viền và màu chữ số</string>
+    <string name="dial_note">Chỉ hoạt động trong ứng dụng Điện thoại của Google; cần đánh dấu Điện thoại trong phạm vi của Oxydian trong LSPosed. Đóng rồi mở lại.</string>
+    <string name="dial_section_keys">Phím số</string>
+    <string name="dial_fill_title">Nền phím</string>
+    <string name="dial_border_title">Viền phím</string>
+    <string name="dial_border_summary">Viền quanh mỗi phím</string>
+    <string name="dial_border_color_title">Màu viền</string>
+    <string name="dial_number_title">Màu chữ số</string>
+    <string name="nav_pmbar">Trình quản lý điện thoại</string>
+    <string name="nav_pmbar_summary">Viền quanh thanh dưới (Trang chủ, Công cụ)</string>
+    <string name="pmbar_note">Chỉ hoạt động trong Trình quản lý điện thoại của OnePlus; cần đánh dấu nó trong phạm vi của Oxydian trong LSPosed. Đóng rồi mở lại.</string>
+    <string name="pmbar_border_title">Viền thanh dưới</string>
+    <string name="pmbar_border_summary">Viền quanh thanh Trang chủ / Công cụ</string>
+    <string name="nav_apps">Ứng dụng</string>
+    <string name="nav_apps_summary">Trình khởi chạy, Danh bạ, Tin nhắn, Điện thoại, Trình quản lý điện thoại, SD Maid SE</string>
+    <string name="pmbar_fill_title">Nền thanh dưới</string>
+    <string name="launcher_recents_style_title">Kiểu nút</string>
+    <string name="nav_sdmaid_summary">Thanh dưới, thẻ và nút</string>
+    <string name="sdm_note">Trong SD Maid chọn kiểu chủ đề Material You, đánh dấu SD Maid trong LSPosed cho Oxydian rồi mở lại.</string>
+    <string name="sdm_bar_title">Thanh dưới và thẻ</string>
+    <string name="sdm_buttons_title">Nút</string>
+    <string name="sdm_applied">Đã lưu: mở lại SD Maid</string>
+    <string name="apps_hidden_note">Mô-đun cũng hoạt động trong các ứng dụng này, không có tùy chọn ở trang này. Đánh dấu ứng dụng trong Xposed (phạm vi Oxydian) rồi mở lại.\n\nAlexa, aCalendar+, APKMirror, APKUpdater, Aurora Store, Box, Call Recorder, Chrome, Claude, Connect IQ, Discord, Dreo, Drive, Dropbox, F-Droid, Firefox, OnePlus Camera, Garmin Connect, GitHub, Google, My Devices, My Files, Icon Pack Studio, LogFox, MEGA, Google Weather, NexAlloy, Pixolor, Plus Messenger, PrinterShare, SafeInCloud, Personal Safety, Contacts Sync, Solid Explorer, TP-Link Tether, Wunderground.\n\nCả hộp thoại quyền của Android.</string>
+    <string-array name="launcher_recents_style_entries">
+        <item>Tô đầy</item>
+        <item>Tối có viền</item>
+    </string-array>
+    <string-array name="sdm_style_entries">
+        <item>Gốc</item>
+        <item>A - Viền</item>
+        <item>B - Xám</item>
+        <item>C - Màu nhấn nhạt</item>
+    </string-array>
 </resources>
