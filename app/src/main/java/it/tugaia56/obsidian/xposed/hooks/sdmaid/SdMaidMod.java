@@ -237,8 +237,8 @@ public class SdMaidMod extends XposedMods {
                     } else if (style == 2) {     // grigio, senza bordo
                         fill = mCard;
                         border = false;
-                    } else {                     // accento leggero; le card: grigie con il bordo
-                        fill = card ? mCard : mix(mAccent, mBackground, 0.22f);
+                    } else {                     // accento leggero; le card: sfondo del Theme con il bordo
+                        fill = card ? mBackground : mix(mAccent, mBackground, 0.22f);
                         border = card;
                     }
                     if (bar && a[0] instanceof Path) {

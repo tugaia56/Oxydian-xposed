@@ -153,6 +153,10 @@ public class ColorRemapMod extends XposedMods {
         // Dreo (com.hesung.dreo): il testo blu #3370ff e' scritto nel bundle JS (React Native); le card del profilo (#303236) cambiano sotto
         Map<Integer, Integer> dreo = new HashMap<>();
         dreo.put(0x3370FF, ACCENT);
+        dreo.put(0x1D1D1D, PAGE);   // fondo delle pagine React Native (Impostazioni e simili)
+        dreo.put(0x33CC5C, ACCENT); // verde "confortevole" della temperatura (numero, barre e legenda)
+        dreo.put(0x218C3D, ACCENT); // contorno della barra scelta nel grafico
+        dreo.put(0x34C759, ACCENT); // lo stesso verde nella schermata principale
         RULES.put("com.hesung.dreo", dreo);
         // Google Drive (com.google.android.apps.docs): sfondo e card seguono il Theme (colori di sistema); qui solo il riquadro attivo di scelta vista
         Map<Integer, Integer> drive = new HashMap<>();
@@ -265,7 +269,7 @@ public class ColorRemapMod extends XposedMods {
 
     static {
         Map<Integer, Integer> dreoCards = new HashMap<>();
-        dreoCards.put(0x303236, TILE);
+        dreoCards.put(0x303236, PAGE);   // card con bordo: sfondo del Theme
         BORDER_FILL.put("com.hesung.dreo", dreoCards);
         // Google (app): pillole sotto la barra Cerca (Cerca, AI Mode, comando vocale, Lens) #2c2e35 -> sfondo del Theme con bordo accento
         Map<Integer, Integer> googlePills = new HashMap<>();
@@ -663,7 +667,7 @@ public class ColorRemapMod extends XposedMods {
                                 float w = 1.5f * dens;
                                 box.set(w / 2f, w / 2f, v.getWidth() - w / 2f, v.getHeight() - w / 2f);
                                 float r = box.height() / 2f;
-                                fillP.setColor(0xFF000000 | sColors[TILE]);
+                                fillP.setColor(0xFF000000 | sColors[PAGE]);
                                 strokeP.setStrokeWidth(w);
                                 strokeP.setColor(0xFF000000 | sColors[ACCENT]);
                                 Canvas c = (Canvas) p.args[0];
@@ -678,6 +682,45 @@ public class ColorRemapMod extends XposedMods {
                     XposedBridge.log("[ Obsidian ] ColorRemapMod: " + barClass + " not found");
                 }
             } catch (Throwable t) { log("solid bar", t); }
+        }
+        // Dreo, scheda Account (React Native): un riquadro sfumato blu grande quanto lo schermo copre lo sfondo del Theme.
+        // Al suo posto si disegna lo sfondo pieno; le sfumature piccole (le card di Assistant e Alexa) restano.
+        if ("com.hesung.dreo".equals(lp.packageName)) {
+            try {
+                Class<?> gradient = XposedHelpers.findClass("com.BV.LinearGradient.LinearGradientView", lp.classLoader);
+                XposedHelpers.findAndHookMethod(gradient, "onDraw", Canvas.class, new XC_MethodHook() {
+                    @Override protected void beforeHookedMethod(MethodHookParam p) {
+                        try {
+                            View v = (View) p.thisObject;
+                            android.util.DisplayMetrics screen = Resources.getSystem().getDisplayMetrics();
+                            float w = v.getWidth(), h = v.getHeight(), d = screen.density;
+                            boolean veil = w >= screen.widthPixels * 0.95f && h >= screen.heightPixels * 0.6f;
+                            // le due card di Assistant e Alexa: mezza larghezza e alte circa 73 dp
+                            boolean tile = w >= screen.widthPixels * 0.35f && w <= screen.widthPixels * 0.5f && h >= 60 * d && h <= 90 * d;
+                            if (!veil && !tile || !night()) return;
+                            if (!sReady) load();
+                            if (!sReady) return;
+                            Canvas canvas = (Canvas) p.args[0];
+                            if (veil) {
+                                canvas.drawColor(0xFF000000 | sColors[PAGE]);
+                            } else {
+                                // come le altre card: sfondo del Theme e bordo accento
+                                float line = 1.5f * d, radius = 12 * d;
+                                Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                                paint.setColor(0xFF000000 | sColors[PAGE]);
+                                android.graphics.RectF box = new android.graphics.RectF(line / 2f, line / 2f, w - line / 2f, h - line / 2f);
+                                canvas.drawRoundRect(box, radius, radius, paint);
+                                paint.setStyle(Paint.Style.STROKE);
+                                paint.setStrokeWidth(line);
+                                paint.setColor(0xFF000000 | sColors[ACCENT]);
+                                canvas.drawRoundRect(box, radius, radius, paint);
+                            }
+                            p.setResult(null);
+                        } catch (Throwable ignored) {}
+                    }
+                });
+                ok++;
+            } catch (Throwable t) { log("dreo gradient", t); }
         }
         if (WEBVIEW_DARK.contains(lp.packageName)) {
             try {
