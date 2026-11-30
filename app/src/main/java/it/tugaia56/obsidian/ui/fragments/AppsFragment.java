@@ -68,8 +68,11 @@ public class AppsFragment extends Fragment {
                         () -> navigate(new SdMaidFragment(), "SD Maid SE"),
                         0xFF4CAF50, "sd maid", "pulizia", "cleaner", "barra", "bar", "pulsanti", "buttons", "bordo", "border")
         );
-        ((RecyclerView) view).setAdapter(new NavAdapter(new java.util.ArrayList<>(
-                it.tugaia56.obsidian.ui.PureAndroidFilter.filter(requireContext(), items))));
+        NavAdapter pages = new NavAdapter(new java.util.ArrayList<>(
+                it.tugaia56.obsidian.ui.PureAndroidFilter.filter(requireContext(), items)));
+        // sotto: le app in cui il modulo lavora senza una pagina sua
+        ((RecyclerView) view).setAdapter(new androidx.recyclerview.widget.ConcatAdapter(pages,
+                new it.tugaia56.obsidian.ui.adapters.InfoCardAdapter(getString(R.string.apps_hidden_note))));
     }
 
     private void navigate(Fragment fragment, String title) {

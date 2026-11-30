@@ -1,0 +1,14 @@
+Added:
+- Which file to download: Oxydian-OxygenOS-release-1.1.15.apk is for OnePlus phones with OxygenOS. Oxydian-Android-release-1.1.15.apk is for pure Android ROMs (RisingOS, crDroid...)
+- New App section (Oxydian tab), for apps that cannot be themed with the Theme alone: Phone Manager, Contacts, Messages, Phone, Launcher, SD Maid SE. At the bottom, the list of apps where the module works without options: tick them in Xposed
+- New apps in the module: Aurora Store, Chrome, Dropbox, Firefox, GitHub, Google, My Files, My Devices, OnePlus Camera, Icon Pack Studio, MEGA, NexAlloy (Italian patch texts), Pixolor, Plus Messenger, PrinterShare, SafeInCloud, SD Maid SE, Contacts Sync, Solid Explorer, Google Phone, TP-Link Tether
+- Notification style (OxygenOS): “iOS glass”, by XxxY
+- Quick settings tiles: option to draw the border only on tiles that are off
+- Power menu: colour of the Reboot and Shutdown icons
+- Lock screen: widgets and weather on the Theme background with accent border
+- Recents: the Close button is coloured by the module, follows the accent, with a dark bordered style
+Changed:
+- Old fixed purples follow the Theme accent; dialog buttons and radio marks in the accent
+- Contacts and Launcher follow the Theme background
+- Alexa, Dreo, Garmin Connect 5.31.1 and Connect IQ 2.51.1
+- Power menu: the chosen background stays; a transparent handle disappears completely
