@@ -17,10 +17,7 @@ import android.widget.TextView;
 import de.robv.android.xposed.XC_MethodHook;
 import de.robv.android.xposed.XposedBridge;
 import de.robv.android.xposed.XposedHelpers;
-import de.robv.android.xposed.callbacks.XC_InitPackageResources;
-import de.robv.android.xposed.callbacks.XC_LayoutInflated;
 import de.robv.android.xposed.callbacks.XC_LoadPackage;
-import it.tugaia56.obsidian.xposed.ResourceManager;
 import it.tugaia56.obsidian.xposed.XposedMods;
 
 /**
@@ -60,7 +57,7 @@ public class LockScreenMiscMods extends XposedMods {
         hookSosButton(lp);
         hookCarrier(lp);
         hookSeenNotifications(lp);
-        hookLockscreenLayout();
+        hookLockscreenLayout(lp);
     }
 
     // ── Notifiche viste (da OC) ─────────────────────────────────────────────
@@ -206,29 +203,27 @@ public class LockScreenMiscMods extends XposedMods {
 
     // ── Carrier / status icon area visibility ────────────────────────────────
 
-    private void hookLockscreenLayout() {
-        XC_InitPackageResources.InitPackageResourcesParam resparam = ResourceManager.resparams.get(SYSTEM_UI);
-        if (resparam == null) {
-            XposedBridge.log("[ Obsidian ] LockScreenMiscMods: no resparam yet for " + SYSTEM_UI);
-            return;
-        }
+    /** La barra in alto del blocco schermo: si aggancia la sua classe (le API 102 non hanno piu' hookLayout). */
+    private void hookLockscreenLayout(XC_LoadPackage.LoadPackageParam lp) {
         try {
-            resparam.res.hookLayout(SYSTEM_UI, "layout", "keyguard_status_bar", new XC_LayoutInflated() {
-                @SuppressLint("DiscouragedApi")
-                @Override public void handleLayoutInflated(LayoutInflatedParam liparam) {
-                    if (mHideCarrier || mHideStatusbar) hideById(liparam, "keyguard_carrier_text");
-                    if (mHideStatusbar) hideById(liparam, "status_icon_area");
+            Class<?> bar = XposedHelpers.findClass("com.android.systemui.statusbar.phone.KeyguardStatusBarView",
+                    lp.classLoader);
+            hookAllMethods(bar, "onFinishInflate", new XC_MethodHook() {
+                @Override protected void afterHookedMethod(MethodHookParam param) {
+                    View view = (View) param.thisObject;
+                    if (mHideCarrier || mHideStatusbar) hideById(view, "keyguard_carrier_text");
+                    if (mHideStatusbar) hideById(view, "status_icon_area");
                 }
             });
         } catch (Throwable t) {
-            XposedBridge.log("[ Obsidian ] LockScreenMiscMods: hookLayout failed: " + t);
+            XposedBridge.log("[ Obsidian ] LockScreenMiscMods: keyguard status bar hook failed: " + t);
         }
     }
 
     @SuppressLint("DiscouragedApi")
-    private void hideById(XC_LayoutInflated.LayoutInflatedParam liparam, String idName) {
+    private void hideById(View root, String idName) {
         try {
-            View v = liparam.view.findViewById(liparam.res.getIdentifier(idName, "id", SYSTEM_UI));
+            View v = root.findViewById(root.getResources().getIdentifier(idName, "id", SYSTEM_UI));
             if (v == null) return;
             v.getLayoutParams().height = 0;
             v.setVisibility(View.INVISIBLE);
