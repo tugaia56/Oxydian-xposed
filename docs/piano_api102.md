@@ -37,3 +37,18 @@
 - https://github.com/libxposed/api/pull/62
 - https://github.com/LSPosed/LSPosed/wiki/Develop-Xposed-Modules-Using-Modern-Xposed-API
 - https://github.com/libxposed/helper
+
+## Studio delle risorse (2026-12-01)
+
+Le sostituzioni sono circa 50, più 1 sul layout. Divise per tipo:
+
+| Gruppo | Dove | Quante | Come si sostituisce | Difficoltà |
+|---|---|---|---|---|
+| A. Colori di sistema, sfondo, tastierino PIN | MonetFreeze, ContactsMod | circa 32 | overlay creati dall'app con root (`DstFabricatedUtil` c'è già) | facile |
+| B. Misure (raggio angoli di dialog, toast, notifiche, volume) | DstDialogStyle, DstToastStyle, DstNotifStyle, DstRvdStyle | circa 5 | stessi overlay, tipo misura (da provare) | facile-media |
+| C. Disegni creati dal codice (notifiche, toast, dialog, volume, cerchio di caricamento) | Dst*Style | circa 10 | agganciare il caricamento dei disegni (`ResourcesImpl.loadDrawable`) con una classe del ponte | **la parte delicata** |
+| D. Icone Wi-Fi e segnale, frecce attività | DstWifiIconStyle, DstSignalIconStyle, StatusbarIcons | 4 | stesso aggancio di C, oppure lasciarle al Theme (ha già gli stili Wi-Fi e segnale) | media |
+| E. Layout della barra nel blocco schermo | LockScreenMiscMods | 1 | aggancio normale della vista | facile |
+
+Ordine consigliato: E, A, B, poi C con prove in SystemUI sull'OP10 (disegni anche dentro XML, `TypedArray`: da verificare).
+Rischio principale: gruppo C in SystemUI (errori = riavvii o modalità sicura).
