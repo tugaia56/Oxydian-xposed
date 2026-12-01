@@ -58,8 +58,24 @@ public class MonetFreeze extends XposedMods {
 
     @Override public void updatePrefs(String... Key) { initResources(); }
 
+    /**
+     * Prova per le API 102 (senza sostituzione delle risorse): con persist.obsidian.nofreeze=1 il "blocco" dei colori
+     * non fa niente e restano solo gli overlay creati dall'app (DstFabricatedUtil). Se tutto resta uguale, si toglie.
+     */
+    private static boolean freezeOff() {
+        try {
+            Class<?> sp = Class.forName("android.os.SystemProperties");
+            boolean off = "1".equals(sp.getMethod("get", String.class).invoke(null, "persist.obsidian.nofreeze"));
+            if (off) XposedBridge.log("[ Obsidian ] MonetFreeze: spento per prova (persist.obsidian.nofreeze=1)");
+            return off;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
     @Override
     public void initResources() {
+        if (freezeOff()) return;
         var resParam = resparams.get(SYSTEM_UI);
         if (resParam == null) return;
         XResources xRes = resParam.res;
@@ -262,6 +278,7 @@ public class MonetFreeze extends XposedMods {
 
     public static void applyPreloaded(XC_InitPackageResources.InitPackageResourcesParam rp) {
         if (!SYSTEM_UI.equals(rp.packageName)) return;
+        if (freezeOff()) return;
         preloadFromFile(); // always re-read: zygote forks inherit stale sPreloaded=true
         if (!sPreloaded) return;
         XResources xRes = rp.res;

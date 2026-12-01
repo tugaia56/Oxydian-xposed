@@ -1,5 +1,6 @@
 package it.tugaia56.obsidian.xposed.hooks.contacts;
 
+import android.util.SparseIntArray;
 import android.app.Activity;
 import android.content.Context;
 import android.content.res.ColorStateList;
@@ -17,7 +18,6 @@ import android.widget.ImageView;
 import de.robv.android.xposed.XC_MethodHook;
 import de.robv.android.xposed.XposedBridge;
 import de.robv.android.xposed.XposedHelpers;
-import de.robv.android.xposed.callbacks.XC_InitPackageResources;
 import de.robv.android.xposed.callbacks.XC_LoadPackage;
 import it.tugaia56.obsidian.xposed.XposedMods;
 
@@ -30,7 +30,7 @@ import it.tugaia56.obsidian.xposed.XposedMods;
  *    scure prendono lo sfondo scelto, e con "con bordo" un bordo nell'accento;
  *  - pulsante +: View normale, si tinge con l'accento da un listener di layout; la pillola della scheda
  *    selezionata si riconosce dal disegno (piena, 56 x 32 dp) e prende l'accento;
- *  - sostituzioni risorse di Xposed per i colori dinamici dell'app (applyResources).
+ *  - aggancio di Resources.getColor per i colori dinamici dell'app (hookColors).
  *
  * La scelta delle card (con/senza bordo) arriva da una proprieta' di sistema, perche' Contatti non
  * vede le preferenze di Oxydian. Serve la spunta su Contatti nell'ambito di Oxydian in LSPosed.
@@ -180,6 +180,7 @@ public class ContactsMod extends XposedMods {
 
     @Override
     public void handleLoadPackage(XC_LoadPackage.LoadPackageParam lpparam) throws Throwable {
+        hookColors();
         XC_MethodHook roundRect = new XC_MethodHook() {
             @Override protected void beforeHookedMethod(MethodHookParam param) {
                 try {
@@ -444,25 +445,39 @@ public class ContactsMod extends XposedMods {
         }
     }
 
-    /** Sostituzioni delle risorse colore dell'app (sfondo, pulsante +, scheda selezionata). */
-    public static void applyResources(XC_InitPackageResources.InitPackageResourcesParam resparam) {
-        if (!PKG.equals(resparam.packageName)) return;
-        final int bg = it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground(BLUE_GRAY_DARK), acc = accent(), white = 0xFFFFFFFF;
-        String[][] map = {
+    /**
+     * Colori dinamici dell'app (sfondo, pulsante +, scheda selezionata). Si aggancia la lettura del colore invece di
+     * sostituire la risorsa: le API 102 non permettono piu' di sostituirla.
+     */
+    private static void hookColors() {
+        final String[][] map = {
                 {"background", "b"}, {"surface", "b"}, {"surface_bright", "b"}, {"surface_dim", "b"},
                 {"surface_container", "b"}, {"surface_container_low", "b"}, {"surface_container_lowest", "b"},
                 {"surface_container_high", "b"}, {"surface_container_highest", "b"}, {"surface_variant", "b"},
                 {"primary_container", "a"}, {"secondary_container", "a"},
                 {"on_primary_container", "w"}, {"on_secondary_container", "w"},
         };
-        for (String[] m : map) {
-            int value = "b".equals(m[1]) ? bg : "a".equals(m[1]) ? acc : white;
-            try {
-                resparam.res.setReplacement(PKG, "color", "gm3_sys_color_dynamic_dark_" + m[0], value);
-            } catch (Throwable t) {
-                XposedBridge.log("[ Obsidian ] ContactsMod res " + m[0] + ": " + t);
+        final SparseIntArray colors = new SparseIntArray();
+        final boolean[] ready = {false};
+        XposedBridge.hookAllMethods(Resources.class, "getColor", new XC_MethodHook() {
+            @Override protected void afterHookedMethod(MethodHookParam param) {
+                int id = (Integer) param.args[0];
+                if ((id >>> 24) != 0x7f) return;   // solo i colori dell'app
+                synchronized (colors) {
+                    if (!ready[0]) {
+                        ready[0] = true;   // prima di leggere i colori del Theme: la lettura ripassa di qui
+                        Resources res = (Resources) param.thisObject;
+                        int bg = it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground(BLUE_GRAY_DARK), acc = accent();
+                        for (String[] m : map) {
+                            int target = res.getIdentifier("gm3_sys_color_dynamic_dark_" + m[0], "color", PKG);
+                            if (target != 0) colors.put(target, "b".equals(m[1]) ? bg : "a".equals(m[1]) ? acc : 0xFFFFFFFF);
+                        }
+                        XposedBridge.log("[ Obsidian ] ContactsMod: " + colors.size() + " app colours hooked");
+                    }
+                    int i = colors.indexOfKey(id);
+                    if (i >= 0) param.setResult(colors.valueAt(i));
+                }
             }
-        }
-        XposedBridge.log("[ Obsidian ] ContactsMod: colour replacements registered");
+        });
     }
 }
