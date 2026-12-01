@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Set;
 
 import it.tugaia56.obsidian.utils.Constants;
-import it.tugaia56.obsidian.xposed.hooks.framework.MonetFreeze;
 import it.tugaia56.obsidian.xposed.hooks.systemui.DstNotifStyleMod;
 import it.tugaia56.obsidian.xposed.hooks.systemui.QsBackground;
 import it.tugaia56.obsidian.xposed.hooks.systemui.VolumePanelMod;
@@ -100,7 +99,6 @@ public class ModPacks {
     private static List<Class<? extends XposedMods>> allMods(String packageName) {
         List<Class<? extends XposedMods>> mods = new ArrayList<>();
         if (Constants.Packages.SYSTEM_UI.equals(packageName) && XPLauncher.isOplusRom()) {
-            mods.add(MonetFreeze.class);
             mods.add(QsBackground.class);
             mods.add(QsHeaderImage.class);
             mods.add(QsHeaderClock.class);

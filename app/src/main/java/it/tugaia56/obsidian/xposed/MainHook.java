@@ -6,7 +6,6 @@ import de.robv.android.xposed.IXposedHookZygoteInit;
 import de.robv.android.xposed.XposedBridge;
 import de.robv.android.xposed.callbacks.XC_InitPackageResources;
 import de.robv.android.xposed.callbacks.XC_LoadPackage;
-import it.tugaia56.obsidian.xposed.hooks.framework.MonetFreeze;
 import java.io.File;
 
 public class MainHook implements IXposedHookLoadPackage, IXposedHookInitPackageResources, IXposedHookZygoteInit {
@@ -32,9 +31,6 @@ public class MainHook implements IXposedHookLoadPackage, IXposedHookInitPackageR
             } catch (Throwable t) {
                 XposedBridge.log("[ Obsidian ] handleLoadPackage(obsidian): chmod FAILED: " + t);
             }
-
-            // Preload prefs come owner UID (unico processo che può leggere il proprio XML)
-            MonetFreeze.preloadFromFile();
         }
         launcher.handleLoadPackage(lp);
     }

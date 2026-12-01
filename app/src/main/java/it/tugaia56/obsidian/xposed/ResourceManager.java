@@ -9,7 +9,6 @@ import de.robv.android.xposed.XposedBridge;
 import de.robv.android.xposed.callbacks.XC_InitPackageResources;
 import it.tugaia56.obsidian.xposed.hooks.framework.DstCpbStyle;
 import it.tugaia56.obsidian.xposed.hooks.framework.DstDialogStyle;
-import it.tugaia56.obsidian.xposed.hooks.framework.MonetFreeze;
 import it.tugaia56.obsidian.xposed.hooks.systemui.DstNotifStyle;
 import it.tugaia56.obsidian.xposed.hooks.systemui.DstRvdStyle;
 import it.tugaia56.obsidian.xposed.hooks.systemui.DstToastStyle;
@@ -42,7 +41,6 @@ public class ResourceManager implements IXposedHookInitPackageResources, IXposed
         }
 
         XposedBridge.log("[ Obsidian ] ResourceManager.initZygote: preloading prefs from disk");
-        MonetFreeze.preloadFromFile();
         // Dialog: file → props fallback so zygote statics are set even on EACCES boot
         DstDialogStyle.preloadFromFile();
         DstDialogStyle.preloadFromProps();   // no-op if already preloaded; sets if file failed
@@ -71,7 +69,6 @@ public class ResourceManager implements IXposedHookInitPackageResources, IXposed
     public void handleInitPackageResources(XC_InitPackageResources.InitPackageResourcesParam resparam) {
         XposedBridge.log("[ Obsidian ] ResourceManager.handleInitPackageResources: " + resparam.packageName);
         resparams.put(resparam.packageName, resparam);
-        try { MonetFreeze.applyPreloaded(resparam); } catch (Throwable t) { XposedBridge.log("[ Obsidian ] MonetFreeze.apply ERROR: " + t); }
         try { DstDialogStyle.applyPreloaded(resparam); } catch (Throwable t) { XposedBridge.log("[ Obsidian ] DstDialogStyle.apply ERROR: " + t); }
         try { DstCpbStyle.applyPreloaded(resparam); } catch (Throwable t) { XposedBridge.log("[ Obsidian ] DstCpbStyle.apply ERROR: " + t); }
         try { DstRvdStyle.applyPreloaded(resparam); } catch (Throwable t) { XposedBridge.log("[ Obsidian ] DstRvdStyle.apply ERROR: " + t); }
