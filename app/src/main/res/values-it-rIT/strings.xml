@@ -1021,7 +1021,7 @@
 
     <!-- Volume Panel (Barra volume) -->
     <string name="vol_panel_section">Barra volume</string>
-    <string name="vol_panel_section_summary">Posizione, avviso, timeout, colori</string>
+    <string name="vol_panel_section_summary">Posizione, timeout, colori, forma</string>
     <string name="vol_panel_position">Posizione pannello</string>
     <string name="vol_panel_position_default">Predefinita</string>
     <string name="vol_panel_position_right">Destra</string>
@@ -1440,4 +1440,27 @@
     <string name="sdm_buttons_title">Pulsanti</string>
     <string name="sdm_applied">Salvato: riapri SD Maid</string>
     <string name="apps_hidden_note">Il modulo lavora anche in queste app, senza opzioni in questa pagina. Spunta l’app in Xposed (ambito di Oxydian) e riaprila.\n\nAlexa, aCalendar+, APKMirror, APKUpdater, Aurora Store, Box, Call Recorder, Chrome, Claude, Connect IQ, Discord, Dreo, Drive, Dropbox, F-Droid, Firefox, Fotocamera OnePlus, Garmin Connect, GitHub, Google, I miei dispositivi, I miei file, Icon Pack Studio, LogFox, MEGA, Meteo Google, NexAlloy, Pixolor, Plus Messenger, PrinterShare, SafeInCloud, Sicurezza personale, Sincronizzazione contatti, Solid Explorer, TP-Link Tether, Wunderground.\n\nAnche le finestre dei permessi di Android.</string>
+    <string name="vol_btn_section">Pulsanti Impostazioni e Sottotitoli</string>
+    <string name="vol_btn_section_summary">Colore e forma</string>
+    <string name="vol_btn_color">Colore</string>
+    <string name="vol_btn_shape">Forma</string>
+    <string name="vol_btn_original">Originale</string>
+    <string name="vol_bar_shape">Forma barra</string>
+    <string-array name="vol_btn_color_names">
+        <item>Accento</item>
+        <item>Accento sfumato</item>
+        <item>Grigio scuro</item>
+        <item>Grigio chiaro</item>
+        <item>Bianco</item>
+        <item>Scuro con bordo</item>
+        <item>Semi trasparente</item>
+        <item>Trasparente con bordo</item>
+    </string-array>
+    <string-array name="vol_btn_shape_names">
+        <item>Tonda</item>
+        <item>Molto arrotondata</item>
+        <item>Media</item>
+        <item>Poco arrotondata</item>
+        <item>Squadrata</item>
+    </string-array>
 </resources>

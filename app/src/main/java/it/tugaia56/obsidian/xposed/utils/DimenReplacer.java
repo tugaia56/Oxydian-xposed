@@ -1,0 +1,80 @@
+package it.tugaia56.obsidian.xposed.utils;
+
+import android.content.res.Resources;
+import android.content.res.TypedArray;
+import android.util.TypedValue;
+
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+import de.robv.android.xposed.XC_MethodHook;
+import de.robv.android.xposed.XposedBridge;
+
+/**
+ * Cambia il valore di alcune misure (raggi degli angoli) agganciando la loro lettura. Sostituisce
+ * XResources.setReplacement(..., DimensionReplacement), che le API 102 non hanno; gli overlay creati da comando non
+ * accettano le misure.
+ * <p>
+ * Si agganciano sia Resources (letture dal codice) sia TypedArray (misure scritte negli XML).
+ */
+public final class DimenReplacer {
+
+    private static final class Entry {
+        final String pkg, name;
+        volatile float dp;
+        volatile int id;
+
+        Entry(String pkg, String name, float dp) {
+            this.pkg = pkg;
+            this.name = name;
+            this.dp = dp;
+        }
+    }
+
+    private static final Map<String, Entry> ENTRIES = new ConcurrentHashMap<>();
+    private static final String[] METHODS = {"getDimension", "getDimensionPixelSize", "getDimensionPixelOffset"};
+    private static volatile boolean installed;
+
+    private DimenReplacer() {}
+
+    /** La misura pkg:dimen/name vale dp (in tutto il processo in cui si chiama). */
+    public static synchronized void replace(String pkg, String name, float dp) {
+        String key = pkg + ":" + name;
+        Entry entry = ENTRIES.get(key);
+        if (entry != null) entry.dp = dp;
+        else ENTRIES.put(key, new Entry(pkg, name, dp));
+        if (!installed) install();
+    }
+
+    private static void install() {
+        installed = true;
+        for (String method : METHODS) {
+            XposedBridge.hookAllMethods(Resources.class, method, new XC_MethodHook() {
+                @Override protected void afterHookedMethod(MethodHookParam param) {
+                    Resources res = (Resources) param.thisObject;
+                    apply(param, method, res, (Integer) param.args[0]);
+                }
+            });
+            XposedBridge.hookAllMethods(TypedArray.class, method, new XC_MethodHook() {
+                @Override protected void afterHookedMethod(MethodHookParam param) {
+                    TypedArray array = (TypedArray) param.thisObject;
+                    int id = array.getResourceId((Integer) param.args[0], 0);
+                    if (id != 0) apply(param, method, array.getResources(), id);
+                }
+            });
+        }
+    }
+
+    private static void apply(XC_MethodHook.MethodHookParam param, String method, Resources res, int id) {
+        for (Entry entry : ENTRIES.values()) {
+            // il numero della risorsa si cerca finche' non si trova: puo' servire quella del pacchetto non ancora caricata
+            if (entry.id == 0) entry.id = res.getIdentifier(entry.name, "dimen", entry.pkg);
+            if (entry.id != id) continue;
+            float px = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, entry.dp, res.getDisplayMetrics());
+            if ("getDimension".equals(method)) param.setResult(px);
+            else if ("getDimensionPixelSize".equals(method)) param.setResult(px > 0 ? Math.max(1, Math.round(px)) : 0);
+            else param.setResult((int) px);
+            return;
+        }
+    }
+}

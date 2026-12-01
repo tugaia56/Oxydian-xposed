@@ -369,8 +369,7 @@ public class DstNotifStyle {
                 + " cornerOn=" + sCornerOn + " dp=" + sCornerDp);
         if (it.tugaia56.obsidian.xposed.XPLauncher.isOplusRom() && sCornerOn) {
             try {
-                rp.res.setReplacement(PKG_SYSTEMUI, "dimen", "notification_corner_radius",
-                        new XResources.DimensionReplacement(sCornerDp, android.util.TypedValue.COMPLEX_UNIT_DIP));
+                it.tugaia56.obsidian.xposed.utils.DimenReplacer.replace(PKG_SYSTEMUI, "notification_corner_radius", sCornerDp);
                 XposedBridge.log("[ Obsidian ] DstNotifStyle: notification_corner_radius -> " + sCornerDp + "dp");
             } catch (Throwable t) {
                 XposedBridge.log("[ Obsidian ] DstNotifStyle: notification_corner_radius replace FAILED: " + t);

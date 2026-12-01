@@ -127,8 +127,7 @@ public class DstToastStyle {
             String c = (String) XposedHelpers.callStaticMethod(sp, "get", "persist.obsidian.dst.toast_corner", "");
             if (!c.isEmpty()) { try { int v = Integer.parseInt(c); if (v > 0) dp = v; } catch (NumberFormatException ignored) {} }
             for (String n : new String[]{"oplus_toast_double_line_radius", "oplus_toast_mutl_line_radius"}) {
-                rp.res.setReplacement(PKG_SYSTEMUI, "dimen", n,
-                        new XResources.DimensionReplacement(dp, android.util.TypedValue.COMPLEX_UNIT_DIP));
+                it.tugaia56.obsidian.xposed.utils.DimenReplacer.replace(PKG_SYSTEMUI, n, dp);
             }
             XposedBridge.log("[ Obsidian ] DstToastStyle: oplus_toast_*_radius -> " + dp + "dp");
         } catch (Throwable t) {

@@ -78,6 +78,39 @@ public class VolumePanelFragment extends Fragment {
                 getString(R.string.vol_panel_colors_summary),
                 () -> navigate(new VolumePanelColorsFragment(),
                         getString(R.string.vol_panel_colors))));
+
+        mNavItems.add(new NavAdapter.NavItem(             // 3 – bar shape
+                R.drawable.ic_sysui_volume,
+                getString(R.string.vol_bar_shape),
+                barShapeLabel(),
+                this::showBarShapeDialog));
+    }
+
+    private int barShape() {
+        int max = getResources().getStringArray(R.array.vol_btn_shape_names).length - 1;
+        return Math.max(0, Math.min(max, ObsidianPrefs.getInt("DST_VOL_BAR_SHAPE", 0)));
+    }
+
+    private String barShapeLabel() {
+        return getResources().getStringArray(R.array.vol_btn_shape_names)[barShape()];
+    }
+
+    /** Solo la barra, con le stesse forme dei pulsanti; "Tonda" e' quella originale. La legge SystemUI al riavvio. */
+    private void showBarShapeDialog() {
+        String[] names = getResources().getStringArray(R.array.vol_btn_shape_names);
+        int current = barShape();
+        final int[] selected = {current};
+        ObsidianTheme.themeDialog(new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.vol_bar_shape)
+                .setSingleChoiceItems(names, current, (d, which) -> selected[0] = which)
+                .setPositiveButton(R.string.apply, (d, w) -> {
+                    ObsidianPrefs.putInt("DST_VOL_BAR_SHAPE", selected[0]);
+                    it.tugaia56.obsidian.utils.DstFabricatedUtil.saveBootProps();
+                    refreshItem(3, R.drawable.ic_sysui_volume, R.string.vol_bar_shape, barShapeLabel(), this::showBarShapeDialog);
+                    it.tugaia56.obsidian.utils.AppUtils.showRestartReminder(requireContext());
+                })
+                .setNegativeButton(R.string.close, null)
+                .show());
     }
 
     // ── Position ──────────────────────────────────────────────────────────────

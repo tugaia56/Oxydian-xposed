@@ -51,6 +51,9 @@ public class DstRvdStyle {
 
     private static volatile String  sRvdPreset = null;
     private static volatile String  sSvdPreset = null;
+    private static volatile int     sBtnShape  = -1;   // 0 tonda ... 4 squadrata; -1 = dalla vecchia scelta
+    private static volatile int     sBarShape  = 0;    // 0 = originale (tonda, raggio 23) ... 4 squadrata
+    private static final float[] BAR_RADIUS = {0f, 18f, 13f, 8f, 3f};
     private static volatile int     sAccent    = 0xFF9C27B0;
     private static volatile int     sBg        = 0xFF1B2029;
 
@@ -80,6 +83,8 @@ public class DstRvdStyle {
 
             sRvdPreset = parseStringContent(xml, PREF_RVD);
             sSvdPreset = parseStringContent(xml, PREF_SVD);
+            sBtnShape  = parseInt(parseAttr(xml, "DST_VOL_BTN_SHAPE", "value"), -1);
+            sBarShape  = parseInt(parseAttr(xml, "DST_VOL_BAR_SHAPE", "value"), 0);
             sAccent    = parseInt(parseAttr(xml, PREF_ACCENT1, "value"), 0xFF9C27B0);
             sBg        = parseInt(parseAttr(xml, PREF_BG,      "value"), 0xFF1B2029);
             XposedBridge.log("[ Obsidian ] DstRvdStyle.preload(file): rvd=" + sRvdPreset + " svd=" + sSvdPreset);
@@ -102,6 +107,8 @@ public class DstRvdStyle {
             String a1Str = (String) XposedHelpers.callStaticMethod(sp, "get", "persist.obsidian.dst.a1",          "");
             String bgStr = (String) XposedHelpers.callStaticMethod(sp, "get", "persist.obsidian.dst.bg",           "");
             XposedBridge.log("[ Obsidian ] DstRvdStyle.preloadFromProps: rvd='" + rvd + "' svd='" + svd + "'");
+            sBtnShape  = parseInt((String) XposedHelpers.callStaticMethod(sp, "get", "persist.obsidian.dst.vol_btn_shape", ""), -1);
+            sBarShape  = parseInt((String) XposedHelpers.callStaticMethod(sp, "get", "persist.obsidian.dst.vol_bar_shape", ""), 0);
             if (rvd.isEmpty() && svd.isEmpty()) return;
             if (!rvd.isEmpty()) sRvdPreset = rvd;
             if (!svd.isEmpty()) sSvdPreset = svd;
@@ -124,6 +131,10 @@ public class DstRvdStyle {
         XposedBridge.log("[ Obsidian ] DstRvdStyle.applyPreloaded: CALLED for systemui");
         preloadFromFile();
         XposedBridge.log("[ Obsidian ] DstRvdStyle.applyPreloaded: after preload rvd=" + sRvdPreset + " svd=" + sSvdPreset);
+        // forma della barra: si cambia solo se si sceglie una forma diversa da "Tonda", e non dipende dai pulsanti
+        if (sBarShape > 0 && sBarShape < BAR_RADIUS.length) {
+            it.tugaia56.obsidian.xposed.utils.DimenReplacer.replace(PKG_SYSTEMUI, "volume_vertical_row_radius", BAR_RADIUS[sBarShape]);
+        }
         if (sRvdPreset == null && sSvdPreset == null) return;
 
         String modulePath = ResourceManager.modulePath;
@@ -154,131 +165,61 @@ public class DstRvdStyle {
             }
         }
 
-        // 2a. RVD: oval bg + 12dp row radius
-        if (sRvdPreset != null) {
-            final String preset = sRvdPreset;
-            XResources.DrawableLoader ovalLoader = new XResources.DrawableLoader() {
-                @Override public Drawable newDrawable(XResources res, int id) {
-                    float density = res.getDisplayMetrics().density;
-                    if (density <= 0f) density = 3.0f;  // safe default
-                    return buildOval(preset, accent, bg, density);
-                }
-            };
-            try {
-                rp.res.setReplacement(PKG_SYSTEMUI, "drawable",
-                        "systemui_icon_volume_app_adjust_bg",         ovalLoader);
-                rp.res.setReplacement(PKG_SYSTEMUI, "drawable",
-                        "systemui_icon_volume_single_app_adjust_bg",  ovalLoader);
-            } catch (Throwable t) {
-                XposedBridge.log("[ Obsidian ] DstRvdStyle: RVD drawable error: " + t);
+        // 2. fondo dei due pulsanti (Impostazioni e Sottotitoli): colore dalla scelta salvata, forma a parte
+        final String preset = sSvdPreset != null ? sSvdPreset : sRvdPreset;
+        final int shape = sBtnShape >= 0 ? sBtnShape : (preset.startsWith("DSTRVD") ? 0 : 3);
+        XResources.DrawableLoader loader = new XResources.DrawableLoader() {
+            @Override public Drawable newDrawable(XResources res, int id) {
+                float density = res.getDisplayMetrics().density;
+                if (density <= 0f) density = 3.0f;  // safe default
+                return buildButton(preset.length() > 6 ? preset.substring(6) : "", shape, accent, bg, density);
             }
-            try {
-                rp.res.setReplacement(PKG_SYSTEMUI, "dimen", "volume_vertical_row_radius",
-                    new XResources.DimensionReplacement(12f, TypedValue.COMPLEX_UNIT_DIP));
-            } catch (Throwable t) {
-                XposedBridge.log("[ Obsidian ] DstRvdStyle: RVD dimen error: " + t);
-            }
-        }
-
-        // 2b. SVD: square bg + 8dp row radius (overwrites RVD if both set)
-        if (sSvdPreset != null) {
-            final String preset = sSvdPreset;
-            XResources.DrawableLoader squareLoader = new XResources.DrawableLoader() {
-                @Override public Drawable newDrawable(XResources res, int id) {
-                    XposedBridge.log("[ Obsidian ] DstRvdStyle: SVD newDrawable called preset=" + preset);
-                    float density = res.getDisplayMetrics().density;
-                    if (density <= 0f) density = 3.0f;
-                    return buildSquare(preset, accent, bg, density);
-                }
-            };
-            try {
-                rp.res.setReplacement(PKG_SYSTEMUI, "drawable",
-                        "systemui_icon_volume_app_adjust_bg",         squareLoader);
-                rp.res.setReplacement(PKG_SYSTEMUI, "drawable",
-                        "systemui_icon_volume_single_app_adjust_bg",  squareLoader);
-            } catch (Throwable t) {
-                XposedBridge.log("[ Obsidian ] DstRvdStyle: SVD drawable error: " + t);
-            }
-            try {
-                rp.res.setReplacement(PKG_SYSTEMUI, "dimen", "volume_vertical_row_radius",
-                    new XResources.DimensionReplacement(8f, TypedValue.COMPLEX_UNIT_DIP));
-            } catch (Throwable t) {
-                XposedBridge.log("[ Obsidian ] DstRvdStyle: SVD dimen error: " + t);
-            }
+        };
+        try {
+            rp.res.setReplacement(PKG_SYSTEMUI, "drawable", "systemui_icon_volume_app_adjust_bg", loader);
+            rp.res.setReplacement(PKG_SYSTEMUI, "drawable", "systemui_icon_volume_single_app_adjust_bg", loader);
+        } catch (Throwable t) {
+            XposedBridge.log("[ Obsidian ] DstRvdStyle: button drawable error: " + t);
         }
     }
 
-    // ── Oval factory (GradientDrawable) ──────────────────────────────────────
+    // ── Fondo dei pulsanti ──────────────────────────────────────────────────
 
-    private static Drawable buildOval(String preset, int accent, int bg, float density) {
+    /** Raggio in dp per le forme 1..4 (la 0 e' il cerchio). */
+    private static final float[] SHAPE_RADIUS = {0f, 16f, 12f, 8f, 3f};
+
+    private static Drawable buildButton(String color, int shape, int accent, int bg, float density) {
         GradientDrawable d = new GradientDrawable();
-        d.setShape(GradientDrawable.OVAL);
-        // OVAL ignores cornerRadius; the 11dp value is here for reference only
-
-        switch (preset) {
-            case "DSTRVDAccent":
-                d.setColor(accent | 0xFF000000);
-                break;
-            case "DSTRVDAccentShade":
-                d.setColor(ColorUtils.adjustColor(accent | 0xFF000000, -20));
-                break;
-            case "DSTRVDDarkGray":
-                d.setColor(ColorUtils.adjustColor(bg | 0xFF000000, 30));
-                break;
-            case "DSTRVDLightGray":
-                d.setColor(0xFF1b1b1b);
-                break;
-            case "DSTRVDWhite":
-                d.setColor(0xFFFFFFFF);
-                break;
-            case "DSTRVDOutlined":
-                d.setColor(bg | 0xFF000000);
-                d.setStroke(Math.round(density), accent | 0xFF000000);
-                break;
-            case "DSTRVDSemiTrasp":
-                d.setColor(0x80000000);
-                break;
-            case "DSTRVDOutlinedTrasp":
-                d.setColor(0x80000000);
-                d.setStroke(Math.round(density), accent | 0xFF000000);
-                break;
-            default:
-                return null;
+        if (shape <= 0 || shape >= SHAPE_RADIUS.length) {
+            d.setShape(GradientDrawable.OVAL);
+        } else {
+            d.setShape(GradientDrawable.RECTANGLE);
+            d.setCornerRadius(SHAPE_RADIUS[shape] * density);
         }
-        return d;
-    }
-
-    // ── Square factory (GradientDrawable) ────────────────────────────────────
-
-    private static Drawable buildSquare(String preset, int accent, int bg, float density) {
-        GradientDrawable d = new GradientDrawable();
-        d.setShape(GradientDrawable.RECTANGLE);
-        d.setCornerRadius(8f * density);
-
-        switch (preset) {
-            case "DSTSVDAccent":
+        switch (color) {
+            case "Accent":
                 d.setColor(accent | 0xFF000000);
                 break;
-            case "DSTSVDAccentShade":
+            case "AccentShade":
                 d.setColor(ColorUtils.adjustColor(accent | 0xFF000000, -20));
                 break;
-            case "DSTSVDDarkGray":
+            case "DarkGray":
                 d.setColor(ColorUtils.adjustColor(bg | 0xFF000000, 30));
                 break;
-            case "DSTSVDLightGray":
+            case "LightGray":
                 d.setColor(0xFF1b1b1b);
                 break;
-            case "DSTSVDWhite":
+            case "White":
                 d.setColor(0xFFFFFFFF);
                 break;
-            case "DSTSVDOutlined":
+            case "Outlined":
                 d.setColor(bg | 0xFF000000);
                 d.setStroke(Math.round(density), accent | 0xFF000000);
                 break;
-            case "DSTSVDSemiTrasp":
+            case "SemiTrasp":
                 d.setColor(0x80000000);
                 break;
-            case "DSTSVDOutlinedTrasp":
+            case "OutlinedTrasp":
                 d.setColor(0x80000000);
                 d.setStroke(Math.round(density), accent | 0xFF000000);
                 break;

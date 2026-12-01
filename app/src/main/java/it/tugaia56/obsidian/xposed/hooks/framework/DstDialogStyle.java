@@ -146,8 +146,7 @@ public class DstDialogStyle {
             int dp = DEFAULT_CORNER_DP;
             String c = readProp("persist.obsidian.dst.dlg_corner", "");
             if (!c.isEmpty()) { try { int v = Integer.parseInt(c); if (v > 0) dp = v; } catch (NumberFormatException ignored) {} }
-            rp.res.setReplacement(PKG_ANDROID, "dimen", "config_dialogCornerRadius",
-                    new XResources.DimensionReplacement(dp, android.util.TypedValue.COMPLEX_UNIT_DIP));
+            it.tugaia56.obsidian.xposed.utils.DimenReplacer.replace(PKG_ANDROID, "config_dialogCornerRadius", dp);
         } catch (Throwable t) {
             XposedBridge.log("[ Obsidian ] DstDialogStyle: config_dialogCornerRadius FAILED: " + t);
         }
