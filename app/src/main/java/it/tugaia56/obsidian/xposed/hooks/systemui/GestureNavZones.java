@@ -1,13 +1,13 @@
 package it.tugaia56.obsidian.xposed.hooks.systemui;
 
 import static android.view.MotionEvent.ACTION_DOWN;
-import static de.robv.android.xposed.XposedHelpers.callMethod;
-import static de.robv.android.xposed.XposedHelpers.findClass;
-import static de.robv.android.xposed.XposedHelpers.getAdditionalInstanceField;
-import static de.robv.android.xposed.XposedHelpers.getFloatField;
-import static de.robv.android.xposed.XposedHelpers.getObjectField;
-import static de.robv.android.xposed.XposedHelpers.setAdditionalInstanceField;
-import static de.robv.android.xposed.XposedHelpers.setObjectField;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.callMethod;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.findClass;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.getAdditionalInstanceField;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.getFloatField;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.getObjectField;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.setAdditionalInstanceField;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.setObjectField;
 import static it.tugaia56.obsidian.utils.Constants.Packages.SYSTEM_UI;
 import static it.tugaia56.obsidian.xposed.XPrefs.Xprefs;
 
@@ -24,9 +24,9 @@ import android.view.ViewGroup;
 
 import java.util.List;
 
-import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.XposedBridge;
-import de.robv.android.xposed.callbacks.XC_LoadPackage;
+import it.tugaia56.obsidian.xposed.bridge.XC_MethodHook;
+import it.tugaia56.obsidian.xposed.bridge.XposedBridge;
+import it.tugaia56.obsidian.xposed.bridge.XC_LoadPackage;
 import it.tugaia56.obsidian.xposed.XposedMods;
 
 /**

@@ -1,6 +1,6 @@
 package it.tugaia56.obsidian.xposed.hooks.acalendar;
 
-import android.app.AndroidAppHelper;
+import it.tugaia56.obsidian.xposed.bridge.AndroidAppHelper;
 import android.app.Application;
 import android.content.Context;
 import android.content.res.Resources;
@@ -9,10 +9,10 @@ import android.util.TypedValue;
 
 import java.util.HashMap;
 
-import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.XposedBridge;
-import de.robv.android.xposed.XposedHelpers;
-import de.robv.android.xposed.callbacks.XC_LoadPackage;
+import it.tugaia56.obsidian.xposed.bridge.XC_MethodHook;
+import it.tugaia56.obsidian.xposed.bridge.XposedBridge;
+import it.tugaia56.obsidian.xposed.bridge.XposedHelpers;
+import it.tugaia56.obsidian.xposed.bridge.XC_LoadPackage;
 import it.tugaia56.obsidian.xposed.XposedMods;
 
 /**

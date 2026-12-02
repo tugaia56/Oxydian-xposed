@@ -1,11 +1,11 @@
 package it.tugaia56.obsidian.xposed.hooks.systemui;
 
-import static de.robv.android.xposed.XposedBridge.hookAllMethods;
-import static de.robv.android.xposed.XposedHelpers.callMethod;
-import static de.robv.android.xposed.XposedHelpers.findClass;
-import static de.robv.android.xposed.XposedHelpers.getBooleanField;
-import static de.robv.android.xposed.XposedHelpers.getFloatField;
-import static de.robv.android.xposed.XposedHelpers.getObjectField;
+import static it.tugaia56.obsidian.xposed.bridge.XposedBridge.hookAllMethods;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.callMethod;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.findClass;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.getBooleanField;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.getFloatField;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.getObjectField;
 import static it.tugaia56.obsidian.xposed.XPrefs.Xprefs;
 
 import android.content.Context;
@@ -14,9 +14,9 @@ import android.widget.ImageView;
 
 import java.util.List;
 
-import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.XposedBridge;
-import de.robv.android.xposed.callbacks.XC_LoadPackage;
+import it.tugaia56.obsidian.xposed.bridge.XC_MethodHook;
+import it.tugaia56.obsidian.xposed.bridge.XposedBridge;
+import it.tugaia56.obsidian.xposed.bridge.XC_LoadPackage;
 import it.tugaia56.obsidian.utils.Constants;
 import it.tugaia56.obsidian.xposed.XposedMods;
 
@@ -838,7 +838,7 @@ public class VolumePanelMod extends XposedMods {
             Class<?> propertyCls = findClass("com.oplus.anim.EffectiveAnimationProperty", cl);
             Object keyPath = keyPathCls.getConstructor(String[].class)
                     .newInstance((Object) new String[]{"**"});
-            Object colorFilterProperty = de.robv.android.xposed.XposedHelpers.getStaticObjectField(propertyCls, "COLOR_FILTER");
+            Object colorFilterProperty = it.tugaia56.obsidian.xposed.bridge.XposedHelpers.getStaticObjectField(propertyCls, "COLOR_FILTER");
             android.graphics.PorterDuffColorFilter filter = new android.graphics.PorterDuffColorFilter(
                     color, android.graphics.PorterDuff.Mode.SRC_ATOP);
             Object valueCallback = valueCallbackCls.getConstructor(Object.class).newInstance(filter);

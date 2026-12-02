@@ -6,10 +6,10 @@ import android.graphics.drawable.LayerDrawable;
 import android.widget.ProgressBar;
 
 
-import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.XposedBridge;
-import de.robv.android.xposed.XposedHelpers;
-import de.robv.android.xposed.callbacks.XC_InitPackageResources;
+import it.tugaia56.obsidian.xposed.bridge.XC_MethodHook;
+import it.tugaia56.obsidian.xposed.bridge.XposedBridge;
+import it.tugaia56.obsidian.xposed.bridge.XposedHelpers;
+import it.tugaia56.obsidian.xposed.bridge.XC_InitPackageResources;
 
 import it.tugaia56.obsidian.xposed.ResourceManager;
 
@@ -33,8 +33,8 @@ import it.tugaia56.obsidian.xposed.ResourceManager;
  *   already run and modRes IS set. Accessing it at call time (not capturing it in the closure
  *   at registration time) is therefore correct and mirrors OC's approach.
  *
- *   This is the bug fix for the previous XModuleResources.createInstance() approach,
- *   which captured a broken XModuleResources object (tied to the early-init XResources).
+ *   This is the bug fix for the previous android.content.res.Resources.createInstance() approach,
+ *   which captured a broken android.content.res.Resources object (tied to the early-init XResources).
  */
 public class DstCpbStyle {
 

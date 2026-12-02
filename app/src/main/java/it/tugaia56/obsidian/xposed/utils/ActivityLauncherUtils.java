@@ -6,8 +6,8 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.provider.MediaStore;
 
-import de.robv.android.xposed.XposedBridge;
-import de.robv.android.xposed.XposedHelpers;
+import it.tugaia56.obsidian.xposed.bridge.XposedBridge;
+import it.tugaia56.obsidian.xposed.bridge.XposedHelpers;
 import it.tugaia56.obsidian.BuildConfig;
 import it.tugaia56.obsidian.ui.activity.MainActivity;
 

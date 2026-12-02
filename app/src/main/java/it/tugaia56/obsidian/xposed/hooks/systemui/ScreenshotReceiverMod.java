@@ -1,6 +1,6 @@
 package it.tugaia56.obsidian.xposed.hooks.systemui;
 
-import static de.robv.android.xposed.XposedHelpers.callMethod;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.callMethod;
 import static it.tugaia56.obsidian.utils.Constants.Packages.SYSTEM_UI;
 
 import android.content.BroadcastReceiver;
@@ -14,8 +14,8 @@ import android.os.SystemClock;
 
 import java.util.UUID;
 
-import de.robv.android.xposed.XposedBridge;
-import de.robv.android.xposed.callbacks.XC_LoadPackage;
+import it.tugaia56.obsidian.xposed.bridge.XposedBridge;
+import it.tugaia56.obsidian.xposed.bridge.XC_LoadPackage;
 import it.tugaia56.obsidian.xposed.XposedMods;
 
 /**

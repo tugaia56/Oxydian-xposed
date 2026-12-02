@@ -1491,4 +1491,5 @@
         <item>Slightly rounded</item>
         <item>Square</item>
     </string-array>
+    <string name="module_description" translatable="false">Oxydian customizer for OOS/ColorOS</string>
 </resources>

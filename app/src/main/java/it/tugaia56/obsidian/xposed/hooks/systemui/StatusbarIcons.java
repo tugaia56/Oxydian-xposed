@@ -1,13 +1,13 @@
 package it.tugaia56.obsidian.xposed.hooks.systemui;
 
-import static de.robv.android.xposed.XposedBridge.hookAllConstructors;
-import static de.robv.android.xposed.XposedBridge.hookAllMethods;
-import static de.robv.android.xposed.XposedBridge.hookMethod;
-import static de.robv.android.xposed.XposedBridge.log;
-import de.robv.android.xposed.XposedBridge;
-import static de.robv.android.xposed.XposedHelpers.callMethod;
-import static de.robv.android.xposed.XposedHelpers.findClass;
-import static de.robv.android.xposed.XposedHelpers.getObjectField;
+import static it.tugaia56.obsidian.xposed.bridge.XposedBridge.hookAllConstructors;
+import static it.tugaia56.obsidian.xposed.bridge.XposedBridge.hookAllMethods;
+import static it.tugaia56.obsidian.xposed.bridge.XposedBridge.hookMethod;
+import static it.tugaia56.obsidian.xposed.bridge.XposedBridge.log;
+import it.tugaia56.obsidian.xposed.bridge.XposedBridge;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.callMethod;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.findClass;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.getObjectField;
 import static it.tugaia56.obsidian.utils.Constants.Packages.SYSTEM_UI;
 import static it.tugaia56.obsidian.xposed.ResourceManager.resparams;
 import static it.tugaia56.obsidian.xposed.XPrefs.Xprefs;
@@ -33,8 +33,8 @@ import android.view.ViewConfiguration;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 
-import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.callbacks.XC_LoadPackage;
+import it.tugaia56.obsidian.xposed.bridge.XC_MethodHook;
+import it.tugaia56.obsidian.xposed.bridge.XC_LoadPackage;
 import it.tugaia56.obsidian.xposed.XposedMods;
 
 /**

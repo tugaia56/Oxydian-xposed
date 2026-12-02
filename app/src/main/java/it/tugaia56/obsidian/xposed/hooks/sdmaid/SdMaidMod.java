@@ -7,9 +7,9 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
 
-import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.XposedBridge;
-import de.robv.android.xposed.callbacks.XC_LoadPackage;
+import it.tugaia56.obsidian.xposed.bridge.XC_MethodHook;
+import it.tugaia56.obsidian.xposed.bridge.XposedBridge;
+import it.tugaia56.obsidian.xposed.bridge.XC_LoadPackage;
 import it.tugaia56.obsidian.xposed.XposedMods;
 
 /**
@@ -37,7 +37,7 @@ public class SdMaidMod extends XposedMods {
     private static String prop(String key) {
         try {
             Class<?> sp = Class.forName("android.os.SystemProperties");
-            return String.valueOf(de.robv.android.xposed.XposedHelpers.callStaticMethod(sp, "get", key, "")).trim();
+            return String.valueOf(it.tugaia56.obsidian.xposed.bridge.XposedHelpers.callStaticMethod(sp, "get", key, "")).trim();
         } catch (Throwable t) {
             return "";
         }
@@ -63,7 +63,7 @@ public class SdMaidMod extends XposedMods {
         mAt = now;
         mBar = number(PROP_BAR, 1);
         mButtons = number(PROP_BUTTONS, 0);
-        android.app.Application app = android.app.AndroidAppHelper.currentApplication();
+        android.app.Application app = it.tugaia56.obsidian.xposed.bridge.AndroidAppHelper.currentApplication();
         Resources r = app != null ? app.getResources() : Resources.getSystem();
         mBackground = color(r, "background_dark", mBackground);
         mCard = color(r, "button_material_dark", mCard);
@@ -197,7 +197,7 @@ public class SdMaidMod extends XposedMods {
     /** Raggio degli angoli bassi dello schermo (in pixel), cosi' il bordo segue il vetro; se non si sa, 34 dp. */
     private static float screenCorner(float density) {
         try {
-            android.app.Application app = android.app.AndroidAppHelper.currentApplication();
+            android.app.Application app = it.tugaia56.obsidian.xposed.bridge.AndroidAppHelper.currentApplication();
             android.view.Display display = app.getSystemService(android.hardware.display.DisplayManager.class)
                     .getDisplay(android.view.Display.DEFAULT_DISPLAY);
             android.view.RoundedCorner corner = display.getRoundedCorner(android.view.RoundedCorner.POSITION_BOTTOM_LEFT);

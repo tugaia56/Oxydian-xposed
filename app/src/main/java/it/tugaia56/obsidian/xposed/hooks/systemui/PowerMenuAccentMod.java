@@ -7,10 +7,10 @@ import android.content.Context;
 
 import java.util.ArrayList;
 
-import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.XposedBridge;
-import de.robv.android.xposed.XposedHelpers;
-import de.robv.android.xposed.callbacks.XC_LoadPackage;
+import it.tugaia56.obsidian.xposed.bridge.XC_MethodHook;
+import it.tugaia56.obsidian.xposed.bridge.XposedBridge;
+import it.tugaia56.obsidian.xposed.bridge.XposedHelpers;
+import it.tugaia56.obsidian.xposed.bridge.XC_LoadPackage;
 import it.tugaia56.obsidian.xposed.XposedMods;
 import it.tugaia56.obsidian.xposed.utils.AccentUtil;
 
@@ -58,7 +58,7 @@ public class PowerMenuAccentMod extends XposedMods {
         try {
             int id = android.content.res.Resources.getSystem().getIdentifier("system_primary_dark", "color", "android");
             if (id != 0) {
-                android.app.Application app = android.app.AndroidAppHelper.currentApplication();
+                android.app.Application app = it.tugaia56.obsidian.xposed.bridge.AndroidAppHelper.currentApplication();
                 android.content.res.Resources r = app != null ? app.getResources() : android.content.res.Resources.getSystem();
                 return r.getColor(id, null) | 0xFF000000;
             }

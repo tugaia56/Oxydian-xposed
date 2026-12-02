@@ -1,20 +1,20 @@
 package it.tugaia56.obsidian.xposed.hooks.launcher;
 
-import static de.robv.android.xposed.XposedBridge.hookAllConstructors;
-import static de.robv.android.xposed.XposedBridge.hookAllMethods;
-import static de.robv.android.xposed.XposedHelpers.callMethod;
-import static de.robv.android.xposed.XposedHelpers.callStaticMethod;
-import static de.robv.android.xposed.XposedHelpers.findAndHookMethod;
-import static de.robv.android.xposed.XposedHelpers.findClass;
-import static de.robv.android.xposed.XposedHelpers.getAdditionalInstanceField;
-import static de.robv.android.xposed.XposedHelpers.getIntField;
-import static de.robv.android.xposed.XposedHelpers.getObjectField;
-import static de.robv.android.xposed.XposedHelpers.getStaticIntField;
-import static de.robv.android.xposed.XposedHelpers.setAdditionalInstanceField;
-import static de.robv.android.xposed.XposedHelpers.setBooleanField;
-import static de.robv.android.xposed.XposedHelpers.setIntField;
-import static de.robv.android.xposed.XposedHelpers.setObjectField;
-import static de.robv.android.xposed.XposedHelpers.setStaticBooleanField;
+import static it.tugaia56.obsidian.xposed.bridge.XposedBridge.hookAllConstructors;
+import static it.tugaia56.obsidian.xposed.bridge.XposedBridge.hookAllMethods;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.callMethod;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.callStaticMethod;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.findAndHookMethod;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.findClass;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.getAdditionalInstanceField;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.getIntField;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.getObjectField;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.getStaticIntField;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.setAdditionalInstanceField;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.setBooleanField;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.setIntField;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.setObjectField;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.setStaticBooleanField;
 import static it.tugaia56.obsidian.utils.Constants.Packages.LAUNCHER;
 import static it.tugaia56.obsidian.xposed.XPrefs.Xprefs;
 import static it.tugaia56.obsidian.xposed.utils.ViewHelper.dp2px;
@@ -33,9 +33,9 @@ import android.widget.Toast;
 
 import java.util.ArrayList;
 
-import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.XposedBridge;
-import de.robv.android.xposed.callbacks.XC_LoadPackage;
+import it.tugaia56.obsidian.xposed.bridge.XC_MethodHook;
+import it.tugaia56.obsidian.xposed.bridge.XposedBridge;
+import it.tugaia56.obsidian.xposed.bridge.XC_LoadPackage;
 import it.tugaia56.obsidian.xposed.XposedMods;
 
 /**
@@ -279,7 +279,7 @@ public class LauncherMod extends XposedMods {
     private java.util.Set<Integer> recentsIconDimenIds() {
         if (mRecentsIconDimenIds != null) return mRecentsIconDimenIds;
         try {
-            android.app.Application app = android.app.AndroidAppHelper.currentApplication();
+            android.app.Application app = it.tugaia56.obsidian.xposed.bridge.AndroidAppHelper.currentApplication();
             if (app == null) return null;
             android.content.res.Resources res = app.getResources();
             java.util.Set<Integer> ids = new java.util.HashSet<>();

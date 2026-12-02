@@ -12,10 +12,10 @@ import android.graphics.drawable.GradientDrawable;
 import android.view.View;
 import android.widget.TextView;
 
-import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.XposedBridge;
-import de.robv.android.xposed.XposedHelpers;
-import de.robv.android.xposed.callbacks.XC_LoadPackage;
+import it.tugaia56.obsidian.xposed.bridge.XC_MethodHook;
+import it.tugaia56.obsidian.xposed.bridge.XposedBridge;
+import it.tugaia56.obsidian.xposed.bridge.XposedHelpers;
+import it.tugaia56.obsidian.xposed.bridge.XC_LoadPackage;
 import it.tugaia56.obsidian.xposed.XposedMods;
 import it.tugaia56.obsidian.xposed.utils.AccentUtil;
 
@@ -52,7 +52,7 @@ public class AlexaColorMod extends XposedMods {
         if (sReady) return;
         try {
             // con le risorse dell'app (non quelle di sistema): hanno gia' applicati gli overlay del Theme
-            android.app.Application app = android.app.AndroidAppHelper.currentApplication();
+            android.app.Application app = it.tugaia56.obsidian.xposed.bridge.AndroidAppHelper.currentApplication();
             if (app == null) return;
             Resources res = app.getResources();
             sAccent = AccentUtil.systemAccent() & 0xFFFFFF;

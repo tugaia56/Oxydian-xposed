@@ -8,10 +8,10 @@ import android.os.SystemClock;
 import java.util.HashMap;
 import java.util.Map;
 
-import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.XposedBridge;
-import de.robv.android.xposed.XposedHelpers;
-import de.robv.android.xposed.callbacks.XC_LoadPackage;
+import it.tugaia56.obsidian.xposed.bridge.XC_MethodHook;
+import it.tugaia56.obsidian.xposed.bridge.XposedBridge;
+import it.tugaia56.obsidian.xposed.bridge.XposedHelpers;
+import it.tugaia56.obsidian.xposed.bridge.XC_LoadPackage;
 import it.tugaia56.obsidian.xposed.XposedMods;
 
 /**
@@ -74,7 +74,7 @@ public class AppColorRemapMod extends XposedMods {
         if (now - mAt < 2000) return;
         mAt = now;
         try {
-            android.app.Application app0 = android.app.AndroidAppHelper.currentApplication();
+            android.app.Application app0 = it.tugaia56.obsidian.xposed.bridge.AndroidAppHelper.currentApplication();
             Resources r0 = app0 != null ? app0.getResources() : Resources.getSystem();
             int id0 = r0.getIdentifier("system_background_dark", "color", "android");
             if (id0 != 0) mBg = 0xFF000000 | (r0.getColor(id0, null) & 0xFFFFFF);
@@ -87,7 +87,7 @@ public class AppColorRemapMod extends XposedMods {
             if (v.length() >= 6) { mAccent = 0xFF000000 | (int) Long.parseLong(v.substring(v.length() - 6), 16); return; }
         } catch (Throwable ignored) {}
         try {
-            android.app.Application app = android.app.AndroidAppHelper.currentApplication();
+            android.app.Application app = it.tugaia56.obsidian.xposed.bridge.AndroidAppHelper.currentApplication();
             Resources r = app != null ? app.getResources() : Resources.getSystem();
             int id = r.getIdentifier("accent_material_dark", "color", "android");
             if (id != 0) mAccent = 0xFF000000 | (r.getColor(id, null) & 0xFFFFFF);

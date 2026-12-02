@@ -1,12 +1,12 @@
 package it.tugaia56.obsidian.xposed.hooks.systemui;
 
-import static de.robv.android.xposed.XposedBridge.hookAllConstructors;
-import static de.robv.android.xposed.XposedBridge.hookAllMethods;
-import static de.robv.android.xposed.XposedHelpers.callMethod;
-import static de.robv.android.xposed.XposedHelpers.getObjectField;
-import static de.robv.android.xposed.XposedHelpers.setBooleanField;
-import static de.robv.android.xposed.XposedHelpers.setFloatField;
-import static de.robv.android.xposed.XposedHelpers.setIntField;
+import static it.tugaia56.obsidian.xposed.bridge.XposedBridge.hookAllConstructors;
+import static it.tugaia56.obsidian.xposed.bridge.XposedBridge.hookAllMethods;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.callMethod;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.getObjectField;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.setBooleanField;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.setFloatField;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.setIntField;
 import static it.tugaia56.obsidian.utils.Constants.Packages.SYSTEM_UI;
 import static it.tugaia56.obsidian.xposed.XPrefs.Xprefs;
 
@@ -32,9 +32,9 @@ import androidx.core.content.res.ResourcesCompat;
 import java.io.File;
 import java.io.FileInputStream;
 
-import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.XposedBridge;
-import de.robv.android.xposed.callbacks.XC_LoadPackage;
+import it.tugaia56.obsidian.xposed.bridge.XC_MethodHook;
+import it.tugaia56.obsidian.xposed.bridge.XposedBridge;
+import it.tugaia56.obsidian.xposed.bridge.XC_LoadPackage;
 import it.tugaia56.obsidian.BuildConfig;
 import it.tugaia56.obsidian.R;
 import it.tugaia56.obsidian.ui.activity.AuthActivity;
@@ -243,8 +243,8 @@ public class MiscMods extends XposedMods {
 
     private static String readSysProp(String key, String def) {
         try {
-            Class<?> sp = de.robv.android.xposed.XposedHelpers.findClass("android.os.SystemProperties", null);
-            Object val = de.robv.android.xposed.XposedHelpers.callStaticMethod(sp, "get", key, def);
+            Class<?> sp = it.tugaia56.obsidian.xposed.bridge.XposedHelpers.findClass("android.os.SystemProperties", null);
+            Object val = it.tugaia56.obsidian.xposed.bridge.XposedHelpers.callStaticMethod(sp, "get", key, def);
             return val != null ? (String) val : def;
         } catch (Throwable t) {
             return def;
@@ -1215,7 +1215,7 @@ public class MiscMods extends XposedMods {
 
     private Class<?> tryFindClass(XC_LoadPackage.LoadPackageParam lp, String... names) {
         for (String name : names) {
-            try { return de.robv.android.xposed.XposedHelpers.findClass(name, lp.classLoader); }
+            try { return it.tugaia56.obsidian.xposed.bridge.XposedHelpers.findClass(name, lp.classLoader); }
             catch (Throwable ignored) {}
         }
         XposedBridge.log("[ Obsidian ] MiscMods: none of " + java.util.Arrays.toString(names) + " found");

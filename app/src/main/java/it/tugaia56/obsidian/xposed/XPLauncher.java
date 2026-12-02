@@ -1,8 +1,8 @@
 package it.tugaia56.obsidian.xposed;
 
-import static de.robv.android.xposed.XposedBridge.hookAllMethods;
-import static de.robv.android.xposed.XposedBridge.log;
-import static de.robv.android.xposed.XposedHelpers.findAndHookMethod;
+import static it.tugaia56.obsidian.xposed.bridge.XposedBridge.hookAllMethods;
+import static it.tugaia56.obsidian.xposed.bridge.XposedBridge.log;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.findAndHookMethod;
 import static it.tugaia56.obsidian.xposed.XPrefs.Xprefs;
 
 import android.annotation.SuppressLint;
@@ -12,8 +12,8 @@ import android.util.Log;
 import java.util.ArrayList;
 import java.util.List;
 
-import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.callbacks.XC_LoadPackage;
+import it.tugaia56.obsidian.xposed.bridge.XC_MethodHook;
+import it.tugaia56.obsidian.xposed.bridge.XC_LoadPackage;
 import it.tugaia56.obsidian.BuildConfig;
 import it.tugaia56.obsidian.utils.Constants;
 import it.tugaia56.obsidian.xposed.hooks.framework.CorePatchMod;

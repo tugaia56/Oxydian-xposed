@@ -9,15 +9,15 @@ import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.LayerDrawable;
 
 
-import de.robv.android.xposed.XposedBridge;
-import de.robv.android.xposed.XposedHelpers;
-import de.robv.android.xposed.callbacks.XC_InitPackageResources;
+import it.tugaia56.obsidian.xposed.bridge.XposedBridge;
+import it.tugaia56.obsidian.xposed.bridge.XposedHelpers;
+import it.tugaia56.obsidian.xposed.bridge.XC_InitPackageResources;
 
 /**
  * Xposed hook: replaces SystemUI toast drawables with one of 12 DST Toast presets —
  * ispirati ai 12 stili reali TSTFRM1-12 di OC (struttura semplificata dove OC usa layer
  * multipli/asset compilati, ma stessa varietà visiva: 12 stili distinti, non 8).
- * All drawables are programmatic (GradientDrawable / LayerDrawable) — no XModuleResources.
+ * All drawables are programmatic (GradientDrawable / LayerDrawable) — no android.content.res.Resources.
  * Background and accent colors come from the OBS user-set values (sBg / sAccent).
  *
  * Targets: com.android.systemui

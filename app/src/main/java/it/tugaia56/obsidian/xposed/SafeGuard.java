@@ -8,7 +8,7 @@ import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.List;
 
-import de.robv.android.xposed.XposedBridge;
+import it.tugaia56.obsidian.xposed.bridge.XposedBridge;
 import it.tugaia56.obsidian.BuildConfig;
 
 /**

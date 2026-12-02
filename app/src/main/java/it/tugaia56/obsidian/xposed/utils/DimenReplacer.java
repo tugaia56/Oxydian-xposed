@@ -7,8 +7,8 @@ import android.util.TypedValue;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.XposedBridge;
+import it.tugaia56.obsidian.xposed.bridge.XC_MethodHook;
+import it.tugaia56.obsidian.xposed.bridge.XposedBridge;
 
 /**
  * Cambia il valore di alcune misure (raggi degli angoli) agganciando la loro lettura. Sostituisce

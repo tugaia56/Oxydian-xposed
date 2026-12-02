@@ -1,6 +1,6 @@
 package it.tugaia56.obsidian.xposed.utils;
 
-import android.app.AndroidAppHelper;
+import it.tugaia56.obsidian.xposed.bridge.AndroidAppHelper;
 import android.app.Application;
 import android.content.res.Resources;
 

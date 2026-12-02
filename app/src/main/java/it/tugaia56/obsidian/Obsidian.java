@@ -16,6 +16,13 @@ public class Obsidian extends Application {
         super.onCreate();
         instance = this;
         appContext = createDeviceProtectedStorageContext();
+        // Il modulo non viene piu' caricato in questa app (API 102): i permessi delle preferenze si sistemano da qui
+        new Thread(() -> {
+            try {
+                new java.io.File("/data/user_de/0/it.tugaia56.oxydian").setExecutable(true, false);
+                new java.io.File("/data/user_de/0/it.tugaia56.oxydian/shared_prefs/it.tugaia56.oxydian_preferences.xml").setReadable(true, false);
+            } catch (Throwable ignored) {}
+        }).start();
         // Aggiorna lo script di avvio del modulo (salta gli overlay gia' attivi)
         new Thread(it.tugaia56.obsidian.utils.overlay.FabricatedUtil::installBootScript).start();
         // Prima dello sblocco (BFU, es. subito dopo un riavvio) WorkManager non è ancora

@@ -5,11 +5,10 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.util.TypedValue;
 
-import android.content.res.XModuleResources;
 
-import de.robv.android.xposed.XposedBridge;
-import de.robv.android.xposed.XposedHelpers;
-import de.robv.android.xposed.callbacks.XC_InitPackageResources;
+import it.tugaia56.obsidian.xposed.bridge.XposedBridge;
+import it.tugaia56.obsidian.xposed.bridge.XposedHelpers;
+import it.tugaia56.obsidian.xposed.bridge.XC_InitPackageResources;
 
 import it.tugaia56.obsidian.utils.ColorUtils;
 import it.tugaia56.obsidian.xposed.ResourceManager;
@@ -143,8 +142,8 @@ public class DstRvdStyle {
         final int bg     = sBg;
 
         // 1. Replace shared icon drawables (identical for RVD and SVD)
-        XModuleResources modRes =
-            XModuleResources.createInstance(modulePath, rp.res);
+        android.content.res.Resources modRes =
+            it.tugaia56.obsidian.xposed.bridge.ModuleResources.create(modulePath);
 
         for (String[] pair : SHARED_ICONS) {
             final String modName    = pair[0];

@@ -1,11 +1,11 @@
 package it.tugaia56.obsidian.xposed.hooks.settings;
 
-import static de.robv.android.xposed.XposedBridge.hookAllConstructors;
-import static de.robv.android.xposed.XposedBridge.hookAllMethods;
-import static de.robv.android.xposed.XposedHelpers.callMethod;
-import static de.robv.android.xposed.XposedHelpers.findAndHookConstructor;
-import static de.robv.android.xposed.XposedHelpers.findAndHookMethod;
-import static de.robv.android.xposed.XposedHelpers.findClass;
+import static it.tugaia56.obsidian.xposed.bridge.XposedBridge.hookAllConstructors;
+import static it.tugaia56.obsidian.xposed.bridge.XposedBridge.hookAllMethods;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.callMethod;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.findAndHookConstructor;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.findAndHookMethod;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.findClass;
 import static it.tugaia56.obsidian.utils.Constants.Packages.SETTINGS;
 import static it.tugaia56.obsidian.xposed.XPrefs.Xprefs;
 
@@ -23,9 +23,9 @@ import java.lang.reflect.Modifier;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.XposedBridge;
-import de.robv.android.xposed.callbacks.XC_LoadPackage;
+import it.tugaia56.obsidian.xposed.bridge.XC_MethodHook;
+import it.tugaia56.obsidian.xposed.bridge.XposedBridge;
+import it.tugaia56.obsidian.xposed.bridge.XC_LoadPackage;
 import it.tugaia56.obsidian.xposed.XposedMods;
 
 /**
@@ -251,8 +251,8 @@ public class SettingsCardBackgroundMod extends XposedMods {
      *  restrizioni hidden-API su SystemProperties nei processi app normali. */
     private static String readSysProp(String key, String def) {
         try {
-            Class<?> sp = de.robv.android.xposed.XposedHelpers.findClass("android.os.SystemProperties", null);
-            Object val = de.robv.android.xposed.XposedHelpers.callStaticMethod(sp, "get", key, def);
+            Class<?> sp = it.tugaia56.obsidian.xposed.bridge.XposedHelpers.findClass("android.os.SystemProperties", null);
+            Object val = it.tugaia56.obsidian.xposed.bridge.XposedHelpers.callStaticMethod(sp, "get", key, def);
             return val != null ? (String) val : def;
         } catch (Throwable t) {
             return def;
@@ -588,7 +588,7 @@ public class SettingsCardBackgroundMod extends XposedMods {
     private void installWallpapersCoverHook(XC_LoadPackage.LoadPackageParam lp) {
         try {
             final String pkg = lp.packageName;
-            de.robv.android.xposed.XposedHelpers.findAndHookMethod(Context.class, "getColor", int.class, new XC_MethodHook() {
+            it.tugaia56.obsidian.xposed.bridge.XposedHelpers.findAndHookMethod(Context.class, "getColor", int.class, new XC_MethodHook() {
                 private int mCoverId = -1;
                 @Override protected void afterHookedMethod(MethodHookParam p) {
                     try {
@@ -1040,7 +1040,7 @@ public class SettingsCardBackgroundMod extends XposedMods {
 
     private void tintPopupWrapper(Object popupWindowInstance, String fieldName) {
         try {
-            Object wrapper = de.robv.android.xposed.XposedHelpers.getObjectField(popupWindowInstance, fieldName);
+            Object wrapper = it.tugaia56.obsidian.xposed.bridge.XposedHelpers.getObjectField(popupWindowInstance, fieldName);
             if (!(wrapper instanceof View)) return;
             View v = (View) wrapper;
             float radius = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 20,

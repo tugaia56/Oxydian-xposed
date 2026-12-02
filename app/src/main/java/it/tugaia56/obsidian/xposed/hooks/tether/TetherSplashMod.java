@@ -2,7 +2,6 @@ package it.tugaia56.obsidian.xposed.hooks.tether;
 
 import android.content.Context;
 import android.content.res.Resources;
-import android.content.res.XModuleResources;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.drawable.BitmapDrawable;
@@ -15,10 +14,10 @@ import android.widget.TextView;
 
 import java.io.InputStream;
 
-import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.XposedBridge;
-import de.robv.android.xposed.XposedHelpers;
-import de.robv.android.xposed.callbacks.XC_LoadPackage;
+import it.tugaia56.obsidian.xposed.bridge.XC_MethodHook;
+import it.tugaia56.obsidian.xposed.bridge.XposedBridge;
+import it.tugaia56.obsidian.xposed.bridge.XposedHelpers;
+import it.tugaia56.obsidian.xposed.bridge.XC_LoadPackage;
 import it.tugaia56.obsidian.xposed.ResourceManager;
 import it.tugaia56.obsidian.xposed.XposedMods;
 
@@ -42,7 +41,7 @@ public class TetherSplashMod extends XposedMods {
     /** La casa come velo bianco trasparente, presa dalle risorse del modulo. */
     private Drawable house(Resources app) {
         if (house == null) {
-            XModuleResources own = XModuleResources.createInstance(ResourceManager.modulePath, null);
+            android.content.res.Resources own = it.tugaia56.obsidian.xposed.bridge.ModuleResources.create(ResourceManager.modulePath);
             int id = own.getIdentifier("tether_house", "raw", OWN_PACKAGE);
             try (InputStream in = own.openRawResource(id)) {
                 house = new BitmapDrawable(app, BitmapFactory.decodeStream(in));

@@ -21,9 +21,9 @@ import android.view.Gravity;
 import java.io.File;
 import java.io.FileInputStream;
 
-import de.robv.android.xposed.XposedBridge;
-import de.robv.android.xposed.XposedHelpers;
-import de.robv.android.xposed.callbacks.XC_InitPackageResources;
+import it.tugaia56.obsidian.xposed.bridge.XposedBridge;
+import it.tugaia56.obsidian.xposed.bridge.XposedHelpers;
+import it.tugaia56.obsidian.xposed.bridge.XC_InitPackageResources;
 
 /**
  * Xposed hook: replaces SystemUI notification background drawables with one of
@@ -31,7 +31,7 @@ import de.robv.android.xposed.callbacks.XC_InitPackageResources;
  * + 6 altri) più 18 nuovi ispirati agli stili reali OC NFN2-21 mancanti (struttura
  * semplificata dove OC usa layer XML compilati, ma stessa varietà visiva).
  *
- * All drawables are programmatic (GradientDrawable) — no XModuleResources.
+ * All drawables are programmatic (GradientDrawable) — no android.content.res.Resources.
  * Background color comes from OBS sBg, accent from sAccent.
  * Corner radius comes from DST_NOTIF_CORNER (int, dp; default 24).
  *

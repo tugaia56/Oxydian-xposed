@@ -1,16 +1,16 @@
 package it.tugaia56.obsidian.xposed.hooks.systemui;
 
-import static de.robv.android.xposed.XposedBridge.hookAllMethods;
-import static de.robv.android.xposed.XposedBridge.hookAllConstructors;
-import static de.robv.android.xposed.XposedHelpers.callMethod;
-import static de.robv.android.xposed.XposedHelpers.findClass;
-import static de.robv.android.xposed.XposedHelpers.getIntField;
-import static de.robv.android.xposed.XposedHelpers.getFloatField;
-import static de.robv.android.xposed.XposedHelpers.getObjectField;
-import static de.robv.android.xposed.XposedHelpers.setObjectField;
-import static de.robv.android.xposed.XposedHelpers.setIntField;
-import static de.robv.android.xposed.XposedHelpers.getStaticIntField;
-import static de.robv.android.xposed.XposedHelpers.getStaticObjectField;
+import static it.tugaia56.obsidian.xposed.bridge.XposedBridge.hookAllMethods;
+import static it.tugaia56.obsidian.xposed.bridge.XposedBridge.hookAllConstructors;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.callMethod;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.findClass;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.getIntField;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.getFloatField;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.getObjectField;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.setObjectField;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.setIntField;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.getStaticIntField;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.getStaticObjectField;
 import static it.tugaia56.obsidian.utils.Constants.Packages.SYSTEM_UI;
 import static it.tugaia56.obsidian.xposed.XPrefs.Xprefs;
 
@@ -33,9 +33,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.WeakHashMap;
 
-import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.XposedBridge;
-import de.robv.android.xposed.callbacks.XC_LoadPackage;
+import it.tugaia56.obsidian.xposed.bridge.XC_MethodHook;
+import it.tugaia56.obsidian.xposed.bridge.XposedBridge;
+import it.tugaia56.obsidian.xposed.bridge.XC_LoadPackage;
 import it.tugaia56.obsidian.xposed.XposedMods;
 import it.tugaia56.obsidian.xposed.utils.DrawableConverter;
 
@@ -292,7 +292,7 @@ public class QsTilesCustomizeMod extends XposedMods {
             provider.getOutline(view, o);
             android.graphics.RectF area = new android.graphics.RectF(bounds.left + inset, bounds.top + inset, bounds.right - inset, bounds.bottom - inset);
             android.graphics.Path pa = null;
-            try { pa = (android.graphics.Path) de.robv.android.xposed.XposedHelpers.getObjectField(o, "mPath"); } catch (Throwable ignored) {}
+            try { pa = (android.graphics.Path) it.tugaia56.obsidian.xposed.bridge.XposedHelpers.getObjectField(o, "mPath"); } catch (Throwable ignored) {}
             if (pa != null && !pa.isEmpty()) {
                 android.graphics.RectF pb = new android.graphics.RectF();
                 pa.computeBounds(pb, true);
@@ -304,7 +304,7 @@ public class QsTilesCustomizeMod extends XposedMods {
                 return out;
             }
             float rad = -1f;
-            try { rad = de.robv.android.xposed.XposedHelpers.getFloatField(o, "mRadius"); } catch (Throwable ignored) {}
+            try { rad = it.tugaia56.obsidian.xposed.bridge.XposedHelpers.getFloatField(o, "mRadius"); } catch (Throwable ignored) {}
             if (rad < 0f) return null;
             // raggio dell'outline della view, ristretto dell'inset (cerchio/ovale: tutto il mezzo lato)
             float rr = Math.max(0f, Math.min(rad, Math.min(area.width(), area.height()) / 2f));
@@ -2193,7 +2193,7 @@ public class QsTilesCustomizeMod extends XposedMods {
             Class<?> valueCallbackCls = findClass("com.airbnb.lottie.value.LottieValueCallback", cl);
             Class<?> propertyCls = findClass("com.airbnb.lottie.LottieProperty", cl);
             Object keyPath = keyPathCls.getConstructor(String[].class).newInstance((Object) new String[]{"**"});
-            Object colorFilterProperty = de.robv.android.xposed.XposedHelpers.getStaticObjectField(propertyCls, "COLOR_FILTER");
+            Object colorFilterProperty = it.tugaia56.obsidian.xposed.bridge.XposedHelpers.getStaticObjectField(propertyCls, "COLOR_FILTER");
             android.graphics.PorterDuffColorFilter filter = new android.graphics.PorterDuffColorFilter(
                     color, android.graphics.PorterDuff.Mode.SRC_ATOP);
             Object valueCallback = valueCallbackCls.getConstructor(Object.class).newInstance(filter);

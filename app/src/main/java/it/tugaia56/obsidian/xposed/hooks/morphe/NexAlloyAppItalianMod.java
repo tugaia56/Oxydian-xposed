@@ -1,7 +1,6 @@
 package it.tugaia56.obsidian.xposed.hooks.morphe;
 
 import android.content.Context;
-import android.content.res.XModuleResources;
 import android.graphics.drawable.GradientDrawable;
 import android.view.View;
 import android.view.ViewGroup;
@@ -16,9 +15,9 @@ import java.util.Iterator;
 import java.util.Locale;
 import java.util.Map;
 
-import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.XposedBridge;
-import de.robv.android.xposed.callbacks.XC_LoadPackage;
+import it.tugaia56.obsidian.xposed.bridge.XC_MethodHook;
+import it.tugaia56.obsidian.xposed.bridge.XposedBridge;
+import it.tugaia56.obsidian.xposed.bridge.XC_LoadPackage;
 import it.tugaia56.obsidian.xposed.ResourceManager;
 import it.tugaia56.obsidian.xposed.XposedMods;
 
@@ -43,7 +42,7 @@ public class NexAlloyAppItalianMod extends XposedMods {
 
     private void load() {
         try {
-            XModuleResources own = XModuleResources.createInstance(ResourceManager.modulePath, null);
+            android.content.res.Resources own = it.tugaia56.obsidian.xposed.bridge.ModuleResources.create(ResourceManager.modulePath);
             int id = own.getIdentifier("nexalloy_app_it", "raw", OWN_PACKAGE);
             try (InputStream in = own.openRawResource(id)) {
                 JSONObject json = new JSONObject(new String(in.readAllBytes(), StandardCharsets.UTF_8));

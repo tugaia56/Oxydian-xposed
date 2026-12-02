@@ -2,7 +2,7 @@ package it.tugaia56.obsidian.xposed;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.SharedPreferences;
-import de.robv.android.xposed.XposedBridge;
+import it.tugaia56.obsidian.xposed.bridge.XposedBridge;
 import it.tugaia56.obsidian.BuildConfig;
 import it.tugaia56.obsidian.xposed.utils.ExtendedRemotePreferences;
 public class XPrefs {

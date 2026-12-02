@@ -1,7 +1,7 @@
 package it.tugaia56.obsidian.xposed;
 import android.content.Context;
-import de.robv.android.xposed.XposedBridge;
-import de.robv.android.xposed.callbacks.XC_LoadPackage;
+import it.tugaia56.obsidian.xposed.bridge.XposedBridge;
+import it.tugaia56.obsidian.xposed.bridge.XC_LoadPackage;
 public abstract class XposedMods {
     protected Context mContext;
     protected boolean mDebug = false;

@@ -8,9 +8,9 @@ import android.os.PowerManager;
 
 import java.util.function.IntConsumer;
 
-import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.XposedBridge;
-import de.robv.android.xposed.XposedHelpers;
+import it.tugaia56.obsidian.xposed.bridge.XC_MethodHook;
+import it.tugaia56.obsidian.xposed.bridge.XposedBridge;
+import it.tugaia56.obsidian.xposed.bridge.XposedHelpers;
 
 /**
  * Stato UI della Schermata di Blocco / AOD (SHADE=1, LS=2, AOD=3), condiviso dai mod che

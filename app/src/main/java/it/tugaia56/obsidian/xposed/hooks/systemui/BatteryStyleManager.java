@@ -1,12 +1,12 @@
 package it.tugaia56.obsidian.xposed.hooks.systemui;
 
-import static de.robv.android.xposed.XposedBridge.hookAllConstructors;
-import static de.robv.android.xposed.XposedBridge.hookAllMethods;
-import static de.robv.android.xposed.XposedHelpers.callStaticMethod;
-import static de.robv.android.xposed.XposedHelpers.findAndHookMethod;
-import static de.robv.android.xposed.XposedHelpers.findClass;
-import static de.robv.android.xposed.XposedHelpers.getAdditionalInstanceField;
-import static de.robv.android.xposed.XposedHelpers.setAdditionalInstanceField;
+import static it.tugaia56.obsidian.xposed.bridge.XposedBridge.hookAllConstructors;
+import static it.tugaia56.obsidian.xposed.bridge.XposedBridge.hookAllMethods;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.callStaticMethod;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.findAndHookMethod;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.findClass;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.getAdditionalInstanceField;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.setAdditionalInstanceField;
 import static it.tugaia56.obsidian.utils.Constants.Packages.SYSTEM_UI;
 import static it.tugaia56.obsidian.xposed.XPrefs.Xprefs;
 import static it.tugaia56.obsidian.xposed.hooks.systemui.BatteryDataProvider.getCurrentLevel;
@@ -29,8 +29,8 @@ import androidx.core.content.res.ResourcesCompat;
 
 import java.util.ArrayList;
 
-import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.callbacks.XC_LoadPackage;
+import it.tugaia56.obsidian.xposed.bridge.XC_MethodHook;
+import it.tugaia56.obsidian.xposed.bridge.XC_LoadPackage;
 import it.tugaia56.obsidian.BuildConfig;
 import it.tugaia56.obsidian.xposed.ResourceManager;
 import it.tugaia56.obsidian.xposed.XposedMods;
@@ -390,7 +390,7 @@ public class BatteryStyleManager extends XposedMods {
                     if (!mEnabled) return;
                     try {
                         ImageView iv = (ImageView)
-                                de.robv.android.xposed.XposedHelpers.getObjectField(param.thisObject, "mBatteryIconView");
+                                it.tugaia56.obsidian.xposed.bridge.XposedHelpers.getObjectField(param.thisObject, "mBatteryIconView");
                         if (iv == null) return;
                         BatteryDrawable d = createDrawable(mContext);
                         if (d == null) return;
@@ -466,7 +466,7 @@ public class BatteryStyleManager extends XposedMods {
         try {
             final int pctId = mContext.getResources().getIdentifier("battery_percentage_view", "id", mContext.getPackageName());
             if (pctId == 0) return;
-            de.robv.android.xposed.XposedBridge.hookAllMethods(android.widget.TextView.class, "setTextColor", new XC_MethodHook() {
+            it.tugaia56.obsidian.xposed.bridge.XposedBridge.hookAllMethods(android.widget.TextView.class, "setTextColor", new XC_MethodHook() {
                 @Override
                 protected void afterHookedMethod(MethodHookParam p) {
                     try {
@@ -481,7 +481,7 @@ public class BatteryStyleManager extends XposedMods {
                 }
             });
         } catch (Throwable t) {
-            de.robv.android.xposed.XposedBridge.log("[ Obsidian ] BatteryStyleManager: theme percent hook failed: " + t);
+            it.tugaia56.obsidian.xposed.bridge.XposedBridge.log("[ Obsidian ] BatteryStyleManager: theme percent hook failed: " + t);
         }
     }
 
@@ -677,7 +677,7 @@ public class BatteryStyleManager extends XposedMods {
     // ── Helper: callMethod ────────────────────────────────────────────────────
 
     private static Object callMethod(Object obj, String method, Object... args) throws Exception {
-        return de.robv.android.xposed.XposedHelpers.callMethod(obj, method, args);
+        return it.tugaia56.obsidian.xposed.bridge.XposedHelpers.callMethod(obj, method, args);
     }
 
     // ── Drawable factory ──────────────────────────────────────────────────────

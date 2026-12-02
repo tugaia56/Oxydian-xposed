@@ -1,10 +1,10 @@
 package it.tugaia56.obsidian.xposed.hooks.systemui;
 
-import static de.robv.android.xposed.XposedBridge.hookAllConstructors;
-import static de.robv.android.xposed.XposedBridge.hookAllMethods;
-import static de.robv.android.xposed.XposedHelpers.callMethod;
-import static de.robv.android.xposed.XposedHelpers.getObjectField;
-import static de.robv.android.xposed.XposedHelpers.setObjectField;
+import static it.tugaia56.obsidian.xposed.bridge.XposedBridge.hookAllConstructors;
+import static it.tugaia56.obsidian.xposed.bridge.XposedBridge.hookAllMethods;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.callMethod;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.getObjectField;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.setObjectField;
 import static it.tugaia56.obsidian.utils.Constants.Packages.SYSTEM_UI;
 import static it.tugaia56.obsidian.xposed.XPrefs.Xprefs;
 
@@ -23,9 +23,9 @@ import androidx.core.content.res.ResourcesCompat;
 
 import java.io.File;
 
-import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.XposedBridge;
-import de.robv.android.xposed.callbacks.XC_LoadPackage;
+import it.tugaia56.obsidian.xposed.bridge.XC_MethodHook;
+import it.tugaia56.obsidian.xposed.bridge.XposedBridge;
+import it.tugaia56.obsidian.xposed.bridge.XC_LoadPackage;
 import it.tugaia56.obsidian.BuildConfig;
 import it.tugaia56.obsidian.xposed.ResourceManager;
 import it.tugaia56.obsidian.xposed.XposedMods;
@@ -321,7 +321,7 @@ public class FingerprintIconMods extends XposedMods {
 
     private Class<?> tryFindClass(XC_LoadPackage.LoadPackageParam lp, String... names) {
         for (String name : names) {
-            try { return de.robv.android.xposed.XposedHelpers.findClass(name, lp.classLoader); }
+            try { return it.tugaia56.obsidian.xposed.bridge.XposedHelpers.findClass(name, lp.classLoader); }
             catch (Throwable ignored) {}
         }
         XposedBridge.log("[ Obsidian ] FingerprintIconMods: none of " + java.util.Arrays.toString(names) + " found");

@@ -99,7 +99,7 @@ public class ViewHelper {
      */
     public static void applyDialColors(android.widget.AnalogClock ac, boolean dialOn, int dialColor, boolean imgOn, int imgColor) {
         try {
-            Object dial = de.robv.android.xposed.XposedHelpers.getObjectField(ac, "mDial");
+            Object dial = it.tugaia56.obsidian.xposed.bridge.XposedHelpers.getObjectField(ac, "mDial");
             if (dial instanceof android.graphics.drawable.LayerDrawable ld && ld.getNumberOfLayers() == 2) {
                 Drawable ring = ld.getDrawable(0).mutate();
                 Drawable img = ld.getDrawable(1).mutate();

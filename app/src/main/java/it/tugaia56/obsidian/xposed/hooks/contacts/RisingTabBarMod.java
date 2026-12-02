@@ -14,10 +14,10 @@ import android.view.Gravity;
 import android.view.View;
 import android.os.SystemClock;
 
-import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.XposedBridge;
-import de.robv.android.xposed.XposedHelpers;
-import de.robv.android.xposed.callbacks.XC_LoadPackage;
+import it.tugaia56.obsidian.xposed.bridge.XC_MethodHook;
+import it.tugaia56.obsidian.xposed.bridge.XposedBridge;
+import it.tugaia56.obsidian.xposed.bridge.XposedHelpers;
+import it.tugaia56.obsidian.xposed.bridge.XC_LoadPackage;
 import it.tugaia56.obsidian.xposed.XposedMods;
 
 /**
@@ -73,7 +73,7 @@ public class RisingTabBarMod extends XposedMods {
         if (now - mAt < 2000) return;
         mAt = now;
         try {
-            android.app.Application app = android.app.AndroidAppHelper.currentApplication();
+            android.app.Application app = it.tugaia56.obsidian.xposed.bridge.AndroidAppHelper.currentApplication();
             Resources r = app != null ? app.getResources() : Resources.getSystem();
             mDensity = r.getDisplayMetrics().density;
             mScreenW = r.getDisplayMetrics().widthPixels;

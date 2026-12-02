@@ -176,8 +176,8 @@ public final class ThemeOverride {
         } catch (Throwable ignored) {}
         try {
             // processi dove le API nascoste sono bloccate: via Xposed (se presente)
-            Class<?> sp = de.robv.android.xposed.XposedHelpers.findClass("android.os.SystemProperties", null);
-            Object v = de.robv.android.xposed.XposedHelpers.callStaticMethod(sp, "get", key, "");
+            Class<?> sp = it.tugaia56.obsidian.xposed.bridge.XposedHelpers.findClass("android.os.SystemProperties", null);
+            Object v = it.tugaia56.obsidian.xposed.bridge.XposedHelpers.callStaticMethod(sp, "get", key, "");
             if (v != null) return (String) v;
         } catch (Throwable ignored) {}
         return "";

@@ -3,10 +3,8 @@ package it.tugaia56.obsidian.xposed;
 import android.content.res.Resources;
 import java.io.File;
 import java.util.ArrayList;
-import de.robv.android.xposed.IXposedHookInitPackageResources;
-import de.robv.android.xposed.IXposedHookZygoteInit;
-import de.robv.android.xposed.XposedBridge;
-import de.robv.android.xposed.callbacks.XC_InitPackageResources;
+import it.tugaia56.obsidian.xposed.bridge.XposedBridge;
+import it.tugaia56.obsidian.xposed.bridge.XC_InitPackageResources;
 import it.tugaia56.obsidian.xposed.hooks.framework.DstCpbStyle;
 import it.tugaia56.obsidian.xposed.hooks.framework.DstDialogStyle;
 import it.tugaia56.obsidian.xposed.hooks.systemui.DstNotifStyle;
@@ -17,16 +15,16 @@ import it.tugaia56.obsidian.xposed.hooks.systemui.DstWifiIconStyle;
 import it.tugaia56.obsidian.xposed.hooks.systemui.QsBackground;
 import it.tugaia56.obsidian.xposed.hooks.systemui.StatusbarIcons;
 
-public class ResourceManager implements IXposedHookInitPackageResources, IXposedHookZygoteInit {
+public class ResourceManager {
 
     public final static java.util.concurrent.ConcurrentHashMap<String, XC_InitPackageResources.InitPackageResourcesParam> resparams = new java.util.concurrent.ConcurrentHashMap<>();
     public static Resources modRes;
     /** Module APK path — set in initZygote(), used by XModuleResources in hooks. */
     public static String modulePath;
 
-    @Override
-    public void initZygote(StartupParam startupParam) {
-        modulePath = startupParam.modulePath;
+    /** Chiamato una volta in ogni processo in cui il modulo viene caricato (prima c'era initZygote). */
+    public void init(String apkPath) {
+        modulePath = apkPath;
         // chmod PRIMA del tentativo di lettura, sempre, in ogni boot.
         // Se initZygote ha i permessi (root), i file diventano leggibili subito
         // e preloadFromFile() riesce gia in questo boot.
@@ -65,7 +63,6 @@ public class ResourceManager implements IXposedHookInitPackageResources, IXposed
         DstCpbStyle.hookProgressBarGlobal();
     }
 
-    @Override
     public void handleInitPackageResources(XC_InitPackageResources.InitPackageResourcesParam resparam) {
         XposedBridge.log("[ Obsidian ] ResourceManager.handleInitPackageResources: " + resparam.packageName);
         resparams.put(resparam.packageName, resparam);
