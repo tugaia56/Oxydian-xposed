@@ -217,9 +217,200 @@ public class ACalendarPlusMod extends XposedMods {
         }
     }
 
+    /** Finestra dei dettagli: nel rettangolo in accento le scritte e le icone scure diventano bianche. */
+    private void whiteEventHeader() {
+        XposedBridge.hookAllMethods(android.view.View.class, "onAttachedToWindow", new XC_MethodHook() {
+            @Override protected void afterHookedMethod(MethodHookParam p) {
+                try {
+                    final android.view.View v = (android.view.View) p.thisObject;
+                    if (v.getId() <= 0 || !(v instanceof android.view.ViewGroup)
+                            || !"details_calendar_top".equals(v.getResources().getResourceEntryName(v.getId()))) return;
+                    // l'app riempie il rettangolo dopo (e a ogni cambio di evento): si controlla prima di disegnare
+                    v.getViewTreeObserver().addOnPreDrawListener(() -> {
+                        try {
+                            if (ensureReady() && onAccent(v)) whiten((android.view.ViewGroup) v);
+                        } catch (Throwable ignored) {}
+                        return true;
+                    });
+                } catch (Throwable ignored) {}
+            }
+        });
+    }
+
+    /** Il primo sfondo colorato, salendo dalla vista, e' l'accento? */
+    private boolean onAccent(android.view.View v) {
+        for (int i = 0; i < 4 && v != null; i++) {
+            int c = fillColor(v.getBackground());
+            if ((c >>> 24) != 0) return (c & 0xFFFFFF) == (mAccent & 0xFFFFFF) || (c & 0xFFFFFF) == 0x9FC6E7;
+            v = v.getParent() instanceof android.view.View ? (android.view.View) v.getParent() : null;
+        }
+        return false;
+    }
+
+    private final java.util.WeakHashMap<android.view.View, Boolean> mWhitened = new java.util.WeakHashMap<>();
+
+    private void whiten(android.view.ViewGroup group) {
+        for (int i = 0; i < group.getChildCount(); i++) {
+            android.view.View child = group.getChildAt(i);
+            if (child instanceof android.view.ViewGroup) whiten((android.view.ViewGroup) child);
+            else if (child instanceof android.widget.TextView) {
+                android.widget.TextView text = (android.widget.TextView) child;
+                if (text.getCurrentTextColor() != 0xFFFFFFFF) text.setTextColor(0xFFFFFFFF);
+                CharSequence cs = text.getText();
+                if (cs instanceof android.text.Spanned) {
+                    // parti con un colore proprio (es. "giorno 1/2" grigio): anche quelle bianche
+                    android.text.Spanned spanned = (android.text.Spanned) cs;
+                    android.text.style.ForegroundColorSpan[] spans = spanned.getSpans(0, spanned.length(), android.text.style.ForegroundColorSpan.class);
+                    boolean dark = false;
+                    for (android.text.style.ForegroundColorSpan s : spans) dark |= s.getForegroundColor() != 0xFFFFFFFF;
+                    if (dark) {
+                        android.text.SpannableString copy = new android.text.SpannableString(cs);
+                        for (android.text.style.ForegroundColorSpan s : copy.getSpans(0, copy.length(), android.text.style.ForegroundColorSpan.class)) copy.removeSpan(s);
+                        text.setText(copy);
+                    }
+                }
+            } else if (child instanceof android.widget.ImageView) {
+                android.widget.ImageView image = (android.widget.ImageView) child;
+                // una volta sola: ogni setColorFilter ridisegna, e si ricontrolla a ogni disegno
+                if (mWhitened.put(image, Boolean.TRUE) == null) image.setColorFilter(0xFFFFFFFF);
+            }
+        }
+    }
+
+    /** Strisce degli eventi nelle viste (tutto il giorno / piu' giorni): testo nero sull'accento -> bianco. */
+    private void whiteEventChips() {
+        XposedBridge.hookAllMethods(android.view.View.class, "onAttachedToWindow", new XC_MethodHook() {
+            @Override protected void afterHookedMethod(MethodHookParam p) {
+                try {
+                    if (!(p.thisObject instanceof android.widget.TextView) || !p.thisObject.getClass().getName().startsWith("de.tapirapps")) return;
+                    final android.widget.TextView text = (android.widget.TextView) p.thisObject;
+                    // la striscia viene riusata e riscritta: si controlla prima di ogni disegno
+                    text.getViewTreeObserver().addOnPreDrawListener(() -> {
+                        try {
+                            android.graphics.drawable.Drawable bg = text.getBackground();
+                            if (bg != null && (text.getCurrentTextColor() & 0xFFFFFF) == 0 && ensureReady() && paintedAccent(text, bg)) white(text);
+                        } catch (Throwable ignored) {}
+                        return true;
+                    });
+                } catch (Throwable ignored) {}
+            }
+        });
+    }
+
+    private final java.util.WeakHashMap<android.graphics.drawable.Drawable, Boolean> mAccentBg = new java.util.WeakHashMap<>();
+
+    /** Lo sfondo e' un disegno proprio dell'app (colore non leggibile): lo si disegna a parte e si guarda il centro. */
+    private boolean paintedAccent(android.view.View v, android.graphics.drawable.Drawable bg) {
+        Boolean known = mAccentBg.get(bg);
+        if (known != null) return known;
+        int w = v.getWidth(), h = v.getHeight();
+        if (w <= 0 || h <= 0) return false;
+        android.graphics.Bitmap picture = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888);
+        // prima del primo disegno le misure del fondo sono ancora a zero: si mettono quelle della vista, poi si rimettono
+        android.graphics.Rect before = bg.copyBounds();
+        bg.setBounds(0, 0, w, h);
+        bg.draw(new android.graphics.Canvas(picture));
+        bg.setBounds(before);
+        int c = picture.getPixel(w / 2, h / 2);
+        picture.recycle();
+        boolean accent = (c >>> 24) > 200
+                && Math.abs(((c >> 16) & 255) - ((mAccent >> 16) & 255)) < 8
+                && Math.abs(((c >> 8) & 255) - ((mAccent >> 8) & 255)) < 8
+                && Math.abs((c & 255) - (mAccent & 255)) < 8;
+        if ((c >>> 24) != 0) mAccentBg.put(bg, accent);   // non ancora disegnabile: si ricontrolla
+        return accent;
+    }
+
+    private static void white(android.widget.TextView text) {
+        if (text.getCurrentTextColor() != 0xFFFFFFFF) text.setTextColor(0xFFFFFFFF);
+        CharSequence cs = text.getText();
+        if (!(cs instanceof android.text.Spanned)) return;
+        // parti con un colore proprio: anche quelle bianche
+        android.text.Spanned spanned = (android.text.Spanned) cs;
+        boolean dark = false;
+        for (android.text.style.ForegroundColorSpan s : spanned.getSpans(0, spanned.length(), android.text.style.ForegroundColorSpan.class))
+            dark |= (s.getForegroundColor() & 0xFFFFFF) != 0xFFFFFF;
+        if (!dark) return;
+        android.text.SpannableString copy = new android.text.SpannableString(cs);
+        for (android.text.style.ForegroundColorSpan s : copy.getSpans(0, copy.length(), android.text.style.ForegroundColorSpan.class)) copy.removeSpan(s);
+        text.setText(copy);
+    }
+
+    /** La pillola "Nuovo evento" (grigia #3a3a3a): sfondo del Theme con bordo accento; nella finestra dei dettagli,
+     *  il bordo anche attorno alla finestra. */
+    private void borderNewEvent() {
+        XposedBridge.hookAllMethods(android.view.View.class, "onAttachedToWindow", new XC_MethodHook() {
+            @Override protected void afterHookedMethod(MethodHookParam p) {
+                try {
+                    final android.view.View v = (android.view.View) p.thisObject;
+                    if (v.getId() <= 0 || !v.getClass().getName().endsWith(".MaterialButton")
+                            || !"fab".equals(v.getResources().getResourceEntryName(v.getId()))) return;
+                    v.post(() -> {
+                        try {
+                            if (!ensureReady()) return;
+                            float dp = v.getResources().getDisplayMetrics().density;
+                            int page = v.getResources().getColor(v.getResources().getIdentifier("background_dark", "color", "android"), null);
+                            v.setBackgroundTintList(null);
+                            v.setBackground(bordered(0xFF000000 | page, v.getHeight() / 2f, dp));
+                            android.view.View root = v.getRootView();
+                            android.view.View content = root.findViewById(android.R.id.content);
+                            // finestra piccola = dialogo (non la schermata intera)
+                            if (content != null && root.getWidth() < v.getResources().getDisplayMetrics().widthPixels) {
+                                content.setForeground(bordered(0, 24 * dp, dp));
+                            }
+                        } catch (Throwable t) {
+                            XposedBridge.log("[ Obsidian ] ACalendarPlusMod fab: " + t);
+                        }
+                    });
+                } catch (Throwable ignored) {}
+            }
+        });
+    }
+
+    private android.graphics.drawable.GradientDrawable bordered(int fill, float radius, float dp) {
+        android.graphics.drawable.GradientDrawable d = new android.graphics.drawable.GradientDrawable();
+        d.setColor(fill);
+        d.setCornerRadius(radius);
+        d.setStroke(Math.round(1.5f * dp), 0xFF000000 | (mAccent & 0xFFFFFF));
+        return d;
+    }
+
+    /**
+     * Lo "indietro" (swipe dal lato o tasto) non faceva niente: su OxygenOS il "nuovo indietro" di Android risulta spento
+     * per l'app ("predictive settings is disabled"), quindi arriva il vecchio tasto BACK, e l'app dal suo onKeyUp non
+     * chiama quello di Android. Il metodo si cerca risalendo dalla schermata principale (il nome della classe cambia).
+     */
+    private void fixBack(ClassLoader loader) {
+        try {
+            Class<?> c = XposedHelpers.findClass("org.withouthat.acalendar.ACalendar", loader);
+            while (c != null && !c.getName().startsWith("android")) {
+                try {
+                    java.lang.reflect.Method m = c.getDeclaredMethod("onKeyUp", int.class, android.view.KeyEvent.class);
+                    XposedBridge.hookMethod(m, new XC_MethodHook() {
+                        @Override protected void beforeHookedMethod(MethodHookParam p) {
+                            android.view.KeyEvent event = (android.view.KeyEvent) p.args[1];
+                            if ((Integer) p.args[0] != android.view.KeyEvent.KEYCODE_BACK || event.isCanceled()) return;
+                            ((android.app.Activity) p.thisObject).onBackPressed();
+                            p.setResult(true);
+                        }
+                    });
+                    return;
+                } catch (NoSuchMethodException e) {
+                    c = c.getSuperclass();
+                }
+            }
+        } catch (Throwable t) {
+            XposedBridge.log("[ Obsidian ] ACalendarPlusMod back fix: " + t);
+        }
+    }
+
     @Override
     public void handleLoadPackage(XC_LoadPackage.LoadPackageParam lpparam) throws Throwable {
         if (!PKG.equals(lpparam.packageName)) return;
+        fixBack(lpparam.classLoader);
+        borderNewEvent();
+        whiteEventHeader();
+        whiteEventChips();
         Class<?> theme = Resources.Theme.class;
 
         XposedBridge.hookAllMethods(theme, "resolveAttribute", new XC_MethodHook() {
