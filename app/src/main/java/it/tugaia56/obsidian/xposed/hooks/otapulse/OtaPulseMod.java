@@ -29,6 +29,7 @@ public class OtaPulseMod extends XposedMods {
 
     public static final String PKG = "com.abhinav.otapulse";
 
+    private static final int HOLO_PAGE = 0x0D0D1A;
     private static int sPage = 0xFF1B2029, sTile = 0xFF242832, sAccent = 0xFF908DFF;
     private static volatile boolean sReady;
 
@@ -107,6 +108,7 @@ public class OtaPulseMod extends XposedMods {
         int a = c >>> 24;
         float wd = w / dp, hd = h / dp;
         if (a == 0) return null;
+        if (!stroke && (c & 0x00FFFFFF) == HOLO_PAGE) return new Change(alpha(sPage, a), false);   // tema Holographic
         // interruttori: spenti = contorno e pallino accento su fondo trasparente; accesi = accento con pallino bianco
         boolean track = wd >= 47 && wd <= 54 && hd >= 27 && hd <= 34;
         boolean thumb = wd >= 15 && wd <= 29 && Math.abs(wd - hd) < 1;
@@ -214,6 +216,20 @@ public class OtaPulseMod extends XposedMods {
             catch (Throwable t) { XposedBridge.log("[ Obsidian ] OtaPulseMod " + method + ": " + t); }
         }
 
+        try {
+            ok += XposedBridge.hookAllMethods(canvas, "drawColor", new XC_MethodHook() {
+                @Override protected void beforeHookedMethod(MethodHookParam p) {
+                    try {
+                        load();
+                        if (!sReady) return;
+                        if (p.args[0] instanceof Integer && (((Integer) p.args[0]) & 0x00FFFFFF) == HOLO_PAGE) {
+                            p.args[0] = alpha(sPage, ((Integer) p.args[0]) >>> 24);
+                        }
+                    } catch (Throwable ignored) {}
+                }
+            }).size();
+        } catch (Throwable t) { XposedBridge.log("[ Obsidian ] OtaPulseMod drawColor: " + t); }
+
         // scritte: lilla -> accento; scuro "sopra l'accento" (pulsante, pillola) -> bianco
         XC_MethodHook text = new XC_MethodHook() {
             @Override protected void beforeHookedMethod(MethodHookParam p) {
@@ -258,7 +274,29 @@ public class OtaPulseMod extends XposedMods {
             XposedBridge.hookAllConstructors(android.graphics.LinearGradient.class, new XC_MethodHook() {
                 @Override protected void beforeHookedMethod(MethodHookParam p) {
                     try {
+                        load();
                         for (int i = 0; i < p.args.length; i++) {
+                            if (sReady && p.args[i] instanceof int[]) {
+                                int[] stops = (int[]) p.args[i];
+                                int[] copy = null;
+                                for (int j = 0; j < stops.length; j++) {
+                                    if ((stops[j] & 0x00FFFFFF) != HOLO_PAGE) continue;
+                                    if (copy == null) copy = stops.clone();
+                                    copy[j] = alpha(sPage, stops[j] >>> 24);
+                                }
+                                if (copy != null) p.args[i] = copy;
+                            }
+                            if (sReady && p.args[i] instanceof long[]) {
+                                long[] stops = (long[]) p.args[i];
+                                long[] copy = null;
+                                for (int j = 0; j < stops.length; j++) {
+                                    int argb = android.graphics.Color.toArgb(stops[j]);
+                                    if ((argb & 0x00FFFFFF) != HOLO_PAGE) continue;
+                                    if (copy == null) copy = stops.clone();
+                                    copy[j] = android.graphics.Color.pack(alpha(sPage, argb >>> 24));
+                                }
+                                if (copy != null) p.args[i] = copy;
+                            }
                             if (p.args[i] instanceof long[]) {
                                 long[] a = (long[]) p.args[i];
                                 if (a.length == 3 && neutral(android.graphics.Color.toArgb(a[2]), 8.5, 12)) p.args[i] = new long[a.length];
@@ -272,7 +310,84 @@ public class OtaPulseMod extends XposedMods {
             });
             ok++;
         } catch (Throwable t) { XposedBridge.log("[ Obsidian ] OtaPulseMod gradient: " + t); }
+        ok += translate();
         XposedBridge.log("[ Obsidian ] OtaPulseMod: " + ok + " hooks installed");
+    }
+
+    // ── italiano ──────────────────────────────────────────────────────────────
+
+    private static boolean italian() {
+        Application app = AndroidAppHelper.currentApplication();
+        return app != null && "it".equals(app.getResources().getConfiguration().getLocales().get(0).getLanguage());
+    }
+
+    /** La scritta italiana per un testo fisso del codice, o null. Compose passa spesso testi con formattazione
+     *  (altezza di riga ecc.): le formattazioni si riportano sul testo nuovo. */
+    private static CharSequence code(CharSequence text) {
+        String s = text.toString();
+        String it = OtaPulseItalian.CODE.get(s);
+        if (it == null && s.startsWith("Style: ")) {
+            String name = s.substring(7), translated = OtaPulseItalian.CODE.get(name);
+            it = "Stile: " + (translated != null ? translated : name);
+        }
+        if (it == null && s.startsWith("Every ") && s.endsWith("h")) it = "Ogni " + s.substring(6, s.length() - 1) + " h";
+        if (it == null || !italian()) return null;
+        if (!(text instanceof android.text.Spanned)) return it;
+        android.text.Spanned spanned = (android.text.Spanned) text;
+        android.text.SpannableString out = new android.text.SpannableString(it);
+        for (Object span : spanned.getSpans(0, s.length(), Object.class)) {
+            int from = spanned.getSpanStart(span), to = spanned.getSpanEnd(span);
+            int newTo = to >= s.length() ? it.length() : Math.min(to, it.length());
+            out.setSpan(span, Math.min(from, newTo), newTo, spanned.getSpanFlags(span));
+        }
+        return out;
+    }
+
+    private int translate() {
+        int ok = 0;
+        // testi delle risorse (l'app li legge con getText / getString)
+        try {
+            ok += XposedBridge.hookAllMethods(Resources.class, "getText", new XC_MethodHook() {
+                @Override protected void afterHookedMethod(MethodHookParam p) {
+                    try {
+                        if (p.args.length != 1) return;
+                        Resources r = (Resources) p.thisObject;
+                        int id = (Integer) p.args[0];
+                        if ((id >>> 24) != 0x7f || !"it".equals(r.getConfiguration().getLocales().get(0).getLanguage())) return;
+                        String it = OtaPulseItalian.RES.get(r.getResourceEntryName(id));
+                        if (it != null) p.setResult(it);
+                    } catch (Throwable ignored) {}
+                }
+            }).size();
+        } catch (Throwable t) { XposedBridge.log("[ Obsidian ] OtaPulseMod getText: " + t); }
+        // testi fissi: si cambiano dove Android li misura e li impagina (Compose passa di qui)
+        XC_MethodHook layout = new XC_MethodHook() {
+            @Override protected void beforeHookedMethod(MethodHookParam p) {
+                try {
+                    if (p.args.length == 0 || !(p.args[0] instanceof CharSequence)) return;
+                    CharSequence text = (CharSequence) p.args[0];
+                    CharSequence it = code(text);
+                    if (it == null) return;
+                    // forme (testo, inizio, fine, ...): vale solo per il testo intero
+                    if (p.args.length > 2 && p.args[1] instanceof Integer && p.args[2] instanceof Integer) {
+                        if ((Integer) p.args[1] != 0 || (Integer) p.args[2] != text.length()) return;
+                        p.args[2] = it.length();
+                    }
+                    p.args[0] = it;
+                } catch (Throwable ignored) {}
+            }
+        };
+        try { ok += XposedBridge.hookAllMethods(android.text.StaticLayout.Builder.class, "obtain", layout).size(); }
+        catch (Throwable t) { XposedBridge.log("[ Obsidian ] OtaPulseMod StaticLayout: " + t); }
+        for (String method : new String[]{"isBoring", "make"}) {
+            try { ok += XposedBridge.hookAllMethods(android.text.BoringLayout.class, method, layout).size(); }
+            catch (Throwable t) { XposedBridge.log("[ Obsidian ] OtaPulseMod " + method + ": " + t); }
+        }
+        try { ok += XposedBridge.hookAllConstructors(android.text.BoringLayout.class, layout).size(); }
+        catch (Throwable t) { XposedBridge.log("[ Obsidian ] OtaPulseMod BoringLayout: " + t); }
+        try { ok += XposedBridge.hookAllMethods(android.text.Layout.class, "getDesiredWidth", layout).size(); }
+        catch (Throwable t) { XposedBridge.log("[ Obsidian ] OtaPulseMod width: " + t); }
+        return ok;
     }
 
     private static int ink(int c) {
