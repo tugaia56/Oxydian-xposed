@@ -229,6 +229,9 @@ public class ModPacks {
         if (PermissionDialogMod.PKG.equals(packageName)) {
             mods.add(PermissionDialogMod.class);
         }
+        if (it.tugaia56.obsidian.xposed.hooks.otapulse.OtaPulseMod.PKG.equals(packageName)) {
+            mods.add(it.tugaia56.obsidian.xposed.hooks.otapulse.OtaPulseMod.class);
+        }
         if (ACalendarPlusMod.PKG.equals(packageName)) {
             mods.add(ACalendarPlusMod.class);
         }
