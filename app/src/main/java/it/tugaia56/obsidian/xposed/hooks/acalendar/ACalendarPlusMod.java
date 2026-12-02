@@ -241,13 +241,21 @@ public class ACalendarPlusMod extends XposedMods {
     private boolean onAccent(android.view.View v) {
         for (int i = 0; i < 4 && v != null; i++) {
             int c = fillColor(v.getBackground());
-            if ((c >>> 24) != 0) return (c & 0xFFFFFF) == (mAccent & 0xFFFFFF) || (c & 0xFFFFFF) == 0x9FC6E7;
+            if ((c >>> 24) != 0) return needsWhite(c) || (c & 0xFFFFFF) == 0x9FC6E7;
             v = v.getParent() instanceof android.view.View ? (android.view.View) v.getParent() : null;
         }
         return false;
     }
 
     private final java.util.WeakHashMap<android.view.View, Boolean> mWhitened = new java.util.WeakHashMap<>();
+
+    /** Sfondo pieno e colorato, non troppo chiaro (accento, arancione delle festivita', rosso...): il testo va bianco. */
+    private static boolean needsWhite(int c) {
+        if ((c >>> 24) <= 200) return false;
+        int r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
+        int chroma = Math.max(r, Math.max(g, b)) - Math.min(r, Math.min(g, b));
+        return chroma > 60 && 0.299 * r + 0.587 * g + 0.114 * b < 190;   // i gialli molto chiari restano col testo scuro
+    }
 
     private void whiten(android.view.ViewGroup group) {
         for (int i = 0; i < group.getChildCount(); i++) {
@@ -277,7 +285,7 @@ public class ACalendarPlusMod extends XposedMods {
         }
     }
 
-    /** Strisce degli eventi nelle viste (tutto il giorno / piu' giorni): testo nero sull'accento -> bianco. */
+    /** Strisce degli eventi nelle viste (tutto il giorno / piu' giorni, festivita'): testo nero sul colore -> bianco. */
     private void whiteEventChips() {
         XposedBridge.hookAllMethods(android.view.View.class, "onAttachedToWindow", new XC_MethodHook() {
             @Override protected void afterHookedMethod(MethodHookParam p) {
@@ -313,10 +321,7 @@ public class ACalendarPlusMod extends XposedMods {
         bg.setBounds(before);
         int c = picture.getPixel(w / 2, h / 2);
         picture.recycle();
-        boolean accent = (c >>> 24) > 200
-                && Math.abs(((c >> 16) & 255) - ((mAccent >> 16) & 255)) < 8
-                && Math.abs(((c >> 8) & 255) - ((mAccent >> 8) & 255)) < 8
-                && Math.abs((c & 255) - (mAccent & 255)) < 8;
+        boolean accent = needsWhite(c);
         if ((c >>> 24) != 0) mAccentBg.put(bg, accent);   // non ancora disegnabile: si ricontrolla
         return accent;
     }
