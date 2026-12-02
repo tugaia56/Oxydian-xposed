@@ -117,6 +117,7 @@ public class ModPacks {
             mods.add(FingerprintIconMods.class);
             mods.add(LockScreenButtonsMods.class);
             mods.add(LockScreenMiscMods.class);
+            mods.add(it.tugaia56.obsidian.xposed.hooks.systemui.PinEffectsMod.class);
             mods.add(AlbumArtLockscreenMod.class);
             mods.add(LockscreenClockMod.class);
             mods.add(AodClockMod.class);
