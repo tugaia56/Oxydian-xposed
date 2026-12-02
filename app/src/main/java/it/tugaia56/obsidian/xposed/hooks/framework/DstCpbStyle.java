@@ -5,7 +5,6 @@ import android.graphics.drawable.DrawableWrapper;
 import android.graphics.drawable.LayerDrawable;
 import android.widget.ProgressBar;
 
-import android.content.res.XResources;
 
 import de.robv.android.xposed.XC_MethodHook;
 import de.robv.android.xposed.XposedBridge;
@@ -286,10 +285,10 @@ public class DstCpbStyle {
         final String modName = "obs_cpb" + n + "_progress_" + sizeName;
 
         try {
-            rp.res.setReplacement(PKG_ANDROID, "drawable", targetName,
-                new XResources.DrawableLoader() {
+            it.tugaia56.obsidian.xposed.utils.DrawableReplacer.replace(PKG_ANDROID, targetName,
+                new it.tugaia56.obsidian.xposed.utils.DrawableReplacer.Loader() {
                     @Override
-                    public Drawable newDrawable(XResources res, int id) {
+                    public Drawable newDrawable(android.content.res.Resources res, int id) {
                         // Access modRes at call time — it is null at registration time
                         // (handleInitPackageResources) but set by the time any UI drawable fires.
                         android.content.res.Resources mr = ResourceManager.modRes;
@@ -345,10 +344,10 @@ public class DstCpbStyle {
         final boolean applyTint = shouldTintLayer(n, type);
 
         try {
-            rp.res.setReplacement(PKG_ANDROID, "drawable", targetName,
-                new XResources.DrawableLoader() {
+            it.tugaia56.obsidian.xposed.utils.DrawableReplacer.replace(PKG_ANDROID, targetName,
+                new it.tugaia56.obsidian.xposed.utils.DrawableReplacer.Loader() {
                     @Override
-                    public Drawable newDrawable(XResources res, int id) {
+                    public Drawable newDrawable(android.content.res.Resources res, int id) {
                         android.content.res.Resources mr = ResourceManager.modRes;
                         if (mr == null) return null;
                         try {

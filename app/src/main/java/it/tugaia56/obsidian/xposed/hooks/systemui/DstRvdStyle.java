@@ -6,7 +6,6 @@ import android.graphics.drawable.GradientDrawable;
 import android.util.TypedValue;
 
 import android.content.res.XModuleResources;
-import android.content.res.XResources;
 
 import de.robv.android.xposed.XposedBridge;
 import de.robv.android.xposed.XposedHelpers;
@@ -153,9 +152,9 @@ public class DstRvdStyle {
             try {
                 final int resId = modRes.getIdentifier(modName, "drawable", "it.tugaia56.oxydian");
                 if (resId == 0) continue;
-                rp.res.setReplacement(PKG_SYSTEMUI, "drawable", targetName,
-                    new XResources.DrawableLoader() {
-                        @Override public Drawable newDrawable(XResources res, int id) {
+                it.tugaia56.obsidian.xposed.utils.DrawableReplacer.replace(PKG_SYSTEMUI, targetName,
+                    new it.tugaia56.obsidian.xposed.utils.DrawableReplacer.Loader() {
+                        @Override public Drawable newDrawable(android.content.res.Resources res, int id) {
                             try { return modRes.getDrawable(resId, null); }
                             catch (Throwable t) { return null; }
                         }
@@ -168,16 +167,16 @@ public class DstRvdStyle {
         // 2. fondo dei due pulsanti (Impostazioni e Sottotitoli): colore dalla scelta salvata, forma a parte
         final String preset = sSvdPreset != null ? sSvdPreset : sRvdPreset;
         final int shape = sBtnShape >= 0 ? sBtnShape : (preset.startsWith("DSTRVD") ? 0 : 3);
-        XResources.DrawableLoader loader = new XResources.DrawableLoader() {
-            @Override public Drawable newDrawable(XResources res, int id) {
+        it.tugaia56.obsidian.xposed.utils.DrawableReplacer.Loader loader = new it.tugaia56.obsidian.xposed.utils.DrawableReplacer.Loader() {
+            @Override public Drawable newDrawable(android.content.res.Resources res, int id) {
                 float density = res.getDisplayMetrics().density;
                 if (density <= 0f) density = 3.0f;  // safe default
                 return buildButton(preset.length() > 6 ? preset.substring(6) : "", shape, accent, bg, density);
             }
         };
         try {
-            rp.res.setReplacement(PKG_SYSTEMUI, "drawable", "systemui_icon_volume_app_adjust_bg", loader);
-            rp.res.setReplacement(PKG_SYSTEMUI, "drawable", "systemui_icon_volume_single_app_adjust_bg", loader);
+            it.tugaia56.obsidian.xposed.utils.DrawableReplacer.replace(PKG_SYSTEMUI, "systemui_icon_volume_app_adjust_bg", loader);
+            it.tugaia56.obsidian.xposed.utils.DrawableReplacer.replace(PKG_SYSTEMUI, "systemui_icon_volume_single_app_adjust_bg", loader);
         } catch (Throwable t) {
             XposedBridge.log("[ Obsidian ] DstRvdStyle: button drawable error: " + t);
         }

@@ -34,7 +34,6 @@ import java.lang.reflect.Method;
 import java.util.Arrays;
 
 import de.robv.android.xposed.XC_MethodHook;
-import android.content.res.XResources;
 import de.robv.android.xposed.callbacks.XC_LoadPackage;
 import it.tugaia56.obsidian.xposed.XposedMods;
 
@@ -540,28 +539,28 @@ public class StatusbarIcons extends XposedMods {
         var rp = resparams.get(SYSTEM_UI);
         if (rp == null) return;
 
-        XResources.DrawableLoader wifiLoader = new XResources.DrawableLoader() {
-            @Override public Drawable newDrawable(XResources res, int id) {
+        it.tugaia56.obsidian.xposed.utils.DrawableReplacer.Loader wifiLoader = new it.tugaia56.obsidian.xposed.utils.DrawableReplacer.Loader() {
+            @Override public Drawable newDrawable(android.content.res.Resources res, int id) {
                 return (sHideWifiActivity || mHideWifiActivity) ? loadHiddenDrawable(res, id) : null;
             }
         };
-        XResources.DrawableLoader mobileLoader = new XResources.DrawableLoader() {
-            @Override public Drawable newDrawable(XResources res, int id) {
+        it.tugaia56.obsidian.xposed.utils.DrawableReplacer.Loader mobileLoader = new it.tugaia56.obsidian.xposed.utils.DrawableReplacer.Loader() {
+            @Override public Drawable newDrawable(android.content.res.Resources res, int id) {
                 return (sHideMobileActivity || mHideMobileActivity) ? loadHiddenDrawable(res, id) : null;
             }
         };
 
         for (String name : WIFI_ACTIVITY_DRAWABLES)
-            try { rp.res.setReplacement(SYSTEM_UI, "drawable", name, wifiLoader);   } catch (Throwable ignored) {}
+            try { it.tugaia56.obsidian.xposed.utils.DrawableReplacer.replace(SYSTEM_UI, name, wifiLoader);   } catch (Throwable ignored) {}
         for (String name : MOBILE_ACTIVITY_DRAWABLES)
-            try { rp.res.setReplacement(SYSTEM_UI, "drawable", name, mobileLoader); } catch (Throwable ignored) {}
+            try { it.tugaia56.obsidian.xposed.utils.DrawableReplacer.replace(SYSTEM_UI, name, mobileLoader); } catch (Throwable ignored) {}
     }
 
     // Our own module already ships a transparent-fill "obs_" clone of every activity-arrow
     // drawable (same vector, invisible fill) — see res/drawable-anydpi/obs_stat_signal_activity_*.
     // Loading that (same pattern as DstWifiIconStyle/DstSignalIconStyle) keeps the icon's real
     // intrinsic size/shape instead of a bare ColorDrawable, which some ROM icon pipelines ignore.
-    private static Drawable loadHiddenDrawable(XResources res, int id) {
+    private static Drawable loadHiddenDrawable(android.content.res.Resources res, int id) {
         try {
             String name = res.getResourceEntryName(id);
             android.content.res.Resources mr = ResourceManager.modRes;

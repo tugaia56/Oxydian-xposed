@@ -1,6 +1,5 @@
 package it.tugaia56.obsidian.xposed.hooks.systemui;
 
-import android.content.res.XResources;
 import android.graphics.drawable.Drawable;
 
 import de.robv.android.xposed.XposedBridge;
@@ -200,10 +199,10 @@ public class DstSignalIconStyle {
             XC_InitPackageResources.InitPackageResourcesParam rp,
             String target, String modName) {
         try {
-            rp.res.setReplacement(PKG_SYSTEMUI, "drawable", target,
-                new XResources.DrawableLoader() {
+            it.tugaia56.obsidian.xposed.utils.DrawableReplacer.replace(PKG_SYSTEMUI, target,
+                new it.tugaia56.obsidian.xposed.utils.DrawableReplacer.Loader() {
                     @Override
-                    public Drawable newDrawable(XResources res, int id) {
+                    public Drawable newDrawable(android.content.res.Resources res, int id) {
                         android.content.res.Resources mr = ResourceManager.modRes;
                         if (mr == null) return null;
                         try {

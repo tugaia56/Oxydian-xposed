@@ -17,7 +17,6 @@ import android.graphics.drawable.LayerDrawable;
 import android.os.Environment;
 import android.view.Gravity;
 
-import android.content.res.XResources;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -384,9 +383,9 @@ public class DstNotifStyle {
         // closure resterebbe con i valori "congelati" al primo avvio del processo, mostrando
         // sempre il vecchio preset. Rileggiamo da disco ad ogni chiamata così il preset
         // attivo è sempre quello corrente, senza bisogno di riavviare SystemUI.
-        XResources.DrawableLoader loader = new XResources.DrawableLoader() {
+        it.tugaia56.obsidian.xposed.utils.DrawableReplacer.Loader loader = new it.tugaia56.obsidian.xposed.utils.DrawableReplacer.Loader() {
             @Override
-            public Drawable newDrawable(XResources res, int id) {
+            public Drawable newDrawable(android.content.res.Resources res, int id) {
                 boolean isNight = (res.getConfiguration().uiMode
                         & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
                         == android.content.res.Configuration.UI_MODE_NIGHT_YES;
@@ -412,7 +411,7 @@ public class DstNotifStyle {
 
         for (String drawableName : NOTIF_DRAWABLES) {
             try {
-                rp.res.setReplacement(PKG_SYSTEMUI, "drawable", drawableName, loader);
+                it.tugaia56.obsidian.xposed.utils.DrawableReplacer.replace(PKG_SYSTEMUI, drawableName, loader);
             } catch (Throwable t) {
                 XposedBridge.log("[ Obsidian ] DstNotifStyle: error replacing " + drawableName + ": " + t);
             }

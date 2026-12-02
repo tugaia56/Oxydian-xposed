@@ -8,7 +8,6 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.LayerDrawable;
 
-import android.content.res.XResources;
 
 import de.robv.android.xposed.XposedBridge;
 import de.robv.android.xposed.XposedHelpers;
@@ -148,9 +147,9 @@ public class DstToastStyle {
         // Rilettura ad ogni chiamata (non "final" catturato una volta sola) — vedi lo stesso
         // commento in DstNotifStyle.applyPreloaded: senza questo il toast resterebbe fissato
         // al preset attivo al primo avvio di SystemUI, ignorando i cambi successivi.
-        XResources.DrawableLoader loader = new XResources.DrawableLoader() {
+        it.tugaia56.obsidian.xposed.utils.DrawableReplacer.Loader loader = new it.tugaia56.obsidian.xposed.utils.DrawableReplacer.Loader() {
             @Override
-            public Drawable newDrawable(XResources res, int id) {
+            public Drawable newDrawable(android.content.res.Resources res, int id) {
                 // Sistema in chiaro: lasciamo il toast stock di OOS (già corretto in chiaro)
                 // invece di applicare un preset pensato/testato solo per il toast scuro — vedi
                 // lo stesso gate in DstNotifStyle.
@@ -172,7 +171,7 @@ public class DstToastStyle {
 
         for (String drawableName : TOAST_DRAWABLES) {
             try {
-                rp.res.setReplacement(PKG_SYSTEMUI, "drawable", drawableName, loader);
+                it.tugaia56.obsidian.xposed.utils.DrawableReplacer.replace(PKG_SYSTEMUI, drawableName, loader);
             } catch (Throwable t) {
                 XposedBridge.log("[ Obsidian ] DstToastStyle: error replacing " + drawableName + ": " + t);
             }

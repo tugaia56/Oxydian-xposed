@@ -70,6 +70,8 @@ public final class DimenReplacer {
             // il numero della risorsa si cerca finche' non si trova: puo' servire quella del pacchetto non ancora caricata
             if (entry.id == 0) entry.id = res.getIdentifier(entry.name, "dimen", entry.pkg);
             if (entry.id != id) continue;
+            // lo stesso numero puo' esistere in un altro pacchetto: si controlla che sia proprio quello
+            if (!entry.pkg.equals(res.getResourcePackageName(id))) continue;
             float px = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, entry.dp, res.getDisplayMetrics());
             if ("getDimension".equals(method)) param.setResult(px);
             else if ("getDimensionPixelSize".equals(method)) param.setResult(px > 0 ? Math.max(1, Math.round(px)) : 0);

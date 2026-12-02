@@ -13,7 +13,6 @@ import de.robv.android.xposed.XposedHelpers;
 import de.robv.android.xposed.callbacks.XC_InitPackageResources;
 
 import it.tugaia56.obsidian.utils.ColorUtils;
-import android.content.res.XResources;
 
 /**
  * Xposed hook: replaces android:drawable/dialog_background_material with one
@@ -167,10 +166,10 @@ public class DstDialogStyle {
             // Rilettura ad ogni chiamata invece di catturare preset/accent/bg come "final" —
             // senza questo il dialogo resterebbe fissato al preset attivo al primo avvio del
             // processo, ignorando i cambi successivi finché non si riavvia SystemUI/l'app.
-            rp.res.setReplacement(PKG_ANDROID, "drawable", DRAWABLE_NAME,
-                new XResources.DrawableLoader() {
+            it.tugaia56.obsidian.xposed.utils.DrawableReplacer.replace(PKG_ANDROID, DRAWABLE_NAME,
+                new it.tugaia56.obsidian.xposed.utils.DrawableReplacer.Loader() {
                     @Override
-                    public Drawable newDrawable(XResources res, int id) {
+                    public Drawable newDrawable(android.content.res.Resources res, int id) {
                         // Sistema in chiaro: lasciamo il dialogo stock di OOS (già corretto in
                         // chiaro) invece di un preset pensato/testato solo per lo scuro — vedi
                         // lo stesso gate in DstNotifStyle/DstToastStyle.
