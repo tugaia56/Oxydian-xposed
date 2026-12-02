@@ -125,11 +125,17 @@ public final class XposedHelpers {
 
     public static void setObjectField(Object o, String name, Object v) { write(findField(o.getClass(), name), o, v); }
 
-    public static int getIntField(Object o, String name) { return (Integer) getObjectField(o, name); }
+    public static int getIntField(Object o, String name) { return (int) number(getObjectField(o, name)); }
 
-    public static long getLongField(Object o, String name) { return (Long) getObjectField(o, name); }
+    public static long getLongField(Object o, String name) { Object v = getObjectField(o, name); return v instanceof Long ? (Long) v : (long) number(v); }
 
-    public static float getFloatField(Object o, String name) { return (Float) getObjectField(o, name); }
+    public static float getFloatField(Object o, String name) { return (float) number(getObjectField(o, name)); }
+
+    /** Come Field.getInt/getFloat...: un campo piu' stretto (int, short, char) si legge anche come tipo piu' largo. */
+    private static double number(Object value) {
+        if (value instanceof Character) return (Character) value;
+        return ((Number) value).doubleValue();
+    }
 
     public static boolean getBooleanField(Object o, String name) { return (Boolean) getObjectField(o, name); }
 

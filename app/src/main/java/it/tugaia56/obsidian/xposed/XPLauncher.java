@@ -236,7 +236,14 @@ public class XPLauncher {
                     BuildConfig.APPLICATION_ID, Context.CONTEXT_IGNORE_SECURITY).getResources();
             ModResHolder.modRes = ResourceManager.modRes;
         } catch (Throwable t) {
-            log("[ Obsidian ] modRes init failed: " + t.getMessage());
+            // l'app del modulo puo' non essere visibile da questo processo: si legge il file APK direttamente
+            android.content.res.Resources fromApk = it.tugaia56.obsidian.xposed.bridge.ModuleResources.create(ResourceManager.modulePath);
+            if (fromApk != null) {
+                ResourceManager.modRes = fromApk;
+                ModResHolder.modRes = fromApk;
+            } else {
+                log("[ Obsidian ] modRes init failed: " + t.getMessage());
+            }
         }
 
         // Re-register CPB and WiFi icon XResources replacements now that modRes is set.
