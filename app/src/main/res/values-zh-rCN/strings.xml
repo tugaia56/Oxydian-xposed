@@ -1443,7 +1443,7 @@
     <string name="sdm_bar_title">底栏和卡片</string>
     <string name="sdm_buttons_title">按钮</string>
     <string name="sdm_applied">已保存：请重新打开 SD Maid</string>
-    <string name="apps_hidden_note">模块也会在以下应用中生效，本页没有对应选项。请在 Xposed（Oxydian 作用域）中勾选该应用并重新打开。\n\nAlexa, aCalendar+, APKMirror, APKUpdater, Aurora Store, Box, Call Recorder, Chrome, Claude, Connect IQ, Discord, Dreo, Drive, Dropbox, F-Droid, Firefox, OnePlus Camera, Garmin Connect, GitHub, Google, My Devices, My Files, Icon Pack Studio, LogFox, MEGA, Google Weather, NexAlloy, Pixolor, Plus Messenger, PrinterShare, SafeInCloud, Personal Safety, Contacts Sync, Solid Explorer, TP-Link Tether, Wunderground.\n\n以及 Android 的权限对话框。</string>
+    <string name="apps_hidden_note">模块也会在以下应用中生效，本页没有对应选项。请在 Xposed（Oxydian 作用域）中勾选该应用并重新打开。\n\nAlexa, aCalendar+, APKMirror, APKUpdater, Aurora Store, Box, Call Recorder, Chrome, Claude, Connect IQ, Discord, Dreo, Drive, Dropbox, F-Droid, Firefox, OnePlus Camera, Garmin Connect, GitHub, Google, My Devices, My Files, Icon Pack Studio, LogFox, MEGA, Google Weather, NexAlloy, OTA Pulse, Pixolor, Plus Messenger, PrinterShare, SafeInCloud, Personal Safety, Contacts Sync, Solid Explorer, TP-Link Tether, Wunderground.\n\n以及 Android 的权限对话框。</string>
     <string-array name="launcher_recents_style_entries">
         <item>填充</item>
         <item>深色带边框</item>

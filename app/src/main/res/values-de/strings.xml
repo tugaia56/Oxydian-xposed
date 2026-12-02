@@ -1443,7 +1443,7 @@
     <string name="sdm_bar_title">Untere Leiste und Karten</string>
     <string name="sdm_buttons_title">Schaltflächen</string>
     <string name="sdm_applied">Gespeichert: SD Maid neu öffnen</string>
-    <string name="apps_hidden_note">Das Modul arbeitet auch in diesen Apps, ohne Optionen auf dieser Seite. Hake die App in Xposed (Bereich von Oxydian) an und öffne sie neu.\n\nAlexa, aCalendar+, APKMirror, APKUpdater, Aurora Store, Box, Call Recorder, Chrome, Claude, Connect IQ, Discord, Dreo, Drive, Dropbox, F-Droid, Firefox, OnePlus Camera, Garmin Connect, GitHub, Google, My Devices, My Files, Icon Pack Studio, LogFox, MEGA, Google Weather, NexAlloy, Pixolor, Plus Messenger, PrinterShare, SafeInCloud, Personal Safety, Contacts Sync, Solid Explorer, TP-Link Tether, Wunderground.\n\nAuch in den Berechtigungsdialogen von Android.</string>
+    <string name="apps_hidden_note">Das Modul arbeitet auch in diesen Apps, ohne Optionen auf dieser Seite. Hake die App in Xposed (Bereich von Oxydian) an und öffne sie neu.\n\nAlexa, aCalendar+, APKMirror, APKUpdater, Aurora Store, Box, Call Recorder, Chrome, Claude, Connect IQ, Discord, Dreo, Drive, Dropbox, F-Droid, Firefox, OnePlus Camera, Garmin Connect, GitHub, Google, My Devices, My Files, Icon Pack Studio, LogFox, MEGA, Google Weather, NexAlloy, OTA Pulse, Pixolor, Plus Messenger, PrinterShare, SafeInCloud, Personal Safety, Contacts Sync, Solid Explorer, TP-Link Tether, Wunderground.\n\nAuch in den Berechtigungsdialogen von Android.</string>
     <string-array name="launcher_recents_style_entries">
         <item>Gefüllt</item>
         <item>Dunkel mit Rahmen</item>

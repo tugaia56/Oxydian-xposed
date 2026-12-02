@@ -1467,7 +1467,7 @@
     <string name="sdm_bar_title">Bottom bar and cards</string>
     <string name="sdm_buttons_title">Buttons</string>
     <string name="sdm_applied">Saved: reopen SD Maid</string>
-    <string name="apps_hidden_note">The module also works inside these apps, with no options on this page. Tick the app in Xposed (Oxydian scope) and reopen it.\n\nAlexa, aCalendar+, APKMirror, APKUpdater, Aurora Store, Box, Call Recorder, Chrome, Claude, Connect IQ, Discord, Dreo, Drive, Dropbox, F-Droid, Firefox, OnePlus Camera, Garmin Connect, GitHub, Google, My Devices, My Files, Icon Pack Studio, LogFox, MEGA, Google Weather, NexAlloy, Pixolor, Plus Messenger, PrinterShare, SafeInCloud, Personal Safety, Contacts Sync, Solid Explorer, TP-Link Tether, Wunderground.\n\nAndroid permission dialogs too.</string>
+    <string name="apps_hidden_note">The module also works inside these apps, with no options on this page. Tick the app in Xposed (Oxydian scope) and reopen it.\n\nAlexa, aCalendar+, APKMirror, APKUpdater, Aurora Store, Box, Call Recorder, Chrome, Claude, Connect IQ, Discord, Dreo, Drive, Dropbox, F-Droid, Firefox, OnePlus Camera, Garmin Connect, GitHub, Google, My Devices, My Files, Icon Pack Studio, LogFox, MEGA, Google Weather, NexAlloy, OTA Pulse, Pixolor, Plus Messenger, PrinterShare, SafeInCloud, Personal Safety, Contacts Sync, Solid Explorer, TP-Link Tether, Wunderground.\n\nAndroid permission dialogs too.</string>
     <string name="vol_btn_section">Settings and Captions buttons</string>
     <string name="vol_btn_section_summary">Colour and shape</string>
     <string name="vol_btn_color">Colour</string>

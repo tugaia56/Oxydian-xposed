@@ -1439,7 +1439,7 @@
     <string name="sdm_bar_title">Barra in basso e card</string>
     <string name="sdm_buttons_title">Pulsanti</string>
     <string name="sdm_applied">Salvato: riapri SD Maid</string>
-    <string name="apps_hidden_note">Il modulo lavora anche in queste app, senza opzioni in questa pagina. Spunta l’app in Xposed (ambito di Oxydian) e riaprila.\n\nAlexa, aCalendar+, APKMirror, APKUpdater, Aurora Store, Box, Call Recorder, Chrome, Claude, Connect IQ, Discord, Dreo, Drive, Dropbox, F-Droid, Firefox, Fotocamera OnePlus, Garmin Connect, GitHub, Google, I miei dispositivi, I miei file, Icon Pack Studio, LogFox, MEGA, Meteo Google, NexAlloy, Pixolor, Plus Messenger, PrinterShare, SafeInCloud, Sicurezza personale, Sincronizzazione contatti, Solid Explorer, TP-Link Tether, Wunderground.\n\nAnche le finestre dei permessi di Android.</string>
+    <string name="apps_hidden_note">Il modulo lavora anche in queste app, senza opzioni in questa pagina. Spunta l’app in Xposed (ambito di Oxydian) e riaprila.\n\nAlexa, aCalendar+, APKMirror, APKUpdater, Aurora Store, Box, Call Recorder, Chrome, Claude, Connect IQ, Discord, Dreo, Drive, Dropbox, F-Droid, Firefox, Fotocamera OnePlus, Garmin Connect, GitHub, Google, I miei dispositivi, I miei file, Icon Pack Studio, LogFox, MEGA, Meteo Google, NexAlloy, OTA Pulse, Pixolor, Plus Messenger, PrinterShare, SafeInCloud, Sicurezza personale, Sincronizzazione contatti, Solid Explorer, TP-Link Tether, Wunderground.\n\nAnche le finestre dei permessi di Android.</string>
     <string name="vol_btn_section">Pulsanti Impostazioni e Sottotitoli</string>
     <string name="vol_btn_section_summary">Colore e forma</string>
     <string name="vol_btn_color">Colore</string>

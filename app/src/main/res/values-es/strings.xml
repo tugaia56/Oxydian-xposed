@@ -1443,7 +1443,7 @@
     <string name="sdm_bar_title">Barra inferior y tarjetas</string>
     <string name="sdm_buttons_title">Botones</string>
     <string name="sdm_applied">Guardado: vuelve a abrir SD Maid</string>
-    <string name="apps_hidden_note">El módulo también actúa en estas apps, sin opciones en esta página. Marca la app en Xposed (ámbito de Oxydian) y vuelve a abrirla.\n\nAlexa, aCalendar+, APKMirror, APKUpdater, Aurora Store, Box, Call Recorder, Chrome, Claude, Connect IQ, Discord, Dreo, Drive, Dropbox, F-Droid, Firefox, OnePlus Camera, Garmin Connect, GitHub, Google, My Devices, My Files, Icon Pack Studio, LogFox, MEGA, Google Weather, NexAlloy, Pixolor, Plus Messenger, PrinterShare, SafeInCloud, Personal Safety, Contacts Sync, Solid Explorer, TP-Link Tether, Wunderground.\n\nTambién en los diálogos de permisos de Android.</string>
+    <string name="apps_hidden_note">El módulo también actúa en estas apps, sin opciones en esta página. Marca la app en Xposed (ámbito de Oxydian) y vuelve a abrirla.\n\nAlexa, aCalendar+, APKMirror, APKUpdater, Aurora Store, Box, Call Recorder, Chrome, Claude, Connect IQ, Discord, Dreo, Drive, Dropbox, F-Droid, Firefox, OnePlus Camera, Garmin Connect, GitHub, Google, My Devices, My Files, Icon Pack Studio, LogFox, MEGA, Google Weather, NexAlloy, OTA Pulse, Pixolor, Plus Messenger, PrinterShare, SafeInCloud, Personal Safety, Contacts Sync, Solid Explorer, TP-Link Tether, Wunderground.\n\nTambién en los diálogos de permisos de Android.</string>
     <string-array name="launcher_recents_style_entries">
         <item>Relleno</item>
         <item>Oscuro con borde</item>

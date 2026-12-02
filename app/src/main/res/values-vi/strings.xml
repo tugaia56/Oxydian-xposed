@@ -1443,7 +1443,7 @@
     <string name="sdm_bar_title">Thanh dưới và thẻ</string>
     <string name="sdm_buttons_title">Nút</string>
     <string name="sdm_applied">Đã lưu: mở lại SD Maid</string>
-    <string name="apps_hidden_note">Mô-đun cũng hoạt động trong các ứng dụng này, không có tùy chọn ở trang này. Đánh dấu ứng dụng trong Xposed (phạm vi Oxydian) rồi mở lại.\n\nAlexa, aCalendar+, APKMirror, APKUpdater, Aurora Store, Box, Call Recorder, Chrome, Claude, Connect IQ, Discord, Dreo, Drive, Dropbox, F-Droid, Firefox, OnePlus Camera, Garmin Connect, GitHub, Google, My Devices, My Files, Icon Pack Studio, LogFox, MEGA, Google Weather, NexAlloy, Pixolor, Plus Messenger, PrinterShare, SafeInCloud, Personal Safety, Contacts Sync, Solid Explorer, TP-Link Tether, Wunderground.\n\nCả hộp thoại quyền của Android.</string>
+    <string name="apps_hidden_note">Mô-đun cũng hoạt động trong các ứng dụng này, không có tùy chọn ở trang này. Đánh dấu ứng dụng trong Xposed (phạm vi Oxydian) rồi mở lại.\n\nAlexa, aCalendar+, APKMirror, APKUpdater, Aurora Store, Box, Call Recorder, Chrome, Claude, Connect IQ, Discord, Dreo, Drive, Dropbox, F-Droid, Firefox, OnePlus Camera, Garmin Connect, GitHub, Google, My Devices, My Files, Icon Pack Studio, LogFox, MEGA, Google Weather, NexAlloy, OTA Pulse, Pixolor, Plus Messenger, PrinterShare, SafeInCloud, Personal Safety, Contacts Sync, Solid Explorer, TP-Link Tether, Wunderground.\n\nCả hộp thoại quyền của Android.</string>
     <string-array name="launcher_recents_style_entries">
         <item>Tô đầy</item>
         <item>Tối có viền</item>
