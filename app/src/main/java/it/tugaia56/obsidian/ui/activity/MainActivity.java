@@ -310,6 +310,7 @@ public class MainActivity extends AppCompatActivity implements ColorPickerDialog
         mGlobalSearchEt.setHint(getString(R.string.search_mods_hint));
         mGlobalSearchEt.setHintTextColor(ObsidianTheme.textColor(128));
         mGlobalSearchEt.setTextColor(ObsidianTheme.textColor());
+        ObsidianTheme.tintCursor(mGlobalSearchEt);
         mGlobalSearchEt.setSingleLine(true);
         mGlobalSearchEt.setPadding(p16, p10, p16, p10);
         mGlobalSearchEt.setInputType(InputType.TYPE_CLASS_TEXT);

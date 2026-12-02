@@ -107,6 +107,19 @@ public class ObsidianTheme {
      * Accento per le cose che si "cuociono" in un overlay (es. colore pulsante Recenti): se c'e' un accento di Oxydian
      * quello, altrimenti l'accento di sistema scelto in Oxydian Theme (accent_material_dark).
      */
+    /** Cursore e selezione del testo nell'accento (il tema dell'app ha un viola fisso). */
+    public static void tintCursor(android.widget.EditText field) {
+        int accent = accentColor();
+        field.setHighlightColor((accent & 0x00FFFFFF) | 0x66000000);
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            android.graphics.drawable.Drawable cursor = field.getTextCursorDrawable();
+            if (cursor != null) {
+                cursor.setTint(accent);
+                field.setTextCursorDrawable(cursor);
+            }
+        }
+    }
+
     public static int overlayAccent() {
         if (ObsidianPrefs.getBoolean("DST_ACCENT1_on", false))
             return ensureOpaque(ObsidianPrefs.getInt("DST_ACCENT1", DEFAULT_ACCENT));

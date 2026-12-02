@@ -255,6 +255,7 @@ public class NavAdapter extends RecyclerView.Adapter<NavAdapter.VH> {
             et.setHint(hint);
             et.setHintTextColor(it.tugaia56.obsidian.utils.ObsidianTheme.textColor(128));
             et.setTextColor(it.tugaia56.obsidian.utils.ObsidianTheme.textColor());
+            it.tugaia56.obsidian.utils.ObsidianTheme.tintCursor(et);
             et.setSingleLine(true);
             et.setPadding(p16, p10, p16, p10);
             et.setInputType(InputType.TYPE_CLASS_TEXT);
