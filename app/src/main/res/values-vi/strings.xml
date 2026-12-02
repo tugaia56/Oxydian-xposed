@@ -972,7 +972,7 @@
 
     <!-- Volume Panel (Barra volume) -->
     <string name="vol_panel_section">Thanh âm lượng</string>
-    <string name="vol_panel_section_summary">Vị trí, cảnh báo, thời gian chờ, màu sắc</string>
+    <string name="vol_panel_section_summary">Vị trí, thời gian chờ, màu sắc, hình dạng</string>
     <string name="vol_panel_position">Vị trí bảng</string>
     <string name="vol_panel_position_default">Mặc định</string>
     <string name="vol_panel_position_right">Phải</string>
@@ -1453,5 +1453,28 @@
         <item>A - Viền</item>
         <item>B - Xám</item>
         <item>C - Màu nhấn nhạt</item>
+    </string-array>
+    <string name="vol_btn_section">Nút Cài đặt và Phụ đề</string>
+    <string name="vol_btn_section_summary">Màu và hình dạng</string>
+    <string name="vol_btn_color">Màu</string>
+    <string name="vol_btn_shape">Hình dạng</string>
+    <string name="vol_btn_original">Gốc</string>
+    <string name="vol_bar_shape">Hình dạng thanh</string>
+    <string-array name="vol_btn_color_names">
+        <item>Màu nhấn</item>
+        <item>Sắc thái màu nhấn</item>
+        <item>Xám đậm</item>
+        <item>Xám nhạt</item>
+        <item>Trắng</item>
+        <item>Tối có viền</item>
+        <item>Bán trong suốt</item>
+        <item>Trong suốt có viền</item>
+    </string-array>
+    <string-array name="vol_btn_shape_names">
+        <item>Tròn</item>
+        <item>Rất bo tròn</item>
+        <item>Vừa</item>
+        <item>Hơi bo tròn</item>
+        <item>Vuông</item>
     </string-array>
 </resources>

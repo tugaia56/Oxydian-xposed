@@ -972,7 +972,7 @@
 
     <!-- Volume Panel (Barra volume) -->
     <string name="vol_panel_section">Панель гучності</string>
-    <string name="vol_panel_section_summary">Положення, попередження, тайм-аут, кольори</string>
+    <string name="vol_panel_section_summary">Положення, тайм-аут, кольори, форма</string>
     <string name="vol_panel_position">Положення панелі</string>
     <string name="vol_panel_position_default">За замовчуванням</string>
     <string name="vol_panel_position_right">Праворуч</string>
@@ -1453,5 +1453,28 @@
         <item>A - Рамка</item>
         <item>B - Сірий</item>
         <item>C - Світлий акцент</item>
+    </string-array>
+    <string name="vol_btn_section">Кнопки налаштувань і субтитрів</string>
+    <string name="vol_btn_section_summary">Колір і форма</string>
+    <string name="vol_btn_color">Колір</string>
+    <string name="vol_btn_shape">Форма</string>
+    <string name="vol_btn_original">Оригінал</string>
+    <string name="vol_bar_shape">Форма смуги</string>
+    <string-array name="vol_btn_color_names">
+        <item>Акцент</item>
+        <item>Відтінок акценту</item>
+        <item>Темно-сірий</item>
+        <item>Світло-сірий</item>
+        <item>Білий</item>
+        <item>Темний з рамкою</item>
+        <item>Напівпрозорий</item>
+        <item>Прозорий з рамкою</item>
+    </string-array>
+    <string-array name="vol_btn_shape_names">
+        <item>Кругла</item>
+        <item>Дуже заокруглена</item>
+        <item>Середня</item>
+        <item>Трохи заокруглена</item>
+        <item>Квадратна</item>
     </string-array>
 </resources>

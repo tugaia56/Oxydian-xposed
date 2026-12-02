@@ -962,7 +962,7 @@
 
     <!-- Volume Panel (Barra volume) -->
     <string name="vol_panel_section">Barra de volumen</string>
-    <string name="vol_panel_section_summary">Posición, aviso, tiempo de espera, colores</string>
+    <string name="vol_panel_section_summary">Posición, tiempo de espera, colores, forma</string>
     <string name="vol_panel_position">Posición del panel</string>
     <string name="vol_panel_position_default">Predeterminada</string>
     <string name="vol_panel_position_right">Derecha</string>
@@ -1453,5 +1453,28 @@
         <item>A - Borde</item>
         <item>B - Gris</item>
         <item>C - Acento claro</item>
+    </string-array>
+    <string name="vol_btn_section">Botones de Ajustes y Subtítulos</string>
+    <string name="vol_btn_section_summary">Color y forma</string>
+    <string name="vol_btn_color">Color</string>
+    <string name="vol_btn_shape">Forma</string>
+    <string name="vol_btn_original">Original</string>
+    <string name="vol_bar_shape">Forma de la barra</string>
+    <string-array name="vol_btn_color_names">
+        <item>Acento</item>
+        <item>Tono del acento</item>
+        <item>Gris oscuro</item>
+        <item>Gris claro</item>
+        <item>Blanco</item>
+        <item>Oscuro con borde</item>
+        <item>Semitransparente</item>
+        <item>Transparente con borde</item>
+    </string-array>
+    <string-array name="vol_btn_shape_names">
+        <item>Redondo</item>
+        <item>Muy redondeado</item>
+        <item>Medio</item>
+        <item>Poco redondeado</item>
+        <item>Cuadrado</item>
     </string-array>
 </resources>

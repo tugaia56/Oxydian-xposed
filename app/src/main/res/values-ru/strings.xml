@@ -962,7 +962,7 @@
 
     <!-- Volume Panel (Barra volume) -->
     <string name="vol_panel_section">Панель громкости</string>
-    <string name="vol_panel_section_summary">Положение, предупреждение, тайм-аут, цвета</string>
+    <string name="vol_panel_section_summary">Положение, тайм-аут, цвета, форма</string>
     <string name="vol_panel_position">Положение панели</string>
     <string name="vol_panel_position_default">По умолчанию</string>
     <string name="vol_panel_position_right">Справа</string>
@@ -1453,5 +1453,28 @@
         <item>A - Рамка</item>
         <item>B - Серый</item>
         <item>C - Светлый акцент</item>
+    </string-array>
+    <string name="vol_btn_section">Кнопки настроек и субтитров</string>
+    <string name="vol_btn_section_summary">Цвет и форма</string>
+    <string name="vol_btn_color">Цвет</string>
+    <string name="vol_btn_shape">Форма</string>
+    <string name="vol_btn_original">Оригинал</string>
+    <string name="vol_bar_shape">Форма полосы</string>
+    <string-array name="vol_btn_color_names">
+        <item>Акцент</item>
+        <item>Оттенок акцента</item>
+        <item>Тёмно-серый</item>
+        <item>Светло-серый</item>
+        <item>Белый</item>
+        <item>Тёмный с рамкой</item>
+        <item>Полупрозрачный</item>
+        <item>Прозрачный с рамкой</item>
+    </string-array>
+    <string-array name="vol_btn_shape_names">
+        <item>Круглая</item>
+        <item>Сильно скруглённая</item>
+        <item>Средняя</item>
+        <item>Слегка скруглённая</item>
+        <item>Квадратная</item>
     </string-array>
 </resources>

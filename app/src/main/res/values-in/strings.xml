@@ -962,7 +962,7 @@
 
     <!-- Volume Panel (Barra volume) -->
     <string name="vol_panel_section">Bilah Volume</string>
-    <string name="vol_panel_section_summary">Posisi, peringatan, waktu habis, warna</string>
+    <string name="vol_panel_section_summary">Posisi, waktu habis, warna, bentuk</string>
     <string name="vol_panel_position">Posisi panel</string>
     <string name="vol_panel_position_default">Default</string>
     <string name="vol_panel_position_right">Kanan</string>
@@ -1453,5 +1453,28 @@
         <item>A - Garis tepi</item>
         <item>B - Abu-abu</item>
         <item>C - Aksen terang</item>
+    </string-array>
+    <string name="vol_btn_section">Tombol Pengaturan dan Teks</string>
+    <string name="vol_btn_section_summary">Warna dan bentuk</string>
+    <string name="vol_btn_color">Warna</string>
+    <string name="vol_btn_shape">Bentuk</string>
+    <string name="vol_btn_original">Asli</string>
+    <string name="vol_bar_shape">Bentuk bilah</string>
+    <string-array name="vol_btn_color_names">
+        <item>Aksen</item>
+        <item>Nuansa aksen</item>
+        <item>Abu-abu gelap</item>
+        <item>Abu-abu terang</item>
+        <item>Putih</item>
+        <item>Gelap dengan tepi</item>
+        <item>Semi transparan</item>
+        <item>Transparan dengan tepi</item>
+    </string-array>
+    <string-array name="vol_btn_shape_names">
+        <item>Bulat</item>
+        <item>Sangat membulat</item>
+        <item>Sedang</item>
+        <item>Sedikit membulat</item>
+        <item>Persegi</item>
     </string-array>
 </resources>

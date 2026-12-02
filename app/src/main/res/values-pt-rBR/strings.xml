@@ -962,7 +962,7 @@
 
     <!-- Volume Panel (Barra volume) -->
     <string name="vol_panel_section">Barra de volume</string>
-    <string name="vol_panel_section_summary">Posição, aviso, tempo limite, cores</string>
+    <string name="vol_panel_section_summary">Posição, tempo limite, cores, forma</string>
     <string name="vol_panel_position">Posição do painel</string>
     <string name="vol_panel_position_default">Padrão</string>
     <string name="vol_panel_position_right">Direita</string>
@@ -1453,5 +1453,28 @@
         <item>A - Borda</item>
         <item>B - Cinza</item>
         <item>C - Destaque claro</item>
+    </string-array>
+    <string name="vol_btn_section">Botões de Configurações e Legendas</string>
+    <string name="vol_btn_section_summary">Cor e forma</string>
+    <string name="vol_btn_color">Cor</string>
+    <string name="vol_btn_shape">Forma</string>
+    <string name="vol_btn_original">Original</string>
+    <string name="vol_bar_shape">Forma da barra</string>
+    <string-array name="vol_btn_color_names">
+        <item>Destaque</item>
+        <item>Tom do destaque</item>
+        <item>Cinza escuro</item>
+        <item>Cinza claro</item>
+        <item>Branco</item>
+        <item>Escuro com borda</item>
+        <item>Semitransparente</item>
+        <item>Transparente com borda</item>
+    </string-array>
+    <string-array name="vol_btn_shape_names">
+        <item>Redondo</item>
+        <item>Muito arredondado</item>
+        <item>Médio</item>
+        <item>Pouco arredondado</item>
+        <item>Quadrado</item>
     </string-array>
 </resources>

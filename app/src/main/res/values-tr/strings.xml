@@ -962,7 +962,7 @@
 
     <!-- Volume Panel (Barra volume) -->
     <string name="vol_panel_section">Ses Çubuğu</string>
-    <string name="vol_panel_section_summary">Konum, uyarı, zaman aşımı, renkler</string>
+    <string name="vol_panel_section_summary">Konum, zaman aşımı, renkler, şekil</string>
     <string name="vol_panel_position">Panel konumu</string>
     <string name="vol_panel_position_default">Varsayılan</string>
     <string name="vol_panel_position_right">Sağ</string>
@@ -1453,5 +1453,28 @@
         <item>A - Kenarlık</item>
         <item>B - Gri</item>
         <item>C - Açık vurgu</item>
+    </string-array>
+    <string name="vol_btn_section">Ayarlar ve Altyazı düğmeleri</string>
+    <string name="vol_btn_section_summary">Renk ve şekil</string>
+    <string name="vol_btn_color">Renk</string>
+    <string name="vol_btn_shape">Şekil</string>
+    <string name="vol_btn_original">Orijinal</string>
+    <string name="vol_bar_shape">Çubuk şekli</string>
+    <string-array name="vol_btn_color_names">
+        <item>Vurgu</item>
+        <item>Vurgu tonu</item>
+        <item>Koyu gri</item>
+        <item>Açık gri</item>
+        <item>Beyaz</item>
+        <item>Kenarlıklı koyu</item>
+        <item>Yarı saydam</item>
+        <item>Kenarlıklı saydam</item>
+    </string-array>
+    <string-array name="vol_btn_shape_names">
+        <item>Yuvarlak</item>
+        <item>Çok yuvarlak</item>
+        <item>Orta</item>
+        <item>Hafif yuvarlak</item>
+        <item>Kare</item>
     </string-array>
 </resources>

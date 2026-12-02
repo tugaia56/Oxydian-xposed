@@ -962,7 +962,7 @@
 
     <!-- Volume Panel (Barra volume) -->
     <string name="vol_panel_section">Lautstärkeleiste</string>
-    <string name="vol_panel_section_summary">Position, Warnung, Zeitlimit, Farben</string>
+    <string name="vol_panel_section_summary">Position, Zeitlimit, Farben, Form</string>
     <string name="vol_panel_position">Panel-Position</string>
     <string name="vol_panel_position_default">Standard</string>
     <string name="vol_panel_position_right">Rechts</string>
@@ -1453,5 +1453,28 @@
         <item>A - Rahmen</item>
         <item>B - Grau</item>
         <item>C - Heller Akzent</item>
+    </string-array>
+    <string name="vol_btn_section">Tasten Einstellungen und Untertitel</string>
+    <string name="vol_btn_section_summary">Farbe und Form</string>
+    <string name="vol_btn_color">Farbe</string>
+    <string name="vol_btn_shape">Form</string>
+    <string name="vol_btn_original">Original</string>
+    <string name="vol_bar_shape">Form der Leiste</string>
+    <string-array name="vol_btn_color_names">
+        <item>Akzent</item>
+        <item>Akzenttönung</item>
+        <item>Dunkelgrau</item>
+        <item>Hellgrau</item>
+        <item>Weiß</item>
+        <item>Dunkel mit Rand</item>
+        <item>Halbtransparent</item>
+        <item>Transparent mit Rand</item>
+    </string-array>
+    <string-array name="vol_btn_shape_names">
+        <item>Rund</item>
+        <item>Sehr abgerundet</item>
+        <item>Mittel</item>
+        <item>Leicht abgerundet</item>
+        <item>Eckig</item>
     </string-array>
 </resources>

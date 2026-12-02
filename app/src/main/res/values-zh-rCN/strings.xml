@@ -962,7 +962,7 @@
 
     <!-- Volume Panel (Barra volume) -->
     <string name="vol_panel_section">音量条</string>
-    <string name="vol_panel_section_summary">位置、警告、超时、颜色</string>
+    <string name="vol_panel_section_summary">位置、超时、颜色、形状</string>
     <string name="vol_panel_position">面板位置</string>
     <string name="vol_panel_position_default">默认</string>
     <string name="vol_panel_position_right">右</string>
@@ -1453,5 +1453,28 @@
         <item>A - 边框</item>
         <item>B - 灰色</item>
         <item>C - 浅强调色</item>
+    </string-array>
+    <string name="vol_btn_section">设置和字幕按钮</string>
+    <string name="vol_btn_section_summary">颜色和形状</string>
+    <string name="vol_btn_color">颜色</string>
+    <string name="vol_btn_shape">形状</string>
+    <string name="vol_btn_original">原始</string>
+    <string name="vol_bar_shape">音量条形状</string>
+    <string-array name="vol_btn_color_names">
+        <item>强调色</item>
+        <item>强调色色调</item>
+        <item>深灰色</item>
+        <item>浅灰色</item>
+        <item>白色</item>
+        <item>深色带边框</item>
+        <item>半透明</item>
+        <item>透明带边框</item>
+    </string-array>
+    <string-array name="vol_btn_shape_names">
+        <item>圆形</item>
+        <item>很圆</item>
+        <item>中等</item>
+        <item>略圆</item>
+        <item>方形</item>
     </string-array>
 </resources>
