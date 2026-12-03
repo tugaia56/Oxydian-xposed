@@ -18,7 +18,9 @@ import it.tugaia56.obsidian.xposed.bridge.XC_LoadPackage;
 import it.tugaia56.obsidian.xposed.XposedMods;
 
 /**
- * Telefono Google: sfondo, bordo e colore dei numeri del tastierino. Il Theme (overlay) non puo' dare un bordo ai tasti,
+ * Telefono Google: sfondo, bordo e colore dei numeri del tastierino; con una di queste scelte attiva anche il pannello
+ * del tastierino prende lo sfondo del Theme e il pulsante "Chiama" l'accento con scritta e cornetta bianche (nella
+ * versione 248 i nomi dei colori sono nascosti e il Theme non li raggiunge piu'). Il Theme (overlay) non puo' dare un bordo ai tasti,
  * e il colore dei numeri e' lo stesso di quasi tutto il testo dell'app.
  * Le scelte arrivano da proprieta' di sistema (persist.obsidian.dial_*), perche' l'app Telefono non vede le
  * preferenze di Oxydian; si applicano quando il tastierino viene ricreato (chiudere e riaprire l'app).
@@ -157,6 +159,299 @@ public class DialerKeypadMod extends XposedMods {
         key.setBackground(new RippleDrawable(ColorStateList.valueOf(0x40FFFFFF), shape, mask));
     }
 
+    /** Il tastierino e' stato personalizzato (nel modulo)? Solo allora si toccano pannello e pulsante. */
+    private static boolean customised() {
+        return intProp(PROP_FILL, 0) != 0 || intProp(PROP_BORDER, 0) != 0 || !"0".equals(prop(PROP_NUMBER, "0"));
+    }
+
+    private static String idName(View v) {
+        try {
+            return v.getId() > 0 && (v.getId() >>> 24) == 0x7f ? v.getResources().getResourceEntryName(v.getId()) : "";
+        } catch (Resources.NotFoundException e) {
+            return "";
+        }
+    }
+
+    private static int page(Context ctx) {
+        Resources r = ctx.getResources();
+        int id = r.getIdentifier("background_dark", "color", "android");
+        return id != 0 ? 0xFF000000 | r.getColor(id, null) : 0xFF1B2029;
+    }
+
+    /** Pannello (la forma con gli angoli in alto resta, cambia il colore) e pulsante di chiamata. */
+    private void stylePanel(View v) {
+        String name = idName(v);
+        boolean panel = "dialpad_view".equals(name) || "dialpad_view_vertical".equals(name) || "dialpad_search_dialpad_view".equals(name)
+                || "dialpad_call_buttons".equals(name) || "digits_container".equals(name);
+        boolean call = name.startsWith("dialpad_") && name.endsWith("call_button");
+        // pillola del tab attivo in basso: accento pieno (l'icona sopra e' bianca)
+        if ("navigation_bar_item_active_indicator_view".equals(name)) {
+            tint(v, accent(v.getContext()));
+            watch(v, () -> tint(v, accent(v.getContext())));
+            return;
+        }
+        // barra in basso: sfondo del Theme con una riga sottile in alto
+        if ("navigation_bar_layout".equals(name)) {
+            Runnable bar = () -> {
+                // il suo fondo ignora la tinta: si sostituisce
+                int page = page(v.getContext());
+                if (!(v.getBackground() instanceof android.graphics.drawable.ColorDrawable)
+                        || ((android.graphics.drawable.ColorDrawable) v.getBackground()).getColor() != page) {
+                    v.setBackgroundTintList(null);
+                    v.setBackground(new android.graphics.drawable.ColorDrawable(page));
+                }
+                if (!(v.getForeground() instanceof BarFrame)) {
+                    Resources r = v.getResources();
+                    android.view.WindowInsets insets = v.getRootWindowInsets();
+                    android.view.RoundedCorner corner = insets == null ? null : insets.getRoundedCorner(android.view.RoundedCorner.POSITION_BOTTOM_LEFT);
+                    if (corner == null) return;   // non ancora pronto: al prossimo disegno
+                    int id = r.getIdentifier("ripple_material_dark", "color", "android");
+                    int line = id != 0 ? r.getColor(id, null) : 0x80000000 | (accent(v.getContext()) & 0xFFFFFF);
+                    v.setForeground(new BarFrame(accent(v.getContext()), line, corner.getRadius(), r.getDisplayMetrics().density));
+                }
+            };
+            bar.run();
+            watch(v, bar);
+            return;
+        }
+        if (!panel && !call) return;
+        apply(v, call);
+        // l'app rimette i suoi colori dopo: si ricontrolla prima di disegnare
+        if (XposedHelpers.getAdditionalInstanceField(v, WATCHED) != null) return;
+        XposedHelpers.setAdditionalInstanceField(v, WATCHED, Boolean.TRUE);
+        v.getViewTreeObserver().addOnPreDrawListener(() -> {
+            try {
+                apply(v, call);
+            } catch (Throwable ignored) {}
+            return true;
+        });
+    }
+
+    /**
+     * Cornice della barra in basso: ai lati e sotto come il bordo del pannello (accento, stesso spessore), con gli angoli
+     * bassi tondi come lo schermo; in alto una riga piu' sottile (ripple_material_dark).
+     */
+    private static final class BarFrame extends Drawable {
+        private final android.graphics.Paint mSides = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.Paint mTop = new android.graphics.Paint();
+        private final android.graphics.Path mPath = new android.graphics.Path();
+        private final float mRadius, mRaise, mTopHeight;
+
+        BarFrame(int accent, int line, float screenRadius, float dp) {
+            mSides.setStyle(android.graphics.Paint.Style.STROKE);
+            mSides.setStrokeWidth(Math.round(1.5f * dp));
+            mSides.setColor(accent);
+            mTop.setColor(line);
+            mTopHeight = Math.max(1, Math.round(0.75f * dp));
+            mRaise = 3 * dp;                                  // la parte bassa sta un po' dentro, per non sparire sul bordo
+            mRadius = Math.max(0, screenRadius - mRaise);
+        }
+
+        @Override protected void onBoundsChange(android.graphics.Rect b) {
+            float half = mSides.getStrokeWidth() / 2f;
+            float left = b.left + half, right = b.right - half, bottom = b.bottom - mRaise - half, r = mRadius;
+            mPath.rewind();
+            mPath.moveTo(left, b.top);
+            mPath.lineTo(left, bottom - r);
+            mPath.arcTo(left, bottom - 2 * r, left + 2 * r, bottom, 180, -90, false);
+            mPath.lineTo(right - r, bottom);
+            mPath.arcTo(right - 2 * r, bottom - 2 * r, right, bottom, 90, -90, false);
+            mPath.lineTo(right, b.top);
+        }
+
+        @Override public void draw(android.graphics.Canvas canvas) {
+            android.graphics.Rect b = getBounds();
+            canvas.drawRect(b.left, b.top, b.right, b.top + mTopHeight, mTop);
+            canvas.drawPath(mPath, mSides);
+        }
+
+        @Override public void setAlpha(int alpha) { mSides.setAlpha(alpha); }
+
+        @Override public void setColorFilter(android.graphics.ColorFilter filter) { mSides.setColorFilter(filter); }
+
+        @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
+    }
+
+    private static void tint(View v, int color) {
+        if (v.getBackground() == null) return;
+        if (v.getBackgroundTintList() == null || v.getBackgroundTintList().getDefaultColor() != color) {
+            v.setBackgroundTintMode(android.graphics.PorterDuff.Mode.SRC_IN);
+            v.setBackgroundTintList(ColorStateList.valueOf(color));
+        }
+    }
+
+    /** L'app rimette i suoi colori dopo: si ricontrolla prima di ogni disegno. */
+    private static void watch(View v, Runnable check) {
+        if (XposedHelpers.getAdditionalInstanceField(v, WATCHED) != null) return;
+        XposedHelpers.setAdditionalInstanceField(v, WATCHED, Boolean.TRUE);
+        v.getViewTreeObserver().addOnPreDrawListener(() -> {
+            try {
+                check.run();
+            } catch (Throwable ignored) {}
+            return true;
+        });
+    }
+
+    private void apply(View v, boolean call) {
+        if (!call) {
+            if ("dialpad_search_dialpad_view".equals(idName(v))) border(v);
+            // i contenitori parenti del pannello hanno a volte il colore: si controlla fino a due livelli sopra
+            View x = v;
+            for (int i = 0; i < 3 && x != null; i++) {
+                Drawable bg = x.getBackground();
+                int color = page(v.getContext());
+                if (bg != null && (x.getBackgroundTintList() == null || x.getBackgroundTintList().getDefaultColor() != color)) {
+                    x.setBackgroundTintMode(android.graphics.PorterDuff.Mode.SRC_IN);
+                    x.setBackgroundTintList(ColorStateList.valueOf(color));
+                }
+                x = "dialpad_search_dialpad_view".equals(idName(x)) ? null : x.getParent() instanceof View ? (View) x.getParent() : null;
+            }
+            return;
+        }
+        if (!(v instanceof TextView)) return;
+        TextView button = (TextView) v;
+        int acc = accent(v.getContext());
+        if (button.getBackgroundTintList() == null || button.getBackgroundTintList().getDefaultColor() != acc) {
+            button.setBackgroundTintList(ColorStateList.valueOf(acc));
+        }
+        if (button.getCurrentTextColor() != 0xFFFFFFFF) button.setTextColor(0xFFFFFFFF);
+        // la cornetta: l'app la ritinge quando vuole, ogni disegno nuovo si colora una volta sola
+        for (Drawable[] set : new Drawable[][]{button.getCompoundDrawablesRelative(), button.getCompoundDrawables()}) {
+            for (Drawable d : set) {
+                // un filtro colore, non una tinta: l'app rimette la sua tinta, il filtro vince sempre
+                if (d != null && mWhiteIcons.put(d, Boolean.TRUE) == null) {
+                    d.setColorFilter(0xFFFFFFFF, android.graphics.PorterDuff.Mode.SRC_IN);
+                    button.invalidate();
+                }
+            }
+        }
+    }
+
+    /** Bordo accento sopra e ai lati del pannello (sotto c'e' la barra: niente riga), con gli angoli in alto tondi. */
+    private void border(View panel) {
+        if (panel.getForeground() instanceof PanelBorder) return;
+        float dp = panel.getResources().getDisplayMetrics().density;
+        panel.setForeground(new PanelBorder(24 * dp, 1.5f * dp, accent(panel.getContext())));
+    }
+
+    private static final class PanelBorder extends Drawable {
+        private final android.graphics.Paint mPaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.Path mPath = new android.graphics.Path();
+        private final float mRadius;
+
+        PanelBorder(float radius, float width, int color) {
+            mRadius = radius;
+            mPaint.setStyle(android.graphics.Paint.Style.STROKE);
+            mPaint.setStrokeWidth(width);
+            mPaint.setColor(color);
+        }
+
+        @Override protected void onBoundsChange(android.graphics.Rect bounds) {
+            float half = mPaint.getStrokeWidth() / 2f;
+            float left = bounds.left + half, right = bounds.right - half, top = bounds.top + half, r = mRadius - half;
+            mPath.rewind();
+            mPath.moveTo(left, bounds.bottom);
+            mPath.lineTo(left, top + r);
+            mPath.arcTo(left, top, left + 2 * r, top + 2 * r, 180, 90, false);
+            mPath.lineTo(right - r, top);
+            mPath.arcTo(right - 2 * r, top, right, top + 2 * r, 270, 90, false);
+            mPath.lineTo(right, bounds.bottom);
+        }
+
+        @Override public void draw(android.graphics.Canvas canvas) { canvas.drawPath(mPath, mPaint); }
+
+        @Override public void setAlpha(int alpha) { mPaint.setAlpha(alpha); }
+
+        @Override public void setColorFilter(android.graphics.ColorFilter filter) { mPaint.setColorFilter(filter); }
+
+        @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
+    }
+
+    private final java.util.WeakHashMap<Drawable, Boolean> mWhiteIcons = new java.util.WeakHashMap<>();
+
+    /**
+     * Le card delle chiamate (Compose) sono disegnate col colore di sistema system_surface_container_high_dark: al loro
+     * posto sfondo del Theme con bordo accento. Il colore si legge dal telefono (cambia col Theme).
+     */
+    private void cards(ClassLoader loader) {
+        final float dp = Resources.getSystem().getDisplayMetrics().density;
+        final android.graphics.Paint border = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        border.setStyle(android.graphics.Paint.Style.STROKE);
+        border.setStrokeWidth(1.5f * dp);
+        final android.graphics.RectF box = new android.graphics.RectF();
+        XC_MethodHook draw = new XC_MethodHook() {
+            @Override protected void beforeHookedMethod(MethodHookParam p) {
+                try {
+                    Object last = p.args[p.args.length - 1];
+                    if (!(last instanceof android.graphics.Paint) || !readCardColours()) return;
+                    android.graphics.Paint paint = (android.graphics.Paint) last;
+                    int old = paint.getColor();
+                    if ((old >>> 24) != 0xFF || (old & 0xFFFFFF) != mCard || paint.getStyle() != android.graphics.Paint.Style.FILL) return;
+                    android.graphics.RectF size = bounds(p.args);
+                    if (size == null || size.width() < 200 * dp || size.height() < 40 * dp) return;   // solo le card, non i pezzi piccoli
+                    if (!customised()) return;
+                    p.setObjectExtra("old", old);
+                    paint.setColor(0xFF000000 | mPage);
+                } catch (Throwable ignored) {}
+            }
+
+            @Override protected void afterHookedMethod(MethodHookParam p) {
+                try {
+                    Object old = p.getObjectExtra("old");
+                    if (old == null) return;
+                    ((android.graphics.Paint) p.args[p.args.length - 1]).setColor((Integer) old);
+                    android.graphics.Canvas canvas = (android.graphics.Canvas) p.thisObject;
+                    border.setColor(0xFF000000 | mAccent);
+                    float half = border.getStrokeWidth() / 2f;
+                    if (p.args[0] instanceof android.graphics.Path) {
+                        canvas.drawPath((android.graphics.Path) p.args[0], border);
+                        return;
+                    }
+                    box.set(bounds(p.args));
+                    box.inset(half, half);
+                    if (p.method.getName().equals("drawRoundRect")) {
+                        int radius = p.args[0] instanceof android.graphics.RectF ? 1 : 4;
+                        canvas.drawRoundRect(box, (Float) p.args[radius], (Float) p.args[radius + 1], border);
+                    } else canvas.drawRect(box, border);
+                } catch (Throwable ignored) {}
+            }
+        };
+        try {
+            Class<?> canvas = XposedHelpers.findClass("android.graphics.BaseRecordingCanvas", loader);
+            for (String method : new String[]{"drawRect", "drawRoundRect", "drawPath"}) XposedBridge.hookAllMethods(canvas, method, draw);
+        } catch (Throwable t) {
+            XposedBridge.log("[ Obsidian ] DialerKeypadMod cards: " + t);
+        }
+    }
+
+    private static android.graphics.RectF bounds(Object[] a) {
+        if (a[0] instanceof android.graphics.RectF) return (android.graphics.RectF) a[0];
+        if (a[0] instanceof android.graphics.Path) {
+            android.graphics.RectF r = new android.graphics.RectF();
+            ((android.graphics.Path) a[0]).computeBounds(r, true);
+            return r;
+        }
+        if (a[0] instanceof Float && a.length >= 5) return new android.graphics.RectF((Float) a[0], (Float) a[1], (Float) a[2], (Float) a[3]);
+        return null;
+    }
+
+    private int mCard, mPage, mAccent;
+    private boolean mCardColours;
+
+    private boolean readCardColours() {
+        if (mCardColours) return true;
+        android.app.Application app = it.tugaia56.obsidian.xposed.bridge.AndroidAppHelper.currentApplication();
+        if (app == null) return false;
+        Resources r = app.getResources();
+        int id = r.getIdentifier("system_surface_container_high_dark", "color", "android");
+        if (id == 0) return false;
+        mCard = r.getColor(id, null) & 0xFFFFFF;
+        mPage = page(app) & 0xFFFFFF;
+        mAccent = accent(app) & 0xFFFFFF;
+        mCardColours = mCard != mPage;   // se sono uguali non c'e' niente da riconoscere
+        return mCardColours;
+    }
+
     @Override
     public void handleLoadPackage(XC_LoadPackage.LoadPackageParam lpparam) throws Throwable {
         XposedHelpers.findAndHookMethod(View.class, "onAttachedToWindow", new XC_MethodHook() {
@@ -165,11 +460,13 @@ public class DialerKeypadMod extends XposedMods {
                 try {
                     View v = (View) param.thisObject;
                     if (v.getClass().getName().endsWith(".DialpadKey")) style(v);
+                    else if (customised()) stylePanel(v);
                 } catch (Throwable t) {
                     XposedBridge.log("[ Obsidian ] DialerKeypadMod: " + t);
                 }
             }
         });
+        cards(lpparam.classLoader);
         XposedBridge.log("[ Obsidian ] DialerKeypadMod: hooks installed in " + PKG);
     }
 }
