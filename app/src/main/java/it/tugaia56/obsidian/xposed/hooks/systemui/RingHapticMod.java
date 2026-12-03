@@ -14,10 +14,10 @@ import it.tugaia56.obsidian.xposed.bridge.XC_MethodHook;
 import it.tugaia56.obsidian.xposed.bridge.XposedBridge;
 
 /**
- * Vibrazione a tempo con la suoneria per i file che hanno una traccia di vibrazione (ANDROID_HAPTIC, vedi
- * docs/tools/make_haptic.py): in chiamata la suoneria la suona SystemUI con quella traccia spenta, e OxygenOS per le
- * canzoni proprie ci mette un ritmo fisso. Qui la si riaccende. I file senza traccia non cambiano; con "Vibrazione su
- * chiamata" spenta non si tocca niente.
+ * Vibrazione a tempo con suonerie e notifiche per i file che hanno una traccia di vibrazione (ANDROID_HAPTIC, vedi
+ * docs/tools/make_haptic.py): li suona SystemUI con quella traccia spenta, e OxygenOS per i suoni propri ci mette un
+ * ritmo fisso. Qui la si riaccende. I file senza traccia non cambiano; con "Vibrazione su chiamata" spenta le
+ * chiamate restano come sono.
  */
 public class RingHapticMod extends XposedMods {
 
@@ -42,7 +42,11 @@ public class RingHapticMod extends XposedMods {
             @Override protected void beforeHookedMethod(MethodHookParam p) {
                 try {
                     AudioAttributes attributes = (AudioAttributes) p.args[0];
-                    if (attributes == null || attributes.getUsage() != AudioAttributes.USAGE_NOTIFICATION_RINGTONE || !vibrationWanted()) return;
+                    if (attributes == null) return;
+                    int usage = attributes.getUsage();
+                    // da 5 a 10: gli usi "notifica" di Android; 6 e' la suoneria
+                    if (usage < AudioAttributes.USAGE_NOTIFICATION || usage > AudioAttributes.USAGE_NOTIFICATION_EVENT) return;
+                    if (usage == AudioAttributes.USAGE_NOTIFICATION_RINGTONE && !vibrationWanted()) return;
                     p.args[0] = new AudioAttributes.Builder(attributes).setHapticChannelsMuted(false).build();
                 } catch (Throwable t) {
                     XposedBridge.log("[ Obsidian ] RingHapticMod: " + t);
