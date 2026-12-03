@@ -1463,4 +1463,9 @@
         <item>Poco arrotondata</item>
         <item>Squadrata</item>
     </string-array>
+    <string name="qs_tile_folder1">Cartella 1</string>
+    <string name="qs_tile_folder2">Cartella 2</string>
+    <string name="qs_tile_folder3">Cartella 3</string>
+    <string name="qs_tile_folder4">Cartella 4</string>
+    <string name="qs_folder_needs_module">Per aprire la cartella Oxydian deve essere attivo in Interfaccia di sistema</string>
 </resources>

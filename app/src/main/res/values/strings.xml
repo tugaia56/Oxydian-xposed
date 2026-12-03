@@ -1492,4 +1492,9 @@
         <item>Square</item>
     </string-array>
     <string name="module_description" translatable="false">Oxydian customizer for OOS/ColorOS</string>
+    <string name="qs_tile_folder1">Folder 1</string>
+    <string name="qs_tile_folder2">Folder 2</string>
+    <string name="qs_tile_folder3">Folder 3</string>
+    <string name="qs_tile_folder4">Folder 4</string>
+    <string name="qs_folder_needs_module">Enable Oxydian for System UI to open the folder</string>
 </resources>
