@@ -18,6 +18,10 @@
     <!-- Riquadro QS "Caffeina" — tiene lo schermo acceso mentre attivo. -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
+    <!-- Solo il modulo puo' chiedere a SystemUI di aggiungere le cartelle alla tendina -->
+    <permission android:name="${applicationId}.permission.QS_FOLDER" android:protectionLevel="signature" />
+    <uses-permission android:name="${applicationId}.permission.QS_FOLDER" />
+
     <application
         android:name=".Obsidian"
         android:allowBackup="false"

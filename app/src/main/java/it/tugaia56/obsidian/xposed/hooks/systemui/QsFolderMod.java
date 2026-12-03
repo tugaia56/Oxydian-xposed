@@ -3,15 +3,21 @@ package it.tugaia56.obsidian.xposed.hooks.systemui;
 import static it.tugaia56.obsidian.xposed.XPrefs.Xprefs;
 
 import android.app.Dialog;
+import android.content.BroadcastReceiver;
+import android.content.ContentResolver;
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.res.ColorStateList;
 import android.content.res.Resources;
+import android.database.ContentObserver;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.view.Window;
@@ -23,11 +29,18 @@ import android.widget.TextView;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.concurrent.ConcurrentHashMap;
 
 import it.tugaia56.obsidian.BuildConfig;
 import it.tugaia56.obsidian.R;
 import it.tugaia56.obsidian.utils.Constants;
+import it.tugaia56.obsidian.utils.EmojiDrawable;
 import it.tugaia56.obsidian.utils.QsFolders;
 import it.tugaia56.obsidian.xposed.ResourceManager;
 import it.tugaia56.obsidian.xposed.XposedMods;
@@ -46,14 +59,26 @@ public class QsFolderMod extends XposedMods {
     private static final int TYPE_STATUS_BAR_SUB_PANEL = 2017;
     private static final String SERVICE = "it.tugaia56.obsidian.tiles.FolderTileService$";
     private static final String[] NUMBERS = {"One", "Two", "Three", "Four"};
+    private static final String[] LIST_KEYS = {"oplus_sysui_qs_tiles", "sysui_qs_tiles"};
+    private static final String HIDDEN_KEY = "oxydian_qs_hidden";
 
     private final Handler mMain = new Handler(Looper.getMainLooper());
     private volatile Object mFactory;
     private Dialog mDialog;
+    private final Map<String, Object> mEmojiIcons = new ConcurrentHashMap<>();
 
     public QsFolderMod(Context context) { super(context); }
 
-    @Override public void updatePrefs(String... key) {}
+    private final Runnable mArrange = this::arrange;
+
+    @Override public void updatePrefs(String... key) {
+        if (key.length == 0 || key[0].startsWith("qs_folder")) arrangeSoon();
+    }
+
+    private void arrangeSoon() {
+        mMain.removeCallbacks(mArrange);
+        mMain.postDelayed(mArrange, 1500);
+    }
 
     @Override
     public boolean listensTo(String packageName) {
@@ -103,7 +128,144 @@ public class QsFolderMod extends XposedMods {
                 }
             }
         }).size();
+        Class<?> drawableIcon = XposedHelpers.findClass("com.android.systemui.qs.tileimpl.QSTileImpl$DrawableIcon", lp.classLoader);
+        ok += XposedBridge.hookAllMethods(custom, "handleUpdateState", new XC_MethodHook() {
+            @Override protected void afterHookedMethod(MethodHookParam p) {
+                try {
+                    int index = folderIndex(p.thisObject);
+                    if (index == 0 || Xprefs == null) return;
+                    String icon = Xprefs.getString(QsFolders.iconKey(index), "");
+                    if (!icon.startsWith(QsFolders.EMOJI)) return;
+                    // la stessa icona finche' l'emoji non cambia, altrimenti la tendina la ridisegna di continuo
+                    Object ready = mEmojiIcons.get(icon);
+                    if (ready == null) {
+                        ready = XposedHelpers.newInstance(drawableIcon, new EmojiDrawable(icon.substring(QsFolders.EMOJI.length()),
+                                Math.round(24 * mContext.getResources().getDisplayMetrics().density)));
+                        mEmojiIcons.put(icon, ready);
+                    }
+                    XposedHelpers.setObjectField(p.args[0], "icon", ready);
+                    XposedHelpers.setObjectField(p.args[0], "iconSupplier", null);
+                } catch (Throwable t) {
+                    note("emoji: " + t);
+                }
+            }
+        }).size();
         note(ok + " hooks installed");
+        listenForAdd();
+        // anche la matita cambia l'elenco: una cartella aggiunta o tolta si porta dietro i suoi riquadri
+        ContentObserver observer = new ContentObserver(mMain) {
+            @Override public void onChange(boolean selfChange) {
+                arrangeSoon();
+            }
+        };
+        for (String key : LIST_KEYS) {
+            mContext.getContentResolver().registerContentObserver(Settings.Secure.getUriFor(key), false, observer);
+        }
+        arrangeSoon();
+    }
+
+    /** Il tasto "Aggiungi alla tendina" del modulo: OxygenOS non da' retta alla richiesta di Android, si scrive l'elenco. */
+    private void listenForAdd() {
+        mContext.registerReceiver(new BroadcastReceiver() {
+            @Override public void onReceive(Context context, Intent intent) {
+                int index = intent.getIntExtra(QsFolders.EXTRA_INDEX, 0);
+                if (index < 1 || index > QsFolders.COUNT) return;
+                try {
+                    int result = addTile(context.getContentResolver(), index);
+                    if (isOrderedBroadcast()) setResultCode(result);
+                } catch (Throwable t) {
+                    note("add: " + t);
+                }
+            }
+        }, new IntentFilter(QsFolders.ACTION_ADD), BuildConfig.APPLICATION_ID + ".permission.QS_FOLDER", null,
+                Context.RECEIVER_EXPORTED);
+    }
+
+    /** L'elenco dei riquadri in uso: quello di OnePlus se c'e', altrimenti quello di Android. */
+    private static String listKey(ContentResolver resolver) {
+        String own = Settings.Secure.getString(resolver, LIST_KEYS[0]);
+        return own == null || own.isEmpty() ? LIST_KEYS[1] : LIST_KEYS[0];
+    }
+
+    private static String folderSpec(int index) {
+        return "custom(" + BuildConfig.APPLICATION_ID + "/" + QsFolders.service(index) + ")";
+    }
+
+    /**
+     * Con l'interruttore acceso i riquadri delle cartelle presenti in tendina escono dall'elenco; il posto che avevano
+     * viene segnato ("nome@posto") e ci tornano quando escono dalla cartella o si spegne l'interruttore.
+     */
+    private void arrange() {
+        try {
+            ContentResolver resolver = mContext.getContentResolver();
+            String key = listKey(resolver);
+            String raw = Settings.Secure.getString(resolver, key);
+            if (Xprefs == null || raw == null || raw.isEmpty()) return;
+            List<String> tiles = new ArrayList<>(Arrays.asList(raw.split(",")));
+            Set<String> wanted = new HashSet<>();
+            if (Xprefs.getBoolean(QsFolders.HIDE_KEY, false)) {
+                for (int i = 1; i <= QsFolders.COUNT; i++) {
+                    if (tiles.contains(folderSpec(i))) wanted.addAll(QsFolders.split(Xprefs.getString(QsFolders.tilesKey(i), "")));
+                }
+            }
+
+            TreeMap<Integer, String> back = new TreeMap<>();
+            List<String> hidden = new ArrayList<>();
+            String before = Settings.Secure.getString(resolver, HIDDEN_KEY);
+            for (String entry : QsFolders.split(before)) {
+                int at = entry.lastIndexOf('@');
+                if (at < 0) continue;
+                String spec = entry.substring(0, at);
+                if (wanted.contains(spec)) {
+                    hidden.add(entry);
+                    continue;
+                }
+                int place = Integer.parseInt(entry.substring(at + 1));
+                while (back.containsKey(place)) place++;
+                back.put(place, spec);
+            }
+            for (Map.Entry<Integer, String> e : back.entrySet()) {
+                if (!tiles.contains(e.getValue())) tiles.add(Math.min(e.getKey(), tiles.size()), e.getValue());
+            }
+            List<String> full = new ArrayList<>(tiles);
+            for (String spec : full) {
+                if (!wanted.contains(spec)) continue;
+                hidden.removeIf(entry -> entry.startsWith(spec + "@"));
+                hidden.add(spec + "@" + full.indexOf(spec));
+                tiles.remove(spec);
+            }
+
+            String now = String.join(",", hidden);
+            if (!now.equals(before == null ? "" : before)) Settings.Secure.putString(resolver, HIDDEN_KEY, now);
+            String list = String.join(",", tiles);
+            if (!list.equals(raw)) {
+                Settings.Secure.putString(resolver, key, list);
+                note("tiles arranged, hidden: " + now);
+            }
+        } catch (Throwable t) {
+            note("arrange: " + t);
+        }
+    }
+
+    private static int addTile(ContentResolver resolver, int index) {
+        String key = listKey(resolver);
+        String tiles = Settings.Secure.getString(resolver, key);
+        if (tiles == null || tiles.isEmpty()) return QsFolders.ADD_NO_ANSWER;
+        String spec = folderSpec(index);
+        for (String one : tiles.split(",")) {
+            if (one.equals(spec)) return QsFolders.ALREADY_THERE;
+        }
+        return Settings.Secure.putString(resolver, key, tiles + "," + spec) ? QsFolders.ADDED : QsFolders.ADD_NO_ANSWER;
+    }
+
+    /** Numero della cartella se il riquadro e' uno dei nostri, altrimenti 0. */
+    private static int folderIndex(Object customTile) {
+        ComponentName component = (ComponentName) XposedHelpers.getObjectField(customTile, "mComponent");
+        if (!BuildConfig.APPLICATION_ID.equals(component.getPackageName())) return 0;
+        for (int i = 1; i <= QsFolders.COUNT; i++) {
+            if (QsFolders.service(i).equals(component.getClassName())) return i;
+        }
+        return 0;
     }
 
     private static int color(Resources r, String name, int fallback) {

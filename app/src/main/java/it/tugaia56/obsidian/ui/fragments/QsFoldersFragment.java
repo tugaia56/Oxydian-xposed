@@ -18,6 +18,7 @@ import java.util.List;
 import it.tugaia56.obsidian.R;
 import it.tugaia56.obsidian.ui.activity.MainActivity;
 import it.tugaia56.obsidian.ui.adapters.ListWidgetAdapter;
+import it.tugaia56.obsidian.ui.adapters.SwitchWidgetAdapter;
 import it.tugaia56.obsidian.utils.ObsidianPrefs;
 import it.tugaia56.obsidian.utils.QsFolders;
 
@@ -44,6 +45,12 @@ public class QsFoldersFragment extends Fragment {
         ListWidgetAdapter.ListItem note = new ListWidgetAdapter.ListItem(
                 getString(R.string.qs_folders_note), null, null);
         chain.add(new ListWidgetAdapter(List.of(note)));
+
+        SwitchWidgetAdapter.SwitchItem hide = new SwitchWidgetAdapter.SwitchItem(
+                getString(R.string.qs_folder_hide), getString(R.string.qs_folder_hide_summary),
+                ObsidianPrefs.getBoolean(QsFolders.HIDE_KEY, false), null);
+        hide.onChanged = () -> ObsidianPrefs.putBoolean(QsFolders.HIDE_KEY, hide.checked);
+        chain.add(new SwitchWidgetAdapter(List.of(hide)));
 
         for (int i = 1; i <= QsFolders.COUNT; i++) {
             final int index = i;

@@ -30,6 +30,8 @@ public class ListWidgetAdapter extends RecyclerView.Adapter<ListWidgetAdapter.VH
         /** Se presente, al posto della freccia c'e' un pulsantino con questa scritta che esegue onAction. */
         public String actionLabel;
         public Runnable onAction;
+        /** true = niente freccia a destra (tasti e scelte, non pagine da aprire). */
+        public boolean noChevron = false;
 
         public ListItem(String title, String valueSummary, Runnable onClick) {
             this.title        = title;
@@ -73,7 +75,7 @@ public class ListWidgetAdapter extends RecyclerView.Adapter<ListWidgetAdapter.VH
         } else {
             h.action.setVisibility(View.GONE);
             h.action.setOnClickListener(null);
-            h.chevron.setVisibility(View.VISIBLE);
+            h.chevron.setVisibility(item.noChevron ? View.GONE : View.VISIBLE);
         }
 
         // ── DST-based colours + grouped/standalone card background ───────────

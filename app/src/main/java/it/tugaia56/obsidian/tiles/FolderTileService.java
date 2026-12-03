@@ -1,11 +1,17 @@
 package it.tugaia56.obsidian.tiles;
 
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.drawable.Icon;
 import android.service.quicksettings.Tile;
 import android.service.quicksettings.TileService;
+import android.util.Log;
 import android.widget.Toast;
 
 import it.tugaia56.obsidian.R;
+import it.tugaia56.obsidian.utils.EmojiDrawable;
 import it.tugaia56.obsidian.utils.ObsidianPrefs;
+import it.tugaia56.obsidian.utils.QsFolderIcons;
 import it.tugaia56.obsidian.utils.QsFolders;
 
 /**
@@ -26,8 +32,28 @@ public abstract class FolderTileService extends TileService {
             name = ObsidianPrefs.getString(QsFolders.nameKey(index()), "");
         } catch (Throwable ignored) {}
         tile.setLabel(name.isEmpty() ? getString(QsFolders.defaultName(index())) : name);
+        tile.setIcon(icon());
         tile.setState(Tile.STATE_INACTIVE);
         tile.updateTile();
+    }
+
+    /** Simbolo scelto o mini icone del contenuto; i quattro pallini se la cartella e' vuota. */
+    private Icon icon() {
+        try {
+            String symbol = ObsidianPrefs.getString(QsFolders.iconKey(index()), "");
+            Bitmap bitmap = symbol.isEmpty() ? null : QsFolderIcons.symbol(symbol, 96);
+            if (symbol.startsWith(QsFolders.EMOJI)) {
+                EmojiDrawable emoji = new EmojiDrawable(symbol.substring(QsFolders.EMOJI.length()), 96);
+                bitmap = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888);
+                emoji.setBounds(0, 0, 96, 96);
+                emoji.draw(new Canvas(bitmap));
+            }
+            if (bitmap == null) bitmap = QsFolderIcons.mini(QsFolders.split(ObsidianPrefs.getString(QsFolders.tilesKey(index()), "")), 96);
+            if (bitmap != null) return Icon.createWithBitmap(bitmap);
+        } catch (Throwable t) {
+            Log.w("Oxydian", "folder icon", t);
+        }
+        return Icon.createWithResource(this, R.drawable.ic_qs_folder);
     }
 
     @Override
