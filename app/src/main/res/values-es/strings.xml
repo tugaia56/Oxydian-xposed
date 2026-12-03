@@ -1477,4 +1477,32 @@
         <item>Poco redondeado</item>
         <item>Cuadrado</item>
     </string-array>
+    <string name="qs_folders_title">Carpetas de ajustes rápidos</string>
+    <string name="qs_folders_summary">Agrupa varios mosaicos en uno</string>
+    <string name="qs_folders_note">Añade la carpeta a los ajustes rápidos con el lápiz y tócala para abrirla.</string>
+    <string name="qs_folder_name">Nombre</string>
+    <string name="qs_folder_tiles">Mosaicos</string>
+    <string name="qs_folder_none">Vacía</string>
+    <string name="qs_folder_empty">Carpeta vacía: elige los mosaicos en Oxydian</string>
+    <string name="qs_folder_t_cell">Datos móviles</string>
+    <string name="qs_folder_t_flashlight">Linterna</string>
+    <string name="qs_folder_t_location">Ubicación</string>
+    <string name="qs_folder_t_hotspot">Punto de acceso</string>
+    <string name="qs_folder_t_airplane">Modo avión</string>
+    <string name="qs_folder_t_dnd">No molestar</string>
+    <string name="qs_folder_t_rotation">Rotación automática</string>
+    <string name="qs_folder_t_darkmode">Modo oscuro</string>
+    <string name="qs_folder_t_screenshot">Captura de pantalla</string>
+    <string name="qs_folder_t_screenrecord">Grabar pantalla</string>
+    <string name="qs_folder_t_lockscreen">Bloquear pantalla</string>
+    <string name="qs_folder_t_calculator">Calculadora</string>
+    <string name="qs_folder_t_qr">Escáner QR</string>
+    <string name="qs_folder_t_wallet">Wallet</string>
+    <string name="qs_folder_t_controls">Control de dispositivos</string>
+    <string name="qs_folder_t_shutdown">Apagar</string>
+    <string name="qs_tile_folder1">Carpeta 1</string>
+    <string name="qs_tile_folder2">Carpeta 2</string>
+    <string name="qs_tile_folder3">Carpeta 3</string>
+    <string name="qs_tile_folder4">Carpeta 4</string>
+    <string name="qs_folder_needs_module">Activa Oxydian para la interfaz del sistema para abrir la carpeta</string>
 </resources>

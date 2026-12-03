@@ -1477,4 +1477,32 @@
         <item>略圆</item>
         <item>方形</item>
     </string-array>
+    <string name="qs_folders_title">快捷设置文件夹</string>
+    <string name="qs_folders_summary">将多个磁贴合并为一个</string>
+    <string name="qs_folders_note">用铅笔按钮把文件夹添加到快捷设置，点按即可打开。</string>
+    <string name="qs_folder_name">名称</string>
+    <string name="qs_folder_tiles">磁贴</string>
+    <string name="qs_folder_none">空</string>
+    <string name="qs_folder_empty">空文件夹：请在 Oxydian 中选择磁贴</string>
+    <string name="qs_folder_t_cell">移动数据</string>
+    <string name="qs_folder_t_flashlight">手电筒</string>
+    <string name="qs_folder_t_location">位置信息</string>
+    <string name="qs_folder_t_hotspot">热点</string>
+    <string name="qs_folder_t_airplane">飞行模式</string>
+    <string name="qs_folder_t_dnd">勿扰模式</string>
+    <string name="qs_folder_t_rotation">自动旋转</string>
+    <string name="qs_folder_t_darkmode">深色模式</string>
+    <string name="qs_folder_t_screenshot">截屏</string>
+    <string name="qs_folder_t_screenrecord">录屏</string>
+    <string name="qs_folder_t_lockscreen">锁屏</string>
+    <string name="qs_folder_t_calculator">计算器</string>
+    <string name="qs_folder_t_qr">二维码扫描</string>
+    <string name="qs_folder_t_wallet">钱包</string>
+    <string name="qs_folder_t_controls">设备控制</string>
+    <string name="qs_folder_t_shutdown">关机</string>
+    <string name="qs_tile_folder1">文件夹 1</string>
+    <string name="qs_tile_folder2">文件夹 2</string>
+    <string name="qs_tile_folder3">文件夹 3</string>
+    <string name="qs_tile_folder4">文件夹 4</string>
+    <string name="qs_folder_needs_module">请为系统界面启用 Oxydian 才能打开文件夹</string>
 </resources>

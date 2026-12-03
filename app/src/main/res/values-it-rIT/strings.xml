@@ -1468,4 +1468,27 @@
     <string name="qs_tile_folder3">Cartella 3</string>
     <string name="qs_tile_folder4">Cartella 4</string>
     <string name="qs_folder_needs_module">Per aprire la cartella Oxydian deve essere attivo in Interfaccia di sistema</string>
+    <string name="qs_folders_title">Cartelle tendina</string>
+    <string name="qs_folders_summary">Raggruppa più riquadri in uno</string>
+    <string name="qs_folders_note">Aggiungi la cartella alla tendina con la matita, poi toccala per aprirla.</string>
+    <string name="qs_folder_name">Nome</string>
+    <string name="qs_folder_tiles">Riquadri</string>
+    <string name="qs_folder_none">Vuota</string>
+    <string name="qs_folder_empty">Cartella vuota: scegli i riquadri in Oxydian</string>
+    <string name="qs_folder_t_cell">Dati mobili</string>
+    <string name="qs_folder_t_flashlight">Torcia</string>
+    <string name="qs_folder_t_location">Posizione</string>
+    <string name="qs_folder_t_hotspot">Hotspot</string>
+    <string name="qs_folder_t_airplane">Modalità aereo</string>
+    <string name="qs_folder_t_dnd">Non disturbare</string>
+    <string name="qs_folder_t_rotation">Rotazione automatica</string>
+    <string name="qs_folder_t_darkmode">Modalità scura</string>
+    <string name="qs_folder_t_screenshot">Screenshot</string>
+    <string name="qs_folder_t_screenrecord">Registra schermo</string>
+    <string name="qs_folder_t_lockscreen">Blocca schermo</string>
+    <string name="qs_folder_t_calculator">Calcolatrice</string>
+    <string name="qs_folder_t_qr">Scanner QR</string>
+    <string name="qs_folder_t_wallet">Wallet</string>
+    <string name="qs_folder_t_controls">Controllo dispositivi</string>
+    <string name="qs_folder_t_shutdown">Spegni</string>
 </resources>

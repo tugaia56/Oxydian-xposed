@@ -26,7 +26,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 import it.tugaia56.obsidian.BuildConfig;
+import it.tugaia56.obsidian.R;
 import it.tugaia56.obsidian.utils.Constants;
+import it.tugaia56.obsidian.utils.QsFolders;
+import it.tugaia56.obsidian.xposed.ResourceManager;
 import it.tugaia56.obsidian.xposed.XposedMods;
 import it.tugaia56.obsidian.xposed.bridge.XC_LoadPackage;
 import it.tugaia56.obsidian.xposed.bridge.XC_MethodHook;
@@ -129,8 +132,9 @@ public class QsFolderMod extends XposedMods {
             note("no tile factory yet");
             return;
         }
-        String name = Xprefs.getString("qs_folder" + index + "_name", index == 1 ? "Casa" : "");
-        String specs = Xprefs.getString("qs_folder" + index + "_tiles", index == 1 ? "flashlight,nfc,location,hotspot" : "");
+        String name = Xprefs.getString(QsFolders.nameKey(index), "");
+        if (name.isEmpty()) name = ResourceManager.modRes.getString(QsFolders.defaultName(index));
+        List<String> specs = QsFolders.split(Xprefs.getString(QsFolders.tilesKey(index), ""));
         Resources r = context.getResources();
         float dp = r.getDisplayMetrics().density;
         int page = color(r, "background_dark", 0xFF1B2029), tileColor = color(r, "button_material_dark", 0xFF242832);
@@ -156,15 +160,14 @@ public class QsFolderMod extends XposedMods {
         box.addView(title);
 
         GridLayout grid = new GridLayout(context);
-        grid.setColumnCount(2);
+        grid.setColumnCount(specs.size() > 6 ? 3 : 2);
         box.addView(grid);
 
         final List<Cell> cells = new ArrayList<>();
         final Object token = new Object();
-        for (String spec : specs.split(",")) {
-            if (spec.trim().isEmpty()) continue;
+        for (String spec : specs) {
             try {
-                Object tile = XposedHelpers.callMethod(mFactory, "createTile", spec.trim());
+                Object tile = XposedHelpers.callMethod(mFactory, "createTile", spec);
                 if (tile == null) {
                     note("tile not created: " + spec);
                     continue;
@@ -202,6 +205,15 @@ public class QsFolderMod extends XposedMods {
             } catch (Throwable t) {
                 note(spec + ": " + t);
             }
+        }
+
+        if (cells.isEmpty()) {
+            TextView empty = new TextView(context);
+            empty.setText(ResourceManager.modRes.getString(R.string.qs_folder_empty));
+            empty.setTextColor(0xB3FFFFFF);
+            empty.setGravity(Gravity.CENTER);
+            empty.setMaxWidth((int) (220 * dp));
+            box.addView(empty);
         }
 
         final Dialog dialog = new Dialog(context, android.R.style.Theme_DeviceDefault_Dialog_NoActionBar);

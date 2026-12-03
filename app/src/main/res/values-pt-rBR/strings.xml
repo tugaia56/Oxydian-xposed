@@ -1477,4 +1477,32 @@
         <item>Pouco arredondado</item>
         <item>Quadrado</item>
     </string-array>
+    <string name="qs_folders_title">Pastas das configurações rápidas</string>
+    <string name="qs_folders_summary">Agrupe vários blocos em um</string>
+    <string name="qs_folders_note">Adicione a pasta às configurações rápidas com o lápis e toque para abrir.</string>
+    <string name="qs_folder_name">Nome</string>
+    <string name="qs_folder_tiles">Blocos</string>
+    <string name="qs_folder_none">Vazia</string>
+    <string name="qs_folder_empty">Pasta vazia: escolha os blocos no Oxydian</string>
+    <string name="qs_folder_t_cell">Dados móveis</string>
+    <string name="qs_folder_t_flashlight">Lanterna</string>
+    <string name="qs_folder_t_location">Localização</string>
+    <string name="qs_folder_t_hotspot">Ponto de acesso</string>
+    <string name="qs_folder_t_airplane">Modo avião</string>
+    <string name="qs_folder_t_dnd">Não perturbe</string>
+    <string name="qs_folder_t_rotation">Giro automático</string>
+    <string name="qs_folder_t_darkmode">Modo escuro</string>
+    <string name="qs_folder_t_screenshot">Captura de tela</string>
+    <string name="qs_folder_t_screenrecord">Gravar tela</string>
+    <string name="qs_folder_t_lockscreen">Bloquear tela</string>
+    <string name="qs_folder_t_calculator">Calculadora</string>
+    <string name="qs_folder_t_qr">Leitor de QR</string>
+    <string name="qs_folder_t_wallet">Wallet</string>
+    <string name="qs_folder_t_controls">Controle de dispositivos</string>
+    <string name="qs_folder_t_shutdown">Desligar</string>
+    <string name="qs_tile_folder1">Pasta 1</string>
+    <string name="qs_tile_folder2">Pasta 2</string>
+    <string name="qs_tile_folder3">Pasta 3</string>
+    <string name="qs_tile_folder4">Pasta 4</string>
+    <string name="qs_folder_needs_module">Ative o Oxydian para a interface do sistema para abrir a pasta</string>
 </resources>

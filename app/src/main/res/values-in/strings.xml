@@ -1477,4 +1477,32 @@
         <item>Sedikit membulat</item>
         <item>Persegi</item>
     </string-array>
+    <string name="qs_folders_title">Folder setelan cepat</string>
+    <string name="qs_folders_summary">Gabungkan beberapa ubin menjadi satu</string>
+    <string name="qs_folders_note">Tambahkan folder ke setelan cepat dengan tombol pensil, lalu ketuk untuk membukanya.</string>
+    <string name="qs_folder_name">Nama</string>
+    <string name="qs_folder_tiles">Ubin</string>
+    <string name="qs_folder_none">Kosong</string>
+    <string name="qs_folder_empty">Folder kosong: pilih ubinnya di Oxydian</string>
+    <string name="qs_folder_t_cell">Data seluler</string>
+    <string name="qs_folder_t_flashlight">Senter</string>
+    <string name="qs_folder_t_location">Lokasi</string>
+    <string name="qs_folder_t_hotspot">Hotspot</string>
+    <string name="qs_folder_t_airplane">Mode pesawat</string>
+    <string name="qs_folder_t_dnd">Jangan ganggu</string>
+    <string name="qs_folder_t_rotation">Putar otomatis</string>
+    <string name="qs_folder_t_darkmode">Mode gelap</string>
+    <string name="qs_folder_t_screenshot">Screenshot</string>
+    <string name="qs_folder_t_screenrecord">Rekam layar</string>
+    <string name="qs_folder_t_lockscreen">Kunci layar</string>
+    <string name="qs_folder_t_calculator">Kalkulator</string>
+    <string name="qs_folder_t_qr">Pemindai QR</string>
+    <string name="qs_folder_t_wallet">Wallet</string>
+    <string name="qs_folder_t_controls">Kontrol perangkat</string>
+    <string name="qs_folder_t_shutdown">Matikan</string>
+    <string name="qs_tile_folder1">Folder 1</string>
+    <string name="qs_tile_folder2">Folder 2</string>
+    <string name="qs_tile_folder3">Folder 3</string>
+    <string name="qs_tile_folder4">Folder 4</string>
+    <string name="qs_folder_needs_module">Aktifkan Oxydian untuk UI Sistem untuk membuka folder</string>
 </resources>

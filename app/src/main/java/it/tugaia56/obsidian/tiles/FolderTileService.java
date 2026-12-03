@@ -6,6 +6,7 @@ import android.widget.Toast;
 
 import it.tugaia56.obsidian.R;
 import it.tugaia56.obsidian.utils.ObsidianPrefs;
+import it.tugaia56.obsidian.utils.QsFolders;
 
 /**
  * Riquadro "cartella" della tendina: si aggiunge con la matita come ogni riquadro. Il tocco lo prende il modulo dentro
@@ -22,9 +23,9 @@ public abstract class FolderTileService extends TileService {
         if (tile == null) return;
         String name = "";
         try {
-            name = ObsidianPrefs.getString("qs_folder" + index() + "_name", index() == 1 ? "Casa" : "");
+            name = ObsidianPrefs.getString(QsFolders.nameKey(index()), "");
         } catch (Throwable ignored) {}
-        if (!name.isEmpty()) tile.setLabel(name);
+        tile.setLabel(name.isEmpty() ? getString(QsFolders.defaultName(index())) : name);
         tile.setState(Tile.STATE_INACTIVE);
         tile.updateTile();
     }

@@ -1477,4 +1477,32 @@
         <item>Hafif yuvarlak</item>
         <item>Kare</item>
     </string-array>
+    <string name="qs_folders_title">Hızlı ayar klasörleri</string>
+    <string name="qs_folders_summary">Birkaç kutucuğu tek kutuda toplayın</string>
+    <string name="qs_folders_note">Klasörü kalem düğmesiyle hızlı ayarlara ekleyin, açmak için dokunun.</string>
+    <string name="qs_folder_name">Ad</string>
+    <string name="qs_folder_tiles">Kutucuklar</string>
+    <string name="qs_folder_none">Boş</string>
+    <string name="qs_folder_empty">Boş klasör: kutucukları Oxydian\'da seçin</string>
+    <string name="qs_folder_t_cell">Mobil veri</string>
+    <string name="qs_folder_t_flashlight">El feneri</string>
+    <string name="qs_folder_t_location">Konum</string>
+    <string name="qs_folder_t_hotspot">Hotspot</string>
+    <string name="qs_folder_t_airplane">Uçak modu</string>
+    <string name="qs_folder_t_dnd">Rahatsız etme</string>
+    <string name="qs_folder_t_rotation">Otomatik döndürme</string>
+    <string name="qs_folder_t_darkmode">Koyu mod</string>
+    <string name="qs_folder_t_screenshot">Ekran görüntüsü</string>
+    <string name="qs_folder_t_screenrecord">Ekran kaydı</string>
+    <string name="qs_folder_t_lockscreen">Ekranı kilitle</string>
+    <string name="qs_folder_t_calculator">Hesap makinesi</string>
+    <string name="qs_folder_t_qr">QR tarayıcı</string>
+    <string name="qs_folder_t_wallet">Cüzdan</string>
+    <string name="qs_folder_t_controls">Cihaz kontrolleri</string>
+    <string name="qs_folder_t_shutdown">Kapat</string>
+    <string name="qs_tile_folder1">Klasör 1</string>
+    <string name="qs_tile_folder2">Klasör 2</string>
+    <string name="qs_tile_folder3">Klasör 3</string>
+    <string name="qs_tile_folder4">Klasör 4</string>
+    <string name="qs_folder_needs_module">Klasörü açmak için Sistem Arayüzü\'nde Oxydian\'ı etkinleştirin</string>
 </resources>

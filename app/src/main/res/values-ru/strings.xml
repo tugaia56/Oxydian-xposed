@@ -1477,4 +1477,32 @@
         <item>Слегка скруглённая</item>
         <item>Квадратная</item>
     </string-array>
+    <string name="qs_folders_title">Папки быстрых настроек</string>
+    <string name="qs_folders_summary">Объединить несколько плиток в одну</string>
+    <string name="qs_folders_note">Добавьте папку в быстрые настройки кнопкой с карандашом и нажмите, чтобы открыть.</string>
+    <string name="qs_folder_name">Название</string>
+    <string name="qs_folder_tiles">Плитки</string>
+    <string name="qs_folder_none">Пусто</string>
+    <string name="qs_folder_empty">Пустая папка: выберите плитки в Oxydian</string>
+    <string name="qs_folder_t_cell">Мобильный интернет</string>
+    <string name="qs_folder_t_flashlight">Фонарик</string>
+    <string name="qs_folder_t_location">Местоположение</string>
+    <string name="qs_folder_t_hotspot">Точка доступа</string>
+    <string name="qs_folder_t_airplane">Режим полета</string>
+    <string name="qs_folder_t_dnd">Не беспокоить</string>
+    <string name="qs_folder_t_rotation">Автоповорот</string>
+    <string name="qs_folder_t_darkmode">Темная тема</string>
+    <string name="qs_folder_t_screenshot">Снимок экрана</string>
+    <string name="qs_folder_t_screenrecord">Запись экрана</string>
+    <string name="qs_folder_t_lockscreen">Блокировка экрана</string>
+    <string name="qs_folder_t_calculator">Калькулятор</string>
+    <string name="qs_folder_t_qr">Сканер QR</string>
+    <string name="qs_folder_t_wallet">Кошелек</string>
+    <string name="qs_folder_t_controls">Управление устройствами</string>
+    <string name="qs_folder_t_shutdown">Выключить</string>
+    <string name="qs_tile_folder1">Папка 1</string>
+    <string name="qs_tile_folder2">Папка 2</string>
+    <string name="qs_tile_folder3">Папка 3</string>
+    <string name="qs_tile_folder4">Папка 4</string>
+    <string name="qs_folder_needs_module">Включите Oxydian для интерфейса системы, чтобы открыть папку</string>
 </resources>

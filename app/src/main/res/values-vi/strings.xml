@@ -1477,4 +1477,32 @@
         <item>Hơi bo tròn</item>
         <item>Vuông</item>
     </string-array>
+    <string name="qs_folders_title">Thư mục cài đặt nhanh</string>
+    <string name="qs_folders_summary">Gộp nhiều ô vào một</string>
+    <string name="qs_folders_note">Thêm thư mục vào cài đặt nhanh bằng nút bút chì, rồi chạm để mở.</string>
+    <string name="qs_folder_name">Tên</string>
+    <string name="qs_folder_tiles">Các ô</string>
+    <string name="qs_folder_none">Trống</string>
+    <string name="qs_folder_empty">Thư mục trống: chọn các ô trong Oxydian</string>
+    <string name="qs_folder_t_cell">Dữ liệu di động</string>
+    <string name="qs_folder_t_flashlight">Đèn pin</string>
+    <string name="qs_folder_t_location">Vị trí</string>
+    <string name="qs_folder_t_hotspot">Điểm phát sóng</string>
+    <string name="qs_folder_t_airplane">Chế độ máy bay</string>
+    <string name="qs_folder_t_dnd">Không làm phiền</string>
+    <string name="qs_folder_t_rotation">Tự động xoay</string>
+    <string name="qs_folder_t_darkmode">Chế độ tối</string>
+    <string name="qs_folder_t_screenshot">Chụp màn hình</string>
+    <string name="qs_folder_t_screenrecord">Ghi màn hình</string>
+    <string name="qs_folder_t_lockscreen">Khóa màn hình</string>
+    <string name="qs_folder_t_calculator">Máy tính</string>
+    <string name="qs_folder_t_qr">Quét mã QR</string>
+    <string name="qs_folder_t_wallet">Wallet</string>
+    <string name="qs_folder_t_controls">Điều khiển thiết bị</string>
+    <string name="qs_folder_t_shutdown">Tắt nguồn</string>
+    <string name="qs_tile_folder1">Thư mục 1</string>
+    <string name="qs_tile_folder2">Thư mục 2</string>
+    <string name="qs_tile_folder3">Thư mục 3</string>
+    <string name="qs_tile_folder4">Thư mục 4</string>
+    <string name="qs_folder_needs_module">Bật Oxydian cho Giao diện hệ thống để mở thư mục</string>
 </resources>

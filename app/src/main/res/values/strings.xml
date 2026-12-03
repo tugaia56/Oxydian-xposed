@@ -1497,4 +1497,30 @@
     <string name="qs_tile_folder3">Folder 3</string>
     <string name="qs_tile_folder4">Folder 4</string>
     <string name="qs_folder_needs_module">Enable Oxydian for System UI to open the folder</string>
+    <string name="qs_folders_title">Quick settings folders</string>
+    <string name="qs_folders_summary">Group several tiles into one</string>
+    <string name="qs_folders_note">Add the folder to quick settings with the pencil button, then tap it to open it.</string>
+    <string name="qs_folder_name">Name</string>
+    <string name="qs_folder_tiles">Tiles</string>
+    <string name="qs_folder_none">Empty</string>
+    <string name="qs_folder_empty">Empty folder: choose its tiles in Oxydian</string>
+    <string name="qs_folder_t_cell">Mobile data</string>
+    <string name="qs_folder_t_flashlight">Torch</string>
+    <string name="qs_folder_t_location">Location</string>
+    <string name="qs_folder_t_hotspot">Hotspot</string>
+    <string name="qs_folder_t_airplane">Airplane mode</string>
+    <string name="qs_folder_t_dnd">Do not disturb</string>
+    <string name="qs_folder_t_rotation">Auto-rotate</string>
+    <string name="qs_folder_t_darkmode">Dark mode</string>
+    <string name="qs_folder_t_screenshot">Screenshot</string>
+    <string name="qs_folder_t_screenrecord">Screen recording</string>
+    <string name="qs_folder_t_lockscreen">Lock screen</string>
+    <string name="qs_folder_t_calculator">Calculator</string>
+    <string name="qs_folder_t_qr">QR scanner</string>
+    <string name="qs_folder_t_wallet">Wallet</string>
+    <string name="qs_folder_t_controls">Device controls</string>
+    <string name="qs_folder_t_shutdown">Power off</string>
+    <string name="qs_folder_t_wifi" translatable="false">Wi-Fi</string>
+    <string name="qs_folder_t_bt" translatable="false">Bluetooth</string>
+    <string name="qs_folder_t_nfc" translatable="false">NFC</string>
 </resources>

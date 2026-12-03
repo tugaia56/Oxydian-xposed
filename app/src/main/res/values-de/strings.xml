@@ -1477,4 +1477,32 @@
         <item>Leicht abgerundet</item>
         <item>Eckig</item>
     </string-array>
+    <string name="qs_folders_title">Schnelleinstellungs-Ordner</string>
+    <string name="qs_folders_summary">Mehrere Kacheln in einer zusammenfassen</string>
+    <string name="qs_folders_note">Füge den Ordner mit dem Stift zu den Schnelleinstellungen hinzu und tippe zum Öffnen darauf.</string>
+    <string name="qs_folder_name">Name</string>
+    <string name="qs_folder_tiles">Kacheln</string>
+    <string name="qs_folder_none">Leer</string>
+    <string name="qs_folder_empty">Leerer Ordner: wähle die Kacheln in Oxydian</string>
+    <string name="qs_folder_t_cell">Mobile Daten</string>
+    <string name="qs_folder_t_flashlight">Taschenlampe</string>
+    <string name="qs_folder_t_location">Standort</string>
+    <string name="qs_folder_t_hotspot">Hotspot</string>
+    <string name="qs_folder_t_airplane">Flugmodus</string>
+    <string name="qs_folder_t_dnd">Nicht stören</string>
+    <string name="qs_folder_t_rotation">Automatisch drehen</string>
+    <string name="qs_folder_t_darkmode">Dunkelmodus</string>
+    <string name="qs_folder_t_screenshot">Screenshot</string>
+    <string name="qs_folder_t_screenrecord">Bildschirmaufnahme</string>
+    <string name="qs_folder_t_lockscreen">Bildschirm sperren</string>
+    <string name="qs_folder_t_calculator">Rechner</string>
+    <string name="qs_folder_t_qr">QR-Scanner</string>
+    <string name="qs_folder_t_wallet">Wallet</string>
+    <string name="qs_folder_t_controls">Gerätesteuerung</string>
+    <string name="qs_folder_t_shutdown">Ausschalten</string>
+    <string name="qs_tile_folder1">Ordner 1</string>
+    <string name="qs_tile_folder2">Ordner 2</string>
+    <string name="qs_tile_folder3">Ordner 3</string>
+    <string name="qs_tile_folder4">Ordner 4</string>
+    <string name="qs_folder_needs_module">Aktiviere Oxydian für die System-UI, um den Ordner zu öffnen</string>
 </resources>
