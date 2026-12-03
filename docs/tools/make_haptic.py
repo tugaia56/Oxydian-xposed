@@ -8,6 +8,7 @@ FF = 'C:/Users/tugai/AppData/Local/Microsoft/WinGet/Links/ffmpeg.exe'
 RATE = 48000
 HOP = RATE // 200   # blocchi di 5 ms
 src, out = sys.argv[1], sys.argv[2]
+title = sys.argv[3] if len(sys.argv) > 3 else 'Faded vibra'
 
 raw = subprocess.run([FF, '-v', 'error', '-i', src, '-f', 'f32le', '-ac', '1', '-ar', str(RATE), '-'], capture_output=True, check=True).stdout
 music = np.frombuffer(raw, dtype=np.float32)
@@ -59,7 +60,7 @@ haptic = 0.88 * envelope * np.sin(2 * np.pi * 130 * np.arange(len(music)) / RATE
 
 stereo = np.stack([music, haptic], axis=1).astype(np.float32)
 subprocess.run([FF, '-v', 'error', '-y', '-f', 'f32le', '-ar', str(RATE), '-ac', '2', '-i', '-', '-c:a', 'libvorbis', '-q:a', '5',
-                '-metadata:s:a:0', 'ANDROID_HAPTIC=1', '-metadata', 'title=Faded vibra', out], input=stereo.tobytes(), check=True)
+                '-metadata:s:a:0', 'ANDROID_HAPTIC=1', '-metadata', 'title=' + title, out], input=stereo.tobytes(), check=True)
 data = open(out, 'rb').read()
 print('etichetta presente:', b'ANDROID_HAPTIC=1' in data, '| kb', len(data) // 1024,
       '| durata s', round(len(music) / RATE, 1), '| vibrazione attiva', f'{(env > 0).mean() * 100:.0f}% del tempo, rms {np.sqrt((haptic ** 2).mean()):.3f}')
