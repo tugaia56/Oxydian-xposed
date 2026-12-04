@@ -1516,6 +1516,8 @@
     <string name="qs_folder_added">Додано в кінець швидких налаштувань</string>
     <string name="qs_folder_hide">Прибирати плитки, додані до папок</string>
     <string name="qs_folder_hide_summary">Повертаються на місце, якщо прибрати їх із папки</string>
+    <string name="qs_folder_big_icons">Велика плитка: значки замість назви</string>
+    <string name="qs_folder_big_icons_summary">Показує вміст папки</string>
     <string name="qs_folder_icon_emoji">Емодзі</string>
     <string name="qs_symbol_home">Дім</string>
     <string name="qs_symbol_car">Авто</string>

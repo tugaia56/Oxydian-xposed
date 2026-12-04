@@ -103,6 +103,15 @@ public final class QsFolderIcons {
         return bitmap;
     }
 
+    /** L'icona di un solo riquadro, senza margini; null se non la conosciamo. */
+    public static Bitmap one(String spec, int size) {
+        String data = TILES.get(spec);
+        if (data == null) return null;
+        Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+        fill(new Canvas(bitmap), paint(), data, spec, new RectF(0, 0, size, size));
+        return bitmap;
+    }
+
     /** Le mini icone dei primi quattro riquadri, a griglia; null se la cartella e' vuota. */
     public static Bitmap mini(List<String> specs, int size) {
         Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);

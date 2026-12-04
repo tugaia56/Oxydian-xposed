@@ -1534,6 +1534,8 @@
     <string name="qs_folder_added">Added at the end of quick settings</string>
     <string name="qs_folder_hide">Remove tiles that are in a folder</string>
     <string name="qs_folder_hide_summary">They go back to their place when you take them out of the folder</string>
+    <string name="qs_folder_big_icons">Large tile: icons instead of the name</string>
+    <string name="qs_folder_big_icons_summary">Shows what the folder contains</string>
     <string name="qs_folder_icon_emoji">Emoji</string>
     <string name="qs_symbol_home">Home</string>
     <string name="qs_symbol_car">Car</string>

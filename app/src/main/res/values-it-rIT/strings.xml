@@ -1502,6 +1502,8 @@
     <string name="qs_folder_added">Aggiunta in fondo alla tendina</string>
     <string name="qs_folder_hide">Togli i riquadri messi in cartella</string>
     <string name="qs_folder_hide_summary">Tornano al loro posto se li togli dalla cartella</string>
+    <string name="qs_folder_big_icons">Riquadro grande: icone al posto del nome</string>
+    <string name="qs_folder_big_icons_summary">Mostra cosa c\'è nella cartella</string>
     <string name="qs_folder_icon_emoji">Emoji</string>
     <string name="qs_symbol_home">Casa</string>
     <string name="qs_symbol_car">Auto</string>

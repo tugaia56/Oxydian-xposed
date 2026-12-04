@@ -1516,6 +1516,8 @@
     <string name="qs_folder_added">Adicionada no fim das configurações rápidas</string>
     <string name="qs_folder_hide">Remover blocos que estão em pastas</string>
     <string name="qs_folder_hide_summary">Voltam ao lugar quando saem da pasta</string>
+    <string name="qs_folder_big_icons">Bloco grande: ícones no lugar do nome</string>
+    <string name="qs_folder_big_icons_summary">Mostra o que a pasta contém</string>
     <string name="qs_folder_icon_emoji">Emoji</string>
     <string name="qs_symbol_home">Casa</string>
     <string name="qs_symbol_car">Carro</string>

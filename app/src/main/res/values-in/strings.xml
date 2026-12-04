@@ -1516,6 +1516,8 @@
     <string name="qs_folder_added">Ditambahkan di akhir setelan cepat</string>
     <string name="qs_folder_hide">Sembunyikan ubin yang ada di folder</string>
     <string name="qs_folder_hide_summary">Kembali ke tempatnya saat dikeluarkan dari folder</string>
+    <string name="qs_folder_big_icons">Ubin besar: ikon sebagai ganti nama</string>
+    <string name="qs_folder_big_icons_summary">Menampilkan isi folder</string>
     <string name="qs_folder_icon_emoji">Emoji</string>
     <string name="qs_symbol_home">Rumah</string>
     <string name="qs_symbol_car">Mobil</string>

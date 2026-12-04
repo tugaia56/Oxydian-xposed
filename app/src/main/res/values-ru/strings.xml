@@ -1516,6 +1516,8 @@
     <string name="qs_folder_added">Добавлено в конец быстрых настроек</string>
     <string name="qs_folder_hide">Убирать плитки, добавленные в папки</string>
     <string name="qs_folder_hide_summary">Возвращаются на место, если убрать их из папки</string>
+    <string name="qs_folder_big_icons">Большая плитка: значки вместо названия</string>
+    <string name="qs_folder_big_icons_summary">Показывает содержимое папки</string>
     <string name="qs_folder_icon_emoji">Эмодзи</string>
     <string name="qs_symbol_home">Дом</string>
     <string name="qs_symbol_car">Машина</string>

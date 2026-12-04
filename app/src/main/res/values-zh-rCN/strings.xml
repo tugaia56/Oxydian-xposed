@@ -1516,6 +1516,8 @@
     <string name="qs_folder_added">已添加到快捷设置末尾</string>
     <string name="qs_folder_hide">移除文件夹内的磁贴</string>
     <string name="qs_folder_hide_summary">从文件夹移出后回到原位置</string>
+    <string name="qs_folder_big_icons">大磁贴：用图标代替名称</string>
+    <string name="qs_folder_big_icons_summary">显示文件夹中的内容</string>
     <string name="qs_folder_icon_emoji">表情符号</string>
     <string name="qs_symbol_home">家</string>
     <string name="qs_symbol_car">汽车</string>

@@ -51,7 +51,11 @@ public class QsFoldersFragment extends Fragment {
                 getString(R.string.qs_folder_hide), getString(R.string.qs_folder_hide_summary),
                 ObsidianPrefs.getBoolean(QsFolders.HIDE_KEY, false), null);
         hide.onChanged = () -> ObsidianPrefs.putBoolean(QsFolders.HIDE_KEY, hide.checked);
-        chain.add(new SwitchWidgetAdapter(List.of(hide)));
+        SwitchWidgetAdapter.SwitchItem big = new SwitchWidgetAdapter.SwitchItem(
+                getString(R.string.qs_folder_big_icons), getString(R.string.qs_folder_big_icons_summary),
+                ObsidianPrefs.getBoolean(QsFolders.BIG_ICONS_KEY, false), null);
+        big.onChanged = () -> ObsidianPrefs.putBoolean(QsFolders.BIG_ICONS_KEY, big.checked);
+        chain.add(new SwitchWidgetAdapter(List.of(hide, big)));
 
         for (int i = 1; i <= QsFolders.COUNT; i++) {
             final int index = i;

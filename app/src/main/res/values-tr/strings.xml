@@ -1516,6 +1516,8 @@
     <string name="qs_folder_added">Hızlı ayarların sonuna eklendi</string>
     <string name="qs_folder_hide">Klasördeki kutucukları kaldır</string>
     <string name="qs_folder_hide_summary">Klasörden çıkarınca eski yerlerine dönerler</string>
+    <string name="qs_folder_big_icons">Büyük kutucuk: ad yerine simgeler</string>
+    <string name="qs_folder_big_icons_summary">Klasörün içindekileri gösterir</string>
     <string name="qs_folder_icon_emoji">Emoji</string>
     <string name="qs_symbol_home">Ev</string>
     <string name="qs_symbol_car">Araba</string>

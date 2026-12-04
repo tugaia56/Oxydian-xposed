@@ -12,12 +12,17 @@ import android.content.IntentFilter;
 import android.content.res.ColorStateList;
 import android.content.res.Resources;
 import android.database.ContentObserver;
+import android.graphics.Bitmap;
+import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.style.ImageSpan;
 import android.view.Gravity;
 import android.view.View;
 import android.view.Window;
@@ -43,6 +48,7 @@ import it.tugaia56.obsidian.BuildConfig;
 import it.tugaia56.obsidian.R;
 import it.tugaia56.obsidian.utils.Constants;
 import it.tugaia56.obsidian.utils.EmojiDrawable;
+import it.tugaia56.obsidian.utils.QsFolderIcons;
 import it.tugaia56.obsidian.utils.QsFolders;
 import it.tugaia56.obsidian.xposed.ResourceManager;
 import it.tugaia56.obsidian.xposed.XposedMods;
@@ -72,6 +78,7 @@ public class QsFolderMod extends XposedMods {
     private ClassLoader mLoader;
     private boolean mHasSeparateLayout;
     private final Map<String, Object> mEmojiIcons = new ConcurrentHashMap<>();
+    private final Map<String, CharSequence> mIconLabels = new ConcurrentHashMap<>();
 
     public QsFolderMod(Context context) { super(context); }
 
@@ -140,6 +147,10 @@ public class QsFolderMod extends XposedMods {
                 try {
                     int index = folderIndex(p.thisObject);
                     if (index == 0 || Xprefs == null) return;
+                    if (Xprefs.getBoolean(QsFolders.BIG_ICONS_KEY, false) && isBig(folderSpec(index))) {
+                        CharSequence label = iconLabel(Xprefs.getString(QsFolders.tilesKey(index), ""));
+                        if (label != null) XposedHelpers.setObjectField(p.args[0], "label", label);
+                    }
                     String icon = Xprefs.getString(QsFolders.iconKey(index), "");
                     if (!icon.startsWith(QsFolders.EMOJI)) return;
                     // la stessa icona finche' l'emoji non cambia, altrimenti la tendina la ridisegna di continuo
@@ -152,7 +163,7 @@ public class QsFolderMod extends XposedMods {
                     XposedHelpers.setObjectField(p.args[0], "icon", ready);
                     XposedHelpers.setObjectField(p.args[0], "iconSupplier", null);
                 } catch (Throwable t) {
-                    note("emoji: " + t);
+                    note("look: " + t);
                 }
             }
         }).size();
@@ -317,23 +328,73 @@ public class QsFolderMod extends XposedMods {
         throw new NoSuchMethodException(name);
     }
 
+    /** Il nome del riquadro sostituito dalle iconcine di cio' che contiene (al massimo due righe da tre). */
+    private CharSequence iconLabel(String tiles) {
+        // lo stesso oggetto finche' il contenuto non cambia, altrimenti la tendina ridisegna di continuo
+        CharSequence ready = mIconLabels.get(tiles);
+        if (ready != null) return ready;
+        int size = Math.round(16 * mContext.getResources().getDisplayMetrics().density);
+        SpannableStringBuilder text = new SpannableStringBuilder();
+        int n = 0;
+        for (String spec : QsFolders.split(tiles)) {
+            Bitmap bitmap = QsFolderIcons.one(spec, size);
+            if (bitmap == null) continue;
+            if (n > 0) text.append(n % 3 == 0 ? "\n" : "  ");
+            BitmapDrawable drawable = new BitmapDrawable(mContext.getResources(), bitmap);
+            drawable.setBounds(0, 0, size, size);
+            text.append(" ");
+            text.setSpan(new ImageSpan(drawable, ImageSpan.ALIGN_CENTER), text.length() - 1, text.length(),
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            if (++n == 6) break;
+        }
+        if (n == 0) return null;
+        mIconLabels.put(tiles, text);
+        return text;
+    }
+
+    /** Il riquadro e' largo piu' di una casella? Lo sa solo la tendina separata di OxygenOS. */
+    private boolean isBig(String spec) {
+        if (mSeparate == null) return false;
+        try {
+            Object parts = layoutParts();
+            if (parts == null) return false;
+            for (Object config : (List<?>) XposedHelpers.callMethod(parts, "getFirst")) {
+                if (!spec.equals(String.valueOf(XposedHelpers.callMethod(config, "getTileSpec")))) continue;
+                Object size = XposedHelpers.callMethod(config, "getSize");
+                return ((Number) XposedHelpers.callMethod(size, "getColSpan")).intValue() > 1;
+            }
+        } catch (Throwable t) {
+            note("size: " + t);
+        }
+        return false;
+    }
+
+    /**
+     * L'archivio dei riquadri: un flusso Kotlin che contiene una coppia, prima quelli a posto fisso (i grandi),
+     * poi gli altri in fila. Null se non risponde subito.
+     */
+    private Object layoutParts() throws Exception {
+        Object repository = XposedHelpers.callMethod(mSeparate, "getSrcTileConfigRepo");
+        for (Method m : repository.getClass().getMethods()) {
+            if (!m.getName().equals("tileConfigs") || m.getParameterTypes().length != 1) continue;
+            Object flow = m.invoke(repository, continuation(m.getParameterTypes()[0]));
+            Object value = flow == null ? null : XposedHelpers.callMethod(flow, "getValue");
+            return value != null && value.getClass().getName().equals("kotlin.Pair") ? value : null;
+        }
+        return null;
+    }
+
     /** I nomi dei riquadri nell'ordine dell'archivio; null se non risponde subito. */
     private List<String> layoutOrder() {
         try {
-            Object repository = XposedHelpers.callMethod(mSeparate, "getSrcTileConfigRepo");
-            for (Method m : repository.getClass().getMethods()) {
-                if (!m.getName().equals("tileConfigs") || m.getParameterTypes().length != 1) continue;
-                Object result = m.invoke(repository, continuation(m.getParameterTypes()[0]));
-                // risponde con un flusso Kotlin che contiene una coppia: prima i riquadri a posto fisso,
-                // poi gli altri in fila (e' nella fila che vale la posizione)
-                if (result != null && !(result instanceof List)) {
-                    result = XposedHelpers.callMethod(XposedHelpers.callMethod(result, "getValue"), "getSecond");
-                }
-                if (!(result instanceof List)) break;
-                List<String> order = new ArrayList<>();
-                for (Object config : (List<?>) result) order.add(String.valueOf(XposedHelpers.callMethod(config, "getTileSpec")));
-                return order;
+            Object parts = layoutParts();
+            if (parts == null) return null;
+            // il posto vale nella fila dei riquadri senza posto fisso
+            List<String> order = new ArrayList<>();
+            for (Object config : (List<?>) XposedHelpers.callMethod(parts, "getSecond")) {
+                order.add(String.valueOf(XposedHelpers.callMethod(config, "getTileSpec")));
             }
+            return order;
         } catch (Throwable t) {
             note("order: " + t);
         }

@@ -37,6 +37,8 @@ public final class QsFolders {
 
     /** Interruttore "togli dalla tendina i riquadri che stanno in una cartella". */
     public static final String HIDE_KEY = "qs_folder_hide";
+    /** Nel riquadro grande: le mini icone del contenuto al posto del nome. */
+    public static final String BIG_ICONS_KEY = "qs_folder_big_icons";
 
     private static final String[] SERVICES = {"One", "Two", "Three", "Four"};
 
