@@ -21,6 +21,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
+import androidx.emoji2.emojipicker.EmojiPickerView;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.ConcatAdapter;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -45,11 +46,6 @@ import it.tugaia56.obsidian.utils.QsFolders;
 public class QsFolderEditFragment extends Fragment {
 
     private static final String ARG_INDEX = "index";
-
-    private static final String[] EMOJIS = {
-            "🏠", "🚗", "💼", "⭐", "❤️", "🎵", "🌙", "⚡", "📶", "🔧", "🛡️", "📞",
-            "💡", "🔋", "📷", "🎮", "✈️", "🔔", "🔒", "🌍", "☀️", "🎬", "💊", "🛒"
-    };
 
     private RecyclerView mRv;
 
@@ -188,46 +184,24 @@ public class QsFolderEditFragment extends Fragment {
         ObsidianTheme.themeDialog(dialog[0]);
     }
 
-    /** Le emoji piu' comuni a portata di tocco; sotto si puo' scrivere qualunque altra con la tastiera. */
+    /** Il selettore di Google: tutte le emoji divise per categoria, il tocco sceglie subito. */
     private void showEmojiDialog() {
         float dp = getResources().getDisplayMetrics().density;
         AlertDialog[] dialog = new AlertDialog[1];
-        LinearLayout box = new LinearLayout(requireContext());
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding((int) (16 * dp), (int) (8 * dp), (int) (16 * dp), 0);
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(requireContext());
 
-        GridLayout grid = new GridLayout(requireContext());
-        grid.setColumnCount(6);
-        for (String emoji : EMOJIS) {
-            TextView cell = new TextView(requireContext());
-            cell.setText(emoji);
-            cell.setTextSize(24);
-            cell.setGravity(Gravity.CENTER);
-            cell.setOnClickListener(v -> choose(QsFolders.EMOJI + emoji, dialog[0]));
-            GridLayout.LayoutParams lp = new GridLayout.LayoutParams(
-                    GridLayout.spec(GridLayout.UNDEFINED), GridLayout.spec(GridLayout.UNDEFINED, 1f));
-            lp.width = 0;
-            lp.height = (int) (48 * dp);
-            grid.addView(cell, lp);
-        }
-        box.addView(grid, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        EmojiPickerView picker = new EmojiPickerView(builder.getContext());
+        picker.setEmojiGridColumns(7);
+        picker.setOnEmojiPickedListener(item -> choose(QsFolders.EMOJI + item.getEmoji(), dialog[0]));
+        FrameLayout box = new FrameLayout(requireContext());
+        // larghezza fissa: con una larghezza "a misura" la libreria crea le caselle prima di conoscerla,
+        // le fa larghe zero (nessuna emoji) e al tocco finisce la memoria
+        int width = Math.min((int) (320 * dp), getResources().getDisplayMetrics().widthPixels - (int) (72 * dp));
+        box.addView(picker, new FrameLayout.LayoutParams(width, (int) (400 * dp), Gravity.CENTER_HORIZONTAL));
 
-        EditText other = new EditText(requireContext());
-        other.setSingleLine();
-        other.setFilters(new InputFilter[]{new InputFilter.LengthFilter(16)});
-        other.setHint(R.string.qs_folder_emoji_other);
-        other.setTextColor(ObsidianTheme.textColor());
-        other.setHintTextColor(ObsidianTheme.textColor(0x66));
-        box.addView(other);
-
-        dialog[0] = new MaterialAlertDialogBuilder(requireContext())
+        dialog[0] = builder
                 .setTitle(R.string.qs_folder_icon_emoji)
                 .setView(box)
-                .setPositiveButton(R.string.apply, (d, w) -> {
-                    String typed = other.getText().toString().trim();
-                    if (!typed.isEmpty()) choose(QsFolders.EMOJI + typed, dialog[0]);
-                })
                 .setNegativeButton(R.string.cancel, null)
                 .show();
         ObsidianTheme.themeDialog(dialog[0]);

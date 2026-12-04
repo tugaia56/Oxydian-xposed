@@ -1517,7 +1517,6 @@
     <string name="qs_folder_hide">Quitar los mosaicos que están en carpetas</string>
     <string name="qs_folder_hide_summary">Vuelven a su sitio al sacarlos de la carpeta</string>
     <string name="qs_folder_icon_emoji">Emoji</string>
-    <string name="qs_folder_emoji_other">Escribe otro emoji</string>
     <string name="qs_symbol_home">Casa</string>
     <string name="qs_symbol_car">Coche</string>
     <string name="qs_symbol_work">Trabajo</string>

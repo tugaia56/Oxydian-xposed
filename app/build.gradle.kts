@@ -114,6 +114,11 @@ dependencies {
     implementation(libs.android.appcompat)
     implementation(libs.android.material)
     implementation(libs.android.recyclerview)
+    // la scelta delle emoji per l'icona delle cartelle della tendina
+    implementation("androidx.emoji2:emoji2-emojipicker:1.5.0") {
+        // serve solo a chi fornisce le "recenti" con Guava: si porterebbe dietro tutta la libreria
+        exclude(group = "org.jetbrains.kotlinx", module = "kotlinx-coroutines-guava")
+    }
     implementation(libs.eventbus)
     implementation(libs.colorpicker)
     implementation(libs.libsu.core)

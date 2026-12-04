@@ -1517,7 +1517,6 @@
     <string name="qs_folder_hide">Kacheln aus Ordnern ausblenden</string>
     <string name="qs_folder_hide_summary">Sie kehren an ihren Platz zurück, wenn du sie aus dem Ordner nimmst</string>
     <string name="qs_folder_icon_emoji">Emoji</string>
-    <string name="qs_folder_emoji_other">Anderes Emoji eingeben</string>
     <string name="qs_symbol_home">Zuhause</string>
     <string name="qs_symbol_car">Auto</string>
     <string name="qs_symbol_work">Arbeit</string>

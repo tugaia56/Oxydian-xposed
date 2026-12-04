@@ -1517,7 +1517,6 @@
     <string name="qs_folder_hide">移除文件夹内的磁贴</string>
     <string name="qs_folder_hide_summary">从文件夹移出后回到原位置</string>
     <string name="qs_folder_icon_emoji">表情符号</string>
-    <string name="qs_folder_emoji_other">输入其他表情符号</string>
     <string name="qs_symbol_home">家</string>
     <string name="qs_symbol_car">汽车</string>
     <string name="qs_symbol_work">工作</string>
