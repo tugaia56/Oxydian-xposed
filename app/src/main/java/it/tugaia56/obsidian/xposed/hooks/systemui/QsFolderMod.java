@@ -266,7 +266,20 @@ public class QsFolderMod extends XposedMods {
             if (!now.equals(before == null ? "" : before)) Settings.Secure.putString(resolver, HIDDEN_KEY, now);
             if (layout) {
                 for (Map.Entry<Integer, String> e : returning) addToLayout(e.getValue(), e.getKey());
-                if (!leaving.isEmpty()) removeFromLayout(leaving);
+                if (!leaving.isEmpty()) {
+                    // il posto da ricordare e' quello nell'elenco dell'archivio, diverso da quello delle impostazioni
+                    List<String> order = layoutOrder();
+                    if (order != null) {
+                        for (String spec : leaving) {
+                            if (!order.contains(spec)) continue;
+                            hidden.removeIf(entry -> entry.startsWith(spec + "@"));
+                            hidden.add(spec + "@" + order.indexOf(spec));
+                        }
+                        Settings.Secure.putString(resolver, HIDDEN_KEY, String.join(",", hidden));
+                        note("places remembered: " + hidden);
+                    }
+                    removeFromLayout(leaving);
+                }
                 return;
             }
             String list = String.join(",", tiles);
@@ -302,6 +315,29 @@ public class QsFolderMod extends XposedMods {
             return;
         }
         throw new NoSuchMethodException(name);
+    }
+
+    /** I nomi dei riquadri nell'ordine dell'archivio; null se non risponde subito. */
+    private List<String> layoutOrder() {
+        try {
+            Object repository = XposedHelpers.callMethod(mSeparate, "getSrcTileConfigRepo");
+            for (Method m : repository.getClass().getMethods()) {
+                if (!m.getName().equals("tileConfigs") || m.getParameterTypes().length != 1) continue;
+                Object result = m.invoke(repository, continuation(m.getParameterTypes()[0]));
+                // risponde con un flusso Kotlin che contiene una coppia: prima i riquadri a posto fisso,
+                // poi gli altri in fila (e' nella fila che vale la posizione)
+                if (result != null && !(result instanceof List)) {
+                    result = XposedHelpers.callMethod(XposedHelpers.callMethod(result, "getValue"), "getSecond");
+                }
+                if (!(result instanceof List)) break;
+                List<String> order = new ArrayList<>();
+                for (Object config : (List<?>) result) order.add(String.valueOf(XposedHelpers.callMethod(config, "getTileSpec")));
+                return order;
+            }
+        } catch (Throwable t) {
+            note("order: " + t);
+        }
+        return null;
     }
 
     /** Le funzioni "suspend" di Kotlin vogliono un oggetto a cui rispondere: qui serve solo a ricevere la fine. */
