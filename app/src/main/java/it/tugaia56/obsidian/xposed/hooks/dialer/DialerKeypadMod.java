@@ -190,6 +190,12 @@ public class DialerKeypadMod extends XposedMods {
             watch(v, () -> tint(v, accent(v.getContext())));
             return;
         }
+        // "Cerca nei contatti": ha il bordo, quindi dentro lo sfondo del Theme
+        if ("search_bar".equals(name)) {
+            tint(v, page(v.getContext()));
+            watch(v, () -> tint(v, page(v.getContext())));
+            return;
+        }
         // barra in basso: sfondo del Theme con una riga sottile in alto
         if ("navigation_bar_layout".equals(name)) {
             Runnable bar = () -> {
@@ -386,9 +392,14 @@ public class DialerKeypadMod extends XposedMods {
                     if (!(last instanceof android.graphics.Paint) || !readCardColours()) return;
                     android.graphics.Paint paint = (android.graphics.Paint) last;
                     int old = paint.getColor();
-                    if ((old >>> 24) != 0xFF || (old & 0xFFFFFF) != mCard || paint.getStyle() != android.graphics.Paint.Style.FILL) return;
+                    if ((old & 0xFFFFFF) != mCard || paint.getStyle() != android.graphics.Paint.Style.FILL) return;
                     android.graphics.RectF size = bounds(p.args);
-                    if (size == null || size.width() < 200 * dp || size.height() < 40 * dp) return;   // solo le card, non i pezzi piccoli
+                    if (size == null) return;
+                    // le card (piene e larghe) e il pulsante "Visualizza contatti" (stesso colore, un po' trasparente)
+                    boolean card = (old >>> 24) == 0xFF && size.width() >= 200 * dp && size.height() >= 40 * dp;
+                    boolean pill = (old >>> 24) != 0xFF && (old >>> 24) > 0x40 && size.width() >= 120 * dp
+                            && size.width() <= 260 * dp && size.height() >= 28 * dp && size.height() <= 64 * dp;
+                    if (!card && !pill) return;
                     if (!customised()) return;
                     p.setObjectExtra("old", old);
                     paint.setColor(0xFF000000 | mPage);
@@ -454,13 +465,20 @@ public class DialerKeypadMod extends XposedMods {
      */
     private void badges(ClassLoader loader) {
         final float dp = Resources.getSystem().getDisplayMetrics().density;
+        final java.util.Map<Object, Boolean> iconNext = new java.util.WeakHashMap<>();
         XC_MethodHook draw = new XC_MethodHook() {
             @Override protected void beforeHookedMethod(MethodHookParam p) {
                 try {
+                    String drawn = p.method.getName();
+                    if (("drawBitmap".equals(drawn) || "drawPath".equals(drawn)) && iconNext.remove(p.thisObject) != null) {
+                        whiten(p);
+                        return;
+                    }
                     Object last = p.args[p.args.length - 1];
                     if (!(last instanceof android.graphics.Paint) || !readCardColours()) return;
                     android.graphics.Paint paint = (android.graphics.Paint) last;
                     int old = paint.getColor();
+                    if ("drawBitmap".equals(drawn)) return;
                     if ((old >>> 24) != 0xFF || (old & 0xFFFFFF) != mPage || paint.getStyle() != android.graphics.Paint.Style.FILL) return;
                     float w, h;
                     if (p.method.getName().equals("drawCircle")) {
@@ -477,21 +495,38 @@ public class DialerKeypadMod extends XposedMods {
                     }
                     p.setObjectExtra("badge", old);
                     paint.setColor(0xFF000000 | mAccent);
+                    iconNext.put(p.thisObject, Boolean.TRUE);
                 } catch (Throwable ignored) {}
             }
 
             @Override protected void afterHookedMethod(MethodHookParam p) {
                 Object old = p.getObjectExtra("badge");
                 if (old != null) ((android.graphics.Paint) p.args[p.args.length - 1]).setColor((Integer) old);
+                Object icon = p.getObjectExtra("icon");
+                if (icon != null) ((android.graphics.Paint) icon).setColorFilter((android.graphics.ColorFilter) p.getObjectExtra("iconFilter"));
             }
         };
         try {
             Class<?> canvas = XposedHelpers.findClass("android.graphics.BaseRecordingCanvas", loader);
-            for (String method : new String[]{"drawCircle", "drawOval", "drawRoundRect", "drawPath"}) {
+            for (String method : new String[]{"drawCircle", "drawOval", "drawRoundRect", "drawPath", "drawBitmap"}) {
                 XposedBridge.hookAllMethods(canvas, method, draw);
             }
         } catch (Throwable t) {
             XposedBridge.log("[ Obsidian ] DialerKeypadMod badge: " + t);
+        }
+    }
+
+    /** Il disegno in corso (la cornetta del pallino) esce bianco, qualunque colore avesse. */
+    private static void whiten(XC_MethodHook.MethodHookParam p) {
+        Class<?>[] types = ((java.lang.reflect.Method) p.method).getParameterTypes();
+        for (int i = types.length - 1; i >= 0; i--) {
+            if (types[i] != android.graphics.Paint.class) continue;
+            if (p.args[i] == null) p.args[i] = new android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG);
+            android.graphics.Paint paint = (android.graphics.Paint) p.args[i];
+            p.setObjectExtra("icon", paint);
+            p.setObjectExtra("iconFilter", paint.getColorFilter());
+            paint.setColorFilter(new android.graphics.BlendModeColorFilter(0xFFFFFFFF, android.graphics.BlendMode.SRC_IN));
+            return;
         }
     }
 
