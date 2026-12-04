@@ -28,8 +28,10 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -65,6 +67,10 @@ public class QsFolderMod extends XposedMods {
     private final Handler mMain = new Handler(Looper.getMainLooper());
     private volatile Object mFactory;
     private Dialog mDialog;
+    /** Tendina "separata" di OxygenOS: tiene lei posto e pagina di ogni riquadro, l'elenco nelle impostazioni non basta. */
+    private volatile Object mSeparate;
+    private ClassLoader mLoader;
+    private boolean mHasSeparateLayout;
     private final Map<String, Object> mEmojiIcons = new ConcurrentHashMap<>();
 
     public QsFolderMod(Context context) { super(context); }
@@ -151,6 +157,19 @@ public class QsFolderMod extends XposedMods {
             }
         }).size();
         note(ok + " hooks installed");
+        mLoader = lp.classLoader;
+        Class<?> switcher = XposedHelpers.findClassIfExists(
+                "com.oplus.systemui.plugins.qs.customize.viewmodel.interactor.TileConfigRepoSwitcher", lp.classLoader);
+        mHasSeparateLayout = switcher != null;
+        if (switcher != null) {
+            XposedBridge.hookAllConstructors(switcher, new XC_MethodHook() {
+                @Override protected void afterHookedMethod(MethodHookParam p) {
+                    mSeparate = p.thisObject;
+                    note("separate tile layout found");
+                    arrangeSoon();
+                }
+            });
+        }
         listenForAdd();
         // anche la matita cambia l'elenco: una cartella aggiunta o tolta si porta dietro i suoi riquadri
         ContentObserver observer = new ContentObserver(mMain) {
@@ -201,6 +220,9 @@ public class QsFolderMod extends XposedMods {
             String key = listKey(resolver);
             String raw = Settings.Secure.getString(resolver, key);
             if (Xprefs == null || raw == null || raw.isEmpty()) return;
+            boolean layout = mHasSeparateLayout && LIST_KEYS[0].equals(key);
+            // l'archivio nasce quando serve a OxygenOS: fino ad allora non si tocca niente
+            if (layout && mSeparate == null) return;
             List<String> tiles = new ArrayList<>(Arrays.asList(raw.split(",")));
             Set<String> wanted = new HashSet<>();
             if (Xprefs.getBoolean(QsFolders.HIDE_KEY, false)) {
@@ -224,19 +246,29 @@ public class QsFolderMod extends XposedMods {
                 while (back.containsKey(place)) place++;
                 back.put(place, spec);
             }
+            List<Map.Entry<Integer, String>> returning = new ArrayList<>();
             for (Map.Entry<Integer, String> e : back.entrySet()) {
-                if (!tiles.contains(e.getValue())) tiles.add(Math.min(e.getKey(), tiles.size()), e.getValue());
+                if (tiles.contains(e.getValue())) continue;
+                tiles.add(Math.min(e.getKey(), tiles.size()), e.getValue());
+                returning.add(e);
             }
             List<String> full = new ArrayList<>(tiles);
+            List<String> leaving = new ArrayList<>();
             for (String spec : full) {
                 if (!wanted.contains(spec)) continue;
                 hidden.removeIf(entry -> entry.startsWith(spec + "@"));
                 hidden.add(spec + "@" + full.indexOf(spec));
                 tiles.remove(spec);
+                leaving.add(spec);
             }
 
             String now = String.join(",", hidden);
             if (!now.equals(before == null ? "" : before)) Settings.Secure.putString(resolver, HIDDEN_KEY, now);
+            if (layout) {
+                for (Map.Entry<Integer, String> e : returning) addToLayout(e.getValue(), e.getKey());
+                if (!leaving.isEmpty()) removeFromLayout(leaving);
+                return;
+            }
             String list = String.join(",", tiles);
             if (!list.equals(raw)) {
                 Settings.Secure.putString(resolver, key, list);
@@ -247,7 +279,51 @@ public class QsFolderMod extends XposedMods {
         }
     }
 
-    private static int addTile(ContentResolver resolver, int index) {
+    /** Come il "+" della matita (posizione -1 = in fondo); OxygenOS scarta i doppioni da solo. */
+    private void addToLayout(String spec, int position) throws Exception {
+        // l'ultimo valore e' "salva": con false la modifica sparisce al riavvio dell'interfaccia
+        callLayout("addTilesNonLoc", Collections.singletonList(spec), position, true);
+        note("added to the layout: " + spec + " at " + position);
+    }
+
+    private void removeFromLayout(List<String> specs) throws Exception {
+        callLayout("removeTiles", specs);
+        note("removed from the layout: " + specs);
+    }
+
+    /** Chiama una funzione "suspend" dell'archivio dei riquadri: ai nostri argomenti si aggiunge l'oggetto di risposta. */
+    private void callLayout(String name, Object... args) throws Exception {
+        Object repository = XposedHelpers.callMethod(mSeparate, "getSrcTileConfigRepo");
+        for (Method m : repository.getClass().getMethods()) {
+            if (!m.getName().equals(name) || m.getParameterTypes().length != args.length + 1) continue;
+            Object[] all = Arrays.copyOf(args, args.length + 1);
+            all[args.length] = continuation(m.getParameterTypes()[args.length]);
+            m.invoke(repository, all);
+            return;
+        }
+        throw new NoSuchMethodException(name);
+    }
+
+    /** Le funzioni "suspend" di Kotlin vogliono un oggetto a cui rispondere: qui serve solo a ricevere la fine. */
+    private Object continuation(Class<?> type) throws Exception {
+        Object empty = XposedHelpers.getStaticObjectField(
+                XposedHelpers.findClass("kotlin.coroutines.EmptyCoroutineContext", mLoader), "INSTANCE");
+        return Proxy.newProxyInstance(mLoader, new Class<?>[]{type}, (proxy, method, args) -> {
+            switch (method.getName()) {
+                case "getContext": return empty;
+                case "hashCode": return System.identityHashCode(proxy);
+                case "equals": return proxy == args[0];
+                case "toString": return "OxydianContinuation";
+                default: return null;
+            }
+        });
+    }
+
+    private int addTile(ContentResolver resolver, int index) throws Exception {
+        if (mSeparate != null && LIST_KEYS[0].equals(listKey(resolver))) {
+            addToLayout(folderSpec(index), -1);
+            return QsFolders.ADDED;
+        }
         String key = listKey(resolver);
         String tiles = Settings.Secure.getString(resolver, key);
         if (tiles == null || tiles.isEmpty()) return QsFolders.ADD_NO_ANSWER;

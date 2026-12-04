@@ -44,6 +44,7 @@ public class QsFoldersFragment extends Fragment {
 
         ListWidgetAdapter.ListItem note = new ListWidgetAdapter.ListItem(
                 getString(R.string.qs_folders_note), null, null);
+        note.noChevron = true;
         chain.add(new ListWidgetAdapter(List.of(note)));
 
         SwitchWidgetAdapter.SwitchItem hide = new SwitchWidgetAdapter.SwitchItem(
