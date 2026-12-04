@@ -424,6 +424,146 @@ public class DialerKeypadMod extends XposedMods {
         }
     }
 
+    /** La striscia dei Preferiti: un riquadro Compose dentro l'elenco chiamate. */
+    private static boolean isFavourites(View v) {
+        if (!"androidx.compose.ui.platform.ComposeView".equals(v.getClass().getName())) return false;
+        if (!(v.getParent() instanceof View) || ((View) v.getParent()).getId() != 2) return false;
+        Object list = ((View) v.getParent()).getParent();
+        return list instanceof View && "call_log_recycler_view".equals(idName((View) list));
+    }
+
+    /**
+     * Foto dei Preferiti una volta e mezza: a quel solo riquadro si da' una densita' piu' alta, con le scritte
+     * ridotte in proporzione perche' restino grandi come prima. Va fatto prima che Compose costruisca il contenuto.
+     */
+    private static void enlarge(View v) {
+        Context ctx = v.getContext();
+        android.content.res.Configuration now = ctx.getResources().getConfiguration();
+        android.content.res.Configuration big = new android.content.res.Configuration();
+        big.densityDpi = Math.round(now.densityDpi * 1.5f);
+        big.fontScale = now.fontScale / 1.5f;
+        android.view.ContextThemeWrapper wrapper = new android.view.ContextThemeWrapper(ctx, ctx.getTheme());
+        wrapper.applyOverrideConfiguration(big);
+        XposedHelpers.setObjectField(v, "mContext", wrapper);
+        XposedBridge.log("[ Obsidian ] DialerKeypadMod: favourites enlarged");
+    }
+
+    /**
+     * Il pallino con la cornetta sulle foto dei Preferiti ha il colore dello sfondo: al suo posto l'accento. Si
+     * riconosce da come e' disegnato (pieno, tondo, piccolo, del colore dello sfondo).
+     */
+    private void badges(ClassLoader loader) {
+        final float dp = Resources.getSystem().getDisplayMetrics().density;
+        XC_MethodHook draw = new XC_MethodHook() {
+            @Override protected void beforeHookedMethod(MethodHookParam p) {
+                try {
+                    Object last = p.args[p.args.length - 1];
+                    if (!(last instanceof android.graphics.Paint) || !readCardColours()) return;
+                    android.graphics.Paint paint = (android.graphics.Paint) last;
+                    int old = paint.getColor();
+                    if ((old >>> 24) != 0xFF || (old & 0xFFFFFF) != mPage || paint.getStyle() != android.graphics.Paint.Style.FILL) return;
+                    float w, h;
+                    if (p.method.getName().equals("drawCircle")) {
+                        w = h = 2 * (Float) p.args[2];
+                    } else {
+                        android.graphics.RectF size = bounds(p.args);
+                        if (size == null) return;
+                        w = size.width();
+                        h = size.height();
+                    }
+                    if (w < 14 * dp || w > 44 * dp || Math.abs(w - h) > 2 * dp || !customised()) return;
+                    if (mBadgeSeen.add(p.method.getName() + " " + Math.round(w))) {
+                        XposedBridge.log("[ Obsidian ] DialerKeypadMod badge: " + p.method.getName() + " " + w + "x" + h);
+                    }
+                    p.setObjectExtra("badge", old);
+                    paint.setColor(0xFF000000 | mAccent);
+                } catch (Throwable ignored) {}
+            }
+
+            @Override protected void afterHookedMethod(MethodHookParam p) {
+                Object old = p.getObjectExtra("badge");
+                if (old != null) ((android.graphics.Paint) p.args[p.args.length - 1]).setColor((Integer) old);
+            }
+        };
+        try {
+            Class<?> canvas = XposedHelpers.findClass("android.graphics.BaseRecordingCanvas", loader);
+            for (String method : new String[]{"drawCircle", "drawOval", "drawRoundRect", "drawPath"}) {
+                XposedBridge.hookAllMethods(canvas, method, draw);
+            }
+        } catch (Throwable t) {
+            XposedBridge.log("[ Obsidian ] DialerKeypadMod badge: " + t);
+        }
+    }
+
+    private final java.util.Set<String> mBadgeSeen = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /** Il rosa "errore" di Material con cui l'app scrive le chiamate perse e bloccate. */
+    private static final int PINK = 0xF2B8B5;
+
+    private int mRipple;
+
+    private int ripple() {
+        if (mRipple != 0) return mRipple;
+        android.app.Application app = it.tugaia56.obsidian.xposed.bridge.AndroidAppHelper.currentApplication();
+        if (app == null) return 0;
+        int id = app.getResources().getIdentifier("ripple_material_dark", "color", "android");
+        mRipple = id == 0 ? 0 : app.getResources().getColor(id, null);
+        return mRipple;
+    }
+
+    /**
+     * Scritte e freccette rosa delle chiamate perse o bloccate (Compose, nomi dei colori nascosti): al loro posto
+     * ripple_material_dark. Si cambia il pennello solo per quel disegno.
+     */
+    private void pinkCalls(ClassLoader loader) {
+        XC_MethodHook draw = new XC_MethodHook() {
+            @Override protected void beforeHookedMethod(MethodHookParam p) {
+                try {
+                    android.graphics.Paint paint = null;
+                    for (int i = p.args.length - 1; i >= 0 && paint == null; i--) {
+                        if (p.args[i] instanceof android.graphics.Paint) paint = (android.graphics.Paint) p.args[i];
+                    }
+                    if (paint == null) return;
+                    android.graphics.ColorFilter filter = paint.getColorFilter();
+                    boolean tinted = filter instanceof android.graphics.BlendModeColorFilter
+                            && (((android.graphics.BlendModeColorFilter) filter).getColor() & 0xFFFFFF) == PINK;
+                    boolean written = (paint.getColor() & 0xFFFFFF) == PINK;
+                    if (!tinted && !written || !customised() || ripple() == 0) return;
+                    if (tinted) {
+                        p.setObjectExtra("filter", filter);
+                        paint.setColorFilter(new android.graphics.BlendModeColorFilter(ripple(),
+                                ((android.graphics.BlendModeColorFilter) filter).getMode()));
+                    }
+                    if (written) {
+                        p.setObjectExtra("color", paint.getColor());
+                        paint.setColor(ripple());
+                    }
+                    p.setObjectExtra("paint", paint);
+                } catch (Throwable ignored) {}
+            }
+
+            @Override protected void afterHookedMethod(MethodHookParam p) {
+                Object paint = p.getObjectExtra("paint");
+                if (paint == null) return;
+                Object color = p.getObjectExtra("color"), filter = p.getObjectExtra("filter");
+                if (color != null) ((android.graphics.Paint) paint).setColor((Integer) color);
+                if (filter != null) ((android.graphics.Paint) paint).setColorFilter((android.graphics.ColorFilter) filter);
+            }
+        };
+        try {
+            Class<?> canvas = XposedHelpers.findClass("android.graphics.BaseRecordingCanvas", loader);
+            for (String method : new String[]{"drawText", "drawTextRun", "drawPath", "drawBitmap"}) {
+                XposedBridge.hookAllMethods(canvas, method, draw);
+            }
+            // le freccette sono disegnate prima in un'immagine a parte (tela normale), poi incollata
+            for (String method : new String[]{"drawPath", "drawBitmap"}) {
+                XposedBridge.hookAllMethods(android.graphics.Canvas.class, method, draw);
+            }
+        } catch (Throwable t) {
+            XposedBridge.log("[ Obsidian ] DialerKeypadMod pink: " + t);
+        }
+    }
+
     private static android.graphics.RectF bounds(Object[] a) {
         if (a[0] instanceof android.graphics.RectF) return (android.graphics.RectF) a[0];
         if (a[0] instanceof android.graphics.Path) {
@@ -460,6 +600,7 @@ public class DialerKeypadMod extends XposedMods {
                 try {
                     View v = (View) param.thisObject;
                     if (v.getClass().getName().endsWith(".DialpadKey")) style(v);
+                    else if (customised() && isFavourites(v)) enlarge(v);
                     else if (customised()) stylePanel(v);
                 } catch (Throwable t) {
                     XposedBridge.log("[ Obsidian ] DialerKeypadMod: " + t);
@@ -467,6 +608,8 @@ public class DialerKeypadMod extends XposedMods {
             }
         });
         cards(lpparam.classLoader);
+        pinkCalls(lpparam.classLoader);
+        badges(lpparam.classLoader);
         XposedBridge.log("[ Obsidian ] DialerKeypadMod: hooks installed in " + PKG);
     }
 }
