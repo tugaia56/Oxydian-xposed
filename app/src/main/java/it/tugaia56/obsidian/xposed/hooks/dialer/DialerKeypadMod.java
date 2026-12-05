@@ -185,6 +185,10 @@ public class DialerKeypadMod extends XposedMods {
                 || "dialpad_call_buttons".equals(name) || "digits_container".equals(name);
         boolean call = name.startsWith("dialpad_") && name.endsWith("call_button");
         if (panel) mPanels.put(v, Boolean.TRUE);
+        if ("incall_main_buttons_container".equals(name)) {
+            mCallSheet = new java.lang.ref.WeakReference<>(v);
+            return;
+        }
         // pillola del tab attivo in basso: accento pieno (l'icona sopra e' bianca)
         if ("navigation_bar_item_active_indicator_view".equals(name)) {
             tint(v, accent(v.getContext()));
@@ -447,6 +451,7 @@ public class DialerKeypadMod extends XposedMods {
                     border.setColor(0xFF000000 | mAccent);
                     float half = border.getStrokeWidth() / 2f;
                     if (p.args[0] instanceof android.graphics.Path) {
+                        if (sheetBorder(canvas, bounds(p.args), border, dp)) return;
                         canvas.drawPath((android.graphics.Path) p.args[0], border);
                         return;
                     }
@@ -464,6 +469,84 @@ public class DialerKeypadMod extends XposedMods {
             for (String method : new String[]{"drawRect", "drawRoundRect", "drawPath"}) XposedBridge.hookAllMethods(canvas, method, draw);
         } catch (Throwable t) {
             XposedBridge.log("[ Obsidian ] DialerKeypadMod cards: " + t);
+        }
+    }
+
+    /** Il pannello dei pulsanti della chiamata: arriva in fondo allo schermo. */
+    private java.lang.ref.WeakReference<View> mCallSheet;
+
+    private View callSheet() {
+        return mCallSheet == null ? null : mCallSheet.get();
+    }
+
+    /**
+     * Bordo del pannello della chiamata: la forma disegnata dall'app ha il fondo dritto, che negli angoli tondi dello
+     * schermo si perde. Al suo posto un bordo con gli angoli in basso tondi come lo schermo. False se la forma e' un'altra.
+     */
+    private boolean sheetBorder(android.graphics.Canvas canvas, android.graphics.RectF shape, android.graphics.Paint border, float dp) {
+        View sheet = callSheet();
+        if (sheet == null || Math.abs(shape.width() - sheet.getWidth()) > 1 || Math.abs(shape.height() - sheet.getHeight()) > 1) return false;
+        android.view.WindowInsets insets = sheet.getRootWindowInsets();
+        android.view.RoundedCorner corner = insets == null ? null : insets.getRoundedCorner(android.view.RoundedCorner.POSITION_BOTTOM_LEFT);
+        if (corner == null) return false;
+        float half = border.getStrokeWidth() / 2f, raise = 3 * dp;
+        float top = 32 * dp - half, bottom = Math.max(0, corner.getRadius() - raise);
+        android.graphics.Path path = new android.graphics.Path();
+        path.addRoundRect(new android.graphics.RectF(shape.left + half, shape.top + half, shape.right - half, shape.bottom - raise - half),
+                new float[]{top, top, top, top, bottom, bottom, bottom, bottom}, android.graphics.Path.Direction.CW);
+        canvas.drawPath(path, border);
+        return true;
+    }
+
+    /**
+     * Pulsanti attivi in chiamata (Vivavoce, Tastierino...): invece del quadrato bianco con l'icona accento, quadrato
+     * accento con l'icona bianca. Compose disegna il quadrato e subito dopo la sua icona.
+     */
+    private void inCallButtons(ClassLoader loader) {
+        final float dp = Resources.getSystem().getDisplayMetrics().density;
+        final boolean[] iconNext = new boolean[1];
+        XC_MethodHook draw = new XC_MethodHook() {
+            @Override protected void beforeHookedMethod(MethodHookParam p) {
+                try {
+                    if (callSheet() == null) return;
+                    if ("drawBitmap".equals(p.method.getName())) {
+                        if (!iconNext[0]) return;
+                        for (Object arg : p.args) {
+                            if (!(arg instanceof android.graphics.Paint)) continue;
+                            android.graphics.ColorFilter f = ((android.graphics.Paint) arg).getColorFilter();
+                            if (f instanceof android.graphics.BlendModeColorFilter
+                                    && (((android.graphics.BlendModeColorFilter) f).getColor() & 0xFFFFFF) == mAccent) {
+                                iconNext[0] = false;
+                                whiten(p);
+                            }
+                        }
+                        return;
+                    }
+                    Object last = p.args[p.args.length - 1];
+                    if (!(last instanceof android.graphics.Paint)) return;
+                    android.graphics.Paint paint = (android.graphics.Paint) last;
+                    if (paint.getColor() != 0xFFFFFFFF || paint.getStyle() != android.graphics.Paint.Style.FILL) return;
+                    android.graphics.RectF size = bounds(p.args);
+                    if (size == null || Math.abs(size.width() - 72 * dp) > 3 * dp || Math.abs(size.height() - 68 * dp) > 3 * dp) return;
+                    if (!customised() || !readCardColours()) return;
+                    p.setObjectExtra("button", paint);
+                    paint.setColor(0xFF000000 | mAccent);
+                    iconNext[0] = true;
+                } catch (Throwable ignored) {}
+            }
+
+            @Override protected void afterHookedMethod(MethodHookParam p) {
+                Object button = p.getObjectExtra("button");
+                if (button != null) ((android.graphics.Paint) button).setColor(0xFFFFFFFF);
+                Object icon = p.getObjectExtra("icon");
+                if (icon != null) ((android.graphics.Paint) icon).setColorFilter((android.graphics.ColorFilter) p.getObjectExtra("iconFilter"));
+            }
+        };
+        try {
+            Class<?> canvas = XposedHelpers.findClass("android.graphics.BaseRecordingCanvas", loader);
+            for (String method : new String[]{"drawRect", "drawRoundRect", "drawBitmap"}) XposedBridge.hookAllMethods(canvas, method, draw);
+        } catch (Throwable t) {
+            XposedBridge.log("[ Obsidian ] DialerKeypadMod in call: " + t);
         }
     }
 
@@ -675,6 +758,7 @@ public class DialerKeypadMod extends XposedMods {
             }
         });
         cards(lpparam.classLoader);
+        inCallButtons(lpparam.classLoader);
         pinkCalls(lpparam.classLoader);
         badges(lpparam.classLoader);
         XposedBridge.log("[ Obsidian ] DialerKeypadMod: hooks installed in " + PKG);
