@@ -184,6 +184,7 @@ public class DialerKeypadMod extends XposedMods {
         boolean panel = "dialpad_view".equals(name) || "dialpad_view_vertical".equals(name) || "dialpad_search_dialpad_view".equals(name)
                 || "dialpad_call_buttons".equals(name) || "digits_container".equals(name);
         boolean call = name.startsWith("dialpad_") && name.endsWith("call_button");
+        if (panel) mPanels.put(v, Boolean.TRUE);
         // pillola del tab attivo in basso: accento pieno (l'icona sopra e' bianca)
         if ("navigation_bar_item_active_indicator_view".equals(name)) {
             tint(v, accent(v.getContext()));
@@ -206,14 +207,18 @@ public class DialerKeypadMod extends XposedMods {
                     v.setBackgroundTintList(null);
                     v.setBackground(new android.graphics.drawable.ColorDrawable(page));
                 }
-                if (!(v.getForeground() instanceof BarFrame)) {
+                if (v.getForeground() instanceof BarFrame) {
+                    ((BarFrame) v.getForeground()).setClosed(keypadOpen());
+                } else {
                     Resources r = v.getResources();
                     android.view.WindowInsets insets = v.getRootWindowInsets();
                     android.view.RoundedCorner corner = insets == null ? null : insets.getRoundedCorner(android.view.RoundedCorner.POSITION_BOTTOM_LEFT);
                     if (corner == null) return;   // non ancora pronto: al prossimo disegno
                     int id = r.getIdentifier("ripple_material_dark", "color", "android");
                     int line = id != 0 ? r.getColor(id, null) : 0x80000000 | (accent(v.getContext()) & 0xFFFFFF);
-                    v.setForeground(new BarFrame(accent(v.getContext()), line, corner.getRadius(), r.getDisplayMetrics().density));
+                    BarFrame frame = new BarFrame(accent(v.getContext()), line, corner.getRadius(), r.getDisplayMetrics().density);
+                    frame.setClosed(keypadOpen());
+                    v.setForeground(frame);
                 }
             };
             bar.run();
@@ -233,15 +238,34 @@ public class DialerKeypadMod extends XposedMods {
         });
     }
 
+    private final java.util.WeakHashMap<View, Boolean> mPanels = new java.util.WeakHashMap<>();
+
+    /** Il tastierino e' sullo schermo? */
+    private boolean keypadOpen() {
+        android.graphics.Rect seen = new android.graphics.Rect();
+        for (View v : mPanels.keySet()) {
+            if (v != null && v.isShown() && v.getGlobalVisibleRect(seen)
+                    && seen.height() > 40 * v.getResources().getDisplayMetrics().density) return true;
+        }
+        return false;
+    }
+
     /**
-     * Cornice della barra in basso: ai lati e sotto come il bordo del pannello (accento, stesso spessore), con gli angoli
-     * bassi tondi come lo schermo; in alto una riga piu' sottile (ripple_material_dark).
+     * Cornice della barra in basso. Sempre: in alto una riga sottile (ripple_material_dark). Solo col tastierino aperto
+     * (che continua sopra): ai lati e sotto il bordo del pannello, con gli angoli bassi tondi come lo schermo.
      */
     private static final class BarFrame extends Drawable {
         private final android.graphics.Paint mSides = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
         private final android.graphics.Paint mTop = new android.graphics.Paint();
         private final android.graphics.Path mPath = new android.graphics.Path();
         private final float mRadius, mRaise, mTopHeight;
+        private boolean mClosed;
+
+        void setClosed(boolean closed) {
+            if (mClosed == closed) return;
+            mClosed = closed;
+            invalidateSelf();
+        }
 
         BarFrame(int accent, int line, float screenRadius, float dp) {
             mSides.setStyle(android.graphics.Paint.Style.STROKE);
@@ -268,7 +292,7 @@ public class DialerKeypadMod extends XposedMods {
         @Override public void draw(android.graphics.Canvas canvas) {
             android.graphics.Rect b = getBounds();
             canvas.drawRect(b.left, b.top, b.right, b.top + mTopHeight, mTop);
-            canvas.drawPath(mPath, mSides);
+            if (mClosed) canvas.drawPath(mPath, mSides);
         }
 
         @Override public void setAlpha(int alpha) { mSides.setAlpha(alpha); }
