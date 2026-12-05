@@ -1532,4 +1532,14 @@
     <string name="qs_symbol_shield">Безопасность</string>
     <string name="qs_symbol_phone">Телефон</string>
     <string name="qs_symbol_extra">Прочее</string>
+    <string name="nav_misc_powermenu_border">Рамка у меню питания</string>
+    <string name="nav_misc_powermenu_border_summary">Контур акцентного цвета вокруг меню питания и окна «Перезагрузка» (прошивки на чистом Android, например RisingOS)</string>
+    <string name="nav_misc_powermenu_glass">Эффект стекла в меню питания</string>
+    <string name="nav_misc_powermenu_glass_summary">Полупрозрачные меню питания и окно «Перезагрузка», сквозь которые виден размытый фон (прошивки на чистом Android, например RisingOS)</string>
+    <string name="notif_buttons_custom_summary">Изменить вид кнопок «Очистить всё» и «Управление»</string>
+    <string name="notif_buttons_text_color">Цвет текста кнопок</string>
+    <string name="nav_misc_summary_pure">Окно USB, рамка и стекло меню питания, снимки экрана, Core Patch</string>
+    <string name="nav_screenshot_enabler_summary_pure">Разрешает снимки и запись экрана в приложениях, которые это запрещают. Нужно отметить «Система» (framework) в области действия Vector/LSPosed и перезагрузить</string>
+    <string name="nav_corepatch_summary_pure">Разрешает устанавливать более старые версии приложений. Нужно отметить «Система» (framework) в области действия Vector/LSPosed и перезагрузить</string>
+    <string name="mod_health_intro_pure">Показывает, какие моды корректно установились при последнем запуске каждого процесса (SystemUI, Настройки, Framework). Это не проверка в реальном времени: отражается состояние на момент последней перезагрузки — после обновления прошивки просто перезагрузите устройство и откройте этот экран снова.</string>
 </resources>

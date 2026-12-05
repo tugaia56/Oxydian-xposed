@@ -1532,4 +1532,14 @@
     <string name="qs_symbol_shield">安全</string>
     <string name="qs_symbol_phone">电话</string>
     <string name="qs_symbol_extra">其他</string>
+    <string name="nav_misc_powermenu_border">电源菜单边框</string>
+    <string name="nav_misc_powermenu_border_summary">在电源菜单和“重启”窗口周围显示强调色轮廓（原生 Android ROM，如 RisingOS）</string>
+    <string name="nav_misc_powermenu_glass">电源菜单玻璃效果</string>
+    <string name="nav_misc_powermenu_glass_summary">电源菜单和“重启”窗口呈半透明，透出模糊的背景（原生 Android ROM，如 RisingOS）</string>
+    <string name="notif_buttons_custom_summary">更改“全部清除”和“管理”按钮的外观</string>
+    <string name="notif_buttons_text_color">按钮文字颜色</string>
+    <string name="nav_misc_summary_pure">USB 对话框、电源菜单边框与玻璃效果、截屏、Core Patch</string>
+    <string name="nav_screenshot_enabler_summary_pure">允许在禁止截屏和录屏的应用中使用这些功能。需要在 Vector/LSPosed 作用域中勾选系统（framework），然后重启</string>
+    <string name="nav_corepatch_summary_pure">允许应用降级安装。需要在 Vector/LSPosed 作用域中勾选系统（framework），然后重启</string>
+    <string name="mod_health_intro_pure">显示各进程（SystemUI、设置、Framework）上次启动时哪些模组安装成功。这不是实时检查：反映的是上次重启时的状态——ROM 更新后，重启并重新打开此页面即可。</string>
 </resources>

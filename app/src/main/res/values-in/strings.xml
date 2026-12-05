@@ -1532,4 +1532,14 @@
     <string name="qs_symbol_shield">Keamanan</string>
     <string name="qs_symbol_phone">Telepon</string>
     <string name="qs_symbol_extra">Ekstra</string>
+    <string name="nav_misc_powermenu_border">Garis tepi pada menu daya</string>
+    <string name="nav_misc_powermenu_border_summary">Garis berwarna aksen di sekeliling menu daya dan jendela Mulai ulang (ROM Android murni, mis. RisingOS)</string>
+    <string name="nav_misc_powermenu_glass">Tampilan kaca pada menu daya</string>
+    <string name="nav_misc_powermenu_glass_summary">Menu daya dan jendela Mulai ulang semi transparan, dengan latar belakang buram yang terlihat (ROM Android murni, mis. RisingOS)</string>
+    <string name="notif_buttons_custom_summary">Ubah tampilan tombol Hapus semua dan Kelola</string>
+    <string name="notif_buttons_text_color">Warna teks tombol</string>
+    <string name="nav_misc_summary_pure">Dialog USB, garis tepi dan tampilan kaca menu daya, tangkapan layar, Core Patch</string>
+    <string name="nav_screenshot_enabler_summary_pure">Izinkan tangkapan layar dan perekaman layar di aplikasi yang memblokirnya. Centang Sistem (framework) di cakupan Vector/LSPosed, lalu mulai ulang</string>
+    <string name="nav_corepatch_summary_pure">Izinkan menurunkan versi aplikasi. Centang Sistem (framework) di cakupan Vector/LSPosed, lalu mulai ulang</string>
+    <string name="mod_health_intro_pure">Menampilkan mod mana yang terpasang dengan benar saat setiap proses (SystemUI, Setelan, Framework) terakhir dimulai. Bukan pemeriksaan langsung: ini mencerminkan keadaan sejak mulai ulang terakhir — setelah ROM diperbarui, cukup mulai ulang dan buka lagi layar ini.</string>
 </resources>

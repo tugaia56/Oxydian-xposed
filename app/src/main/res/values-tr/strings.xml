@@ -1532,4 +1532,14 @@
     <string name="qs_symbol_shield">Güvenlik</string>
     <string name="qs_symbol_phone">Telefon</string>
     <string name="qs_symbol_extra">Ekstra</string>
+    <string name="nav_misc_powermenu_border">Güç menüsünde kenarlık</string>
+    <string name="nav_misc_powermenu_border_summary">Güç menüsü ve Yeniden başlat penceresinin etrafında vurgu renginde çerçeve (saf Android ROM\'ları, ör. RisingOS)</string>
+    <string name="nav_misc_powermenu_glass">Güç menüsünde cam görünümü</string>
+    <string name="nav_misc_powermenu_glass_summary">Yarı saydam güç menüsü ve Yeniden başlat penceresi, bulanık arka plan görünür (saf Android ROM\'ları, ör. RisingOS)</string>
+    <string name="notif_buttons_custom_summary">Tümünü temizle ve Yönet düğmelerinin görünümünü değiştirin</string>
+    <string name="notif_buttons_text_color">Düğme yazı rengi</string>
+    <string name="nav_misc_summary_pure">USB iletişim kutusu, güç menüsü kenarlığı ve camı, ekran görüntüleri, Core Patch</string>
+    <string name="nav_screenshot_enabler_summary_pure">Engelleyen uygulamalarda ekran görüntüsü ve ekran kaydına izin verir. Vector/LSPosed kapsamında Sistem (framework) işaretli olmalı, ardından yeniden başlatın</string>
+    <string name="nav_corepatch_summary_pure">Uygulamaların eski sürüme düşürülmesine izin verir. Vector/LSPosed kapsamında Sistem (framework) işaretli olmalı, ardından yeniden başlatın</string>
+    <string name="mod_health_intro_pure">Her işlemin (SystemUI, Ayarlar, Framework) son başlatılışında hangi modların doğru yüklendiğini gösterir. Canlı bir denetim değildir: son yeniden başlatmadaki durumu yansıtır; ROM güncellemesinden sonra yeniden başlatıp bu ekranı tekrar açmanız yeterlidir.</string>
 </resources>

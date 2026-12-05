@@ -1532,4 +1532,14 @@
     <string name="qs_symbol_shield">Безпека</string>
     <string name="qs_symbol_phone">Телефон</string>
     <string name="qs_symbol_extra">Інше</string>
+    <string name="nav_misc_powermenu_border">Рамка меню живлення</string>
+    <string name="nav_misc_powermenu_border_summary">Контур акцентного кольору навколо меню живлення та вікна «Перезавантаження» (прошивки на чистому Android, наприклад RisingOS)</string>
+    <string name="nav_misc_powermenu_glass">Ефект скла в меню живлення</string>
+    <string name="nav_misc_powermenu_glass_summary">Напівпрозорі меню живлення та вікно «Перезавантаження», крізь які видно розмите тло (прошивки на чистому Android, наприклад RisingOS)</string>
+    <string name="notif_buttons_custom_summary">Змінити вигляд кнопок «Очистити все» та «Керувати»</string>
+    <string name="notif_buttons_text_color">Колір тексту кнопок</string>
+    <string name="nav_misc_summary_pure">Вікно USB, рамка й скло меню живлення, знімки екрана, Core Patch</string>
+    <string name="nav_screenshot_enabler_summary_pure">Дозволяє знімки та запис екрана в застосунках, які це забороняють. Потрібно позначити «Система» (framework) в області дії Vector/LSPosed і перезавантажити</string>
+    <string name="nav_corepatch_summary_pure">Дозволяє встановлювати старіші версії застосунків. Потрібно позначити «Система» (framework) в області дії Vector/LSPosed і перезавантажити</string>
+    <string name="mod_health_intro_pure">Показує, які моди коректно встановилися під час останнього запуску кожного процесу (SystemUI, Налаштування, Framework). Це не перевірка в реальному часі: відображається стан на момент останнього перезавантаження — після оновлення прошивки просто перезавантажте пристрій і відкрийте цей екран знову.</string>
 </resources>

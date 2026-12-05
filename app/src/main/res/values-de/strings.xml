@@ -1532,4 +1532,14 @@
     <string name="qs_symbol_shield">Sicherheit</string>
     <string name="qs_symbol_phone">Telefon</string>
     <string name="qs_symbol_extra">Extra</string>
+    <string name="nav_misc_powermenu_border">Rand um das Ein/Aus-Menü</string>
+    <string name="nav_misc_powermenu_border_summary">Kontur in Akzentfarbe um das Ein/Aus-Menü und das Neustart-Fenster (reine Android-ROMs, z. B. RisingOS)</string>
+    <string name="nav_misc_powermenu_glass">Glasoptik im Ein/Aus-Menü</string>
+    <string name="nav_misc_powermenu_glass_summary">Halbtransparentes Ein/Aus-Menü und Neustart-Fenster, durch die der unscharfe Hintergrund durchscheint (reine Android-ROMs, z. B. RisingOS)</string>
+    <string name="notif_buttons_custom_summary">Aussehen der Schaltflächen „Alle löschen“ und „Verwalten“ ändern</string>
+    <string name="notif_buttons_text_color">Textfarbe der Schaltflächen</string>
+    <string name="nav_misc_summary_pure">USB-Dialog, Rand und Glasoptik des Ein/Aus-Menüs, Screenshots, Core Patch</string>
+    <string name="nav_screenshot_enabler_summary_pure">Screenshots und Bildschirmaufnahmen in Apps erlauben, die sie blockieren. Dafür muss System (Framework) im Vector/LSPosed-Bereich angehakt sein, danach neu starten</string>
+    <string name="nav_corepatch_summary_pure">Downgrade von Apps erlauben. Dafür muss System (Framework) im Vector/LSPosed-Bereich angehakt sein, danach neu starten</string>
+    <string name="mod_health_intro_pure">Zeigt, welche Mods beim letzten Start der einzelnen Prozesse (SystemUI, Einstellungen, Framework) korrekt installiert wurden. Keine Live-Prüfung: Es gilt der Stand des letzten Neustarts – nach einem ROM-Update einfach neu starten und diesen Bildschirm erneut öffnen.</string>
 </resources>

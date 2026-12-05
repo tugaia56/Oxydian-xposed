@@ -1532,4 +1532,14 @@
     <string name="qs_symbol_shield">Bảo mật</string>
     <string name="qs_symbol_phone">Điện thoại</string>
     <string name="qs_symbol_extra">Thêm</string>
+    <string name="nav_misc_powermenu_border">Viền cho menu nguồn</string>
+    <string name="nav_misc_powermenu_border_summary">Đường viền màu nhấn quanh menu nguồn và cửa sổ Khởi động lại (ROM Android gốc, ví dụ RisingOS)</string>
+    <string name="nav_misc_powermenu_glass">Hiệu ứng kính cho menu nguồn</string>
+    <string name="nav_misc_powermenu_glass_summary">Menu nguồn và cửa sổ Khởi động lại bán trong suốt, thấy được nền mờ phía sau (ROM Android gốc, ví dụ RisingOS)</string>
+    <string name="notif_buttons_custom_summary">Thay đổi giao diện các nút Xóa tất cả và Quản lý</string>
+    <string name="notif_buttons_text_color">Màu chữ trên nút</string>
+    <string name="nav_misc_summary_pure">Hộp thoại USB, viền và hiệu ứng kính của menu nguồn, ảnh chụp màn hình, Core Patch</string>
+    <string name="nav_screenshot_enabler_summary_pure">Cho phép chụp và ghi màn hình trong các ứng dụng chặn việc này. Cần chọn Hệ thống (framework) trong phạm vi Vector/LSPosed, sau đó khởi động lại</string>
+    <string name="nav_corepatch_summary_pure">Cho phép hạ cấp ứng dụng. Cần chọn Hệ thống (framework) trong phạm vi Vector/LSPosed, sau đó khởi động lại</string>
+    <string name="mod_health_intro_pure">Hiển thị những mod đã cài đúng trong lần khởi động gần nhất của từng tiến trình (SystemUI, Cài đặt, Framework). Đây không phải kiểm tra trực tiếp: nó phản ánh trạng thái từ lần khởi động lại gần nhất — sau khi cập nhật ROM, chỉ cần khởi động lại và mở lại màn hình này.</string>
 </resources>

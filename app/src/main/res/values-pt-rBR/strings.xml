@@ -1532,4 +1532,14 @@
     <string name="qs_symbol_shield">Segurança</string>
     <string name="qs_symbol_phone">Telefone</string>
     <string name="qs_symbol_extra">Extra</string>
+    <string name="nav_misc_powermenu_border">Borda no menu de energia</string>
+    <string name="nav_misc_powermenu_border_summary">Contorno na cor de destaque ao redor do menu de energia e da janela Reiniciar (ROMs de Android puro, ex.: RisingOS)</string>
+    <string name="nav_misc_powermenu_glass">Efeito de vidro no menu de energia</string>
+    <string name="nav_misc_powermenu_glass_summary">Menu de energia e janela Reiniciar semitransparentes, deixando o fundo desfocado aparecer (ROMs de Android puro, ex.: RisingOS)</string>
+    <string name="notif_buttons_custom_summary">Mude a aparência dos botões Limpar tudo e Gerenciar</string>
+    <string name="notif_buttons_text_color">Cor do texto dos botões</string>
+    <string name="nav_misc_summary_pure">Diálogo USB, borda e vidro do menu de energia, capturas de tela, Core Patch</string>
+    <string name="nav_screenshot_enabler_summary_pure">Permite capturas e gravação de tela em apps que as bloqueiam. É preciso marcar Sistema (framework) no escopo do Vector/LSPosed e depois reiniciar</string>
+    <string name="nav_corepatch_summary_pure">Permite instalar versões anteriores de apps. É preciso marcar Sistema (framework) no escopo do Vector/LSPosed e depois reiniciar</string>
+    <string name="mod_health_intro_pure">Mostra quais mods foram instalados corretamente na última vez que cada processo (SystemUI, Configurações, Framework) iniciou. Não é uma verificação ao vivo: reflete o estado da última reinicialização — depois de atualizar a ROM, basta reiniciar e abrir esta tela de novo.</string>
 </resources>
