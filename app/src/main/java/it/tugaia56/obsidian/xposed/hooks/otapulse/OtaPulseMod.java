@@ -311,7 +311,26 @@ public class OtaPulseMod extends XposedMods {
             ok++;
         } catch (Throwable t) { XposedBridge.log("[ Obsidian ] OtaPulseMod gradient: " + t); }
         ok += translate();
+        ok += noSupportDialog(lp);
         XposedBridge.log("[ Obsidian ] OtaPulseMod: " + ok + " hooks installed");
+    }
+
+    /** Finestra "Sostieni lo sviluppatore": per l'app risulta appena mostrata. Nessun interruttore: vale solo dove
+     *  persist.obsidian.ota_nodialog=1, agli altri resta la richiesta dello sviluppatore. */
+    private int noSupportDialog(XC_LoadPackage.LoadPackageParam lp) {
+        try {
+            Class<?> properties = XposedHelpers.findClass("android.os.SystemProperties", lp.classLoader);
+            if (!"1".equals(XposedHelpers.callStaticMethod(properties, "get", "persist.obsidian.ota_nodialog"))) return 0;
+            return XposedBridge.hookAllMethods(XposedHelpers.findClass("android.app.SharedPreferencesImpl", lp.classLoader),
+                    "getLong", new XC_MethodHook() {
+                @Override protected void beforeHookedMethod(MethodHookParam p) {
+                    if ("last_shown_time".equals(p.args[0])) p.setResult(System.currentTimeMillis());
+                }
+            }).size();
+        } catch (Throwable t) {
+            XposedBridge.log("[ Obsidian ] OtaPulseMod dialog: " + t);
+            return 0;
+        }
     }
 
     // ── italiano ──────────────────────────────────────────────────────────────
