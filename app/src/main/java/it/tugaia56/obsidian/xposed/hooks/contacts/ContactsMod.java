@@ -31,9 +31,10 @@ import it.tugaia56.obsidian.xposed.XposedMods;
  *  - pulsante +: View normale, si tinge con l'accento da un listener di layout; la pillola della scheda
  *    selezionata si riconosce dal disegno (piena, 56 x 32 dp) e prende l'accento;
  *  - aggancio di Resources.getColor per i colori dinamici dell'app (hookColors);
- *  - l'elenco Compose legge anche due colori di sistema: surface_bright (card dei nomi) diventa holo_primary,
- *    secondary (il lilla di "Preferiti", stella e lettere) diventa l'accento. Il lilla non passa da getColor:
- *    si sostituisce al momento del disegno, come il blu fisso.
+ *  - il lilla "secondary" di sistema (scritte e stella di "Preferiti", lettere) non passa da getColor:
+ *    si sostituisce al momento del disegno, come il blu fisso;
+ *  - le righe di "Recenti" (scheda In evidenza) sono rettangoli semplici in surface_bright: prendono lo stesso
+ *    fondo delle card, e il bordo si mette come primo piano della riga, con gli angoli del gruppo.
  *
  * La scelta delle card (con/senza bordo) arriva da una proprieta' di sistema, perche' Contatti non
  * vede le preferenze di Oxydian. Serve la spunta su Contatti nell'ambito di Oxydian in LSPosed.
@@ -52,6 +53,7 @@ public class ContactsMod extends XposedMods {
     private volatile int mContainer = 0;                // colore "contenitore" che l'app usa come sfondo (system_surface_container_dark)
     private static final int APP_BLUE = 0xFF0091FF;     // blu fisso di icona e scritta della scheda selezionata
     private volatile int mSecondary = 0;                // lilla "secondary" di sistema (scritte e stella dell'elenco)
+    private volatile int mBright = 0;                   // surface_bright di sistema (righe di "Recenti")
     private float mDensity = 3f;
     private float mScreenW = 1080f;
     private Paint mStroke;
@@ -118,6 +120,8 @@ public class ContactsMod extends XposedMods {
             if (id != 0) mBg = 0xFF000000 | (r.getColor(id, null) & 0xFFFFFF);
             id = r.getIdentifier("system_surface_container_dark", "color", "android");
             if (id != 0) mContainer = 0xFF000000 | (r.getColor(id, null) & 0xFFFFFF);
+            id = r.getIdentifier("system_surface_bright_dark", "color", "android");
+            if (id != 0) mBright = 0xFF000000 | (r.getColor(id, null) & 0xFFFFFF);
             id = r.getIdentifier("system_secondary_dark", "color", "android");
             if (id != 0) mSecondary = 0xFF000000 | (r.getColor(id, null) & 0xFFFFFF);
         } catch (Throwable ignored) {}
@@ -352,6 +356,12 @@ public class ContactsMod extends XposedMods {
                         else if (a[0] instanceof RectF) { l = ((RectF) a[0]).left; t = ((RectF) a[0]).top; r = ((RectF) a[0]).right; b2 = ((RectF) a[0]).bottom; }
                         else if (a[0] instanceof android.graphics.Rect) { l = ((android.graphics.Rect) a[0]).left; t = ((android.graphics.Rect) a[0]).top; r = ((android.graphics.Rect) a[0]).right; b2 = ((android.graphics.Rect) a[0]).bottom; }
                         else return;
+                        if (mBright != 0 && c == mBright && p.getStyle() == Paint.Style.FILL && p.getShader() == null
+                                && r - l >= mScreenW * 0.7f && b2 - t >= 40 * mDensity && b2 - t <= 160 * mDensity) {
+                            param.setObjectExtra("oc", c);
+                            p.setColor(fill());
+                            return;
+                        }
                         if (isBottomBar(p, r - l, b2 - t)) {
                             param.setObjectExtra("oc", c);
                             param.setObjectExtra("bar", new float[]{l, t, r});
@@ -435,17 +445,44 @@ public class ContactsMod extends XposedMods {
         if (decor.getTag(TAG_WATCH) != null) return;
         decor.setTag(TAG_WATCH, Boolean.TRUE);
         final long[] last = {0};
+        final Runnable late = () -> {
+            try { tint(act, decor); } catch (Throwable t) { XposedBridge.log("[ Obsidian ] ContactsMod tint: " + t); }
+        };
         decor.getViewTreeObserver().addOnGlobalLayoutListener(() -> {
             long now = SystemClock.elapsedRealtime();
+            decor.removeCallbacks(late);
+            decor.postDelayed(late, 450);
             if (now - last[0] < 400) return;
             last[0] = now;
             try { tint(act, decor); } catch (Throwable t) { XposedBridge.log("[ Obsidian ] ContactsMod tint: " + t); }
         });
     }
 
+    /** Bordo delle righe di "Recenti": angoli grandi in cima e in fondo al gruppo, piccoli in mezzo. */
+    private void recentBorders(View decor, Resources r) {
+        int id = r.getIdentifier("recent_contacts_recycler_view", "id", PKG);
+        View list = id != 0 ? decor.findViewById(id) : null;
+        if (!(list instanceof ViewGroup)) return;
+        ViewGroup rows = (ViewGroup) list;
+        int n = rows.getChildCount();
+        float big = 16 * mDensity, small = 4 * mDensity;
+        for (int i = 0; i < n; i++) {
+            View row = rows.getChildAt(i);
+            if (!mBorder) { row.setForeground(null); continue; }
+            float top = row.getTop() == 0 ? big : small;
+            float bottom = row.getBottom() >= rows.getHeight() - mDensity ? big : small;
+            android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+            g.setStroke(Math.round(Math.max(1f, mDensity)), mAccent);
+            g.setCornerRadii(new float[]{top, top, top, top, bottom, bottom, bottom, bottom});
+            // in fondo a ogni riga c'e' uno spazio di 2 dp: il bordo si ferma prima, come nell'elenco
+            row.setForeground(new android.graphics.drawable.InsetDrawable(g, 0, 0, 0, Math.round(2 * mDensity)));
+        }
+    }
+
     private void tint(Activity act, View decor) {
         refreshProps();
         Resources r = act.getResources();
+        recentBorders(decor, r);
         int accent = mAccent;
         int fabId = r.getIdentifier("floating_action_button", "id", PKG);
         if (fabId != 0) {
@@ -474,7 +511,7 @@ public class ContactsMod extends XposedMods {
         XposedBridge.hookAllMethods(Resources.class, "getColor", new XC_MethodHook() {
             @Override protected void afterHookedMethod(MethodHookParam param) {
                 int id = (Integer) param.args[0];
-                if ((id >>> 24) != 0x7f && (id >>> 24) != 0x01) return;   // colori dell'app e di sistema
+                if ((id >>> 24) != 0x7f) return;   // solo i colori dell'app
                 synchronized (colors) {
                     if (!ready[0]) {
                         ready[0] = true;   // prima di leggere i colori del Theme: la lettura ripassa di qui
@@ -484,10 +521,7 @@ public class ContactsMod extends XposedMods {
                             int target = res.getIdentifier("gm3_sys_color_dynamic_dark_" + m[0], "color", PKG);
                             if (target != 0) colors.put(target, "b".equals(m[1]) ? bg : "a".equals(m[1]) ? acc : 0xFFFFFFFF);
                         }
-                        int bright = res.getIdentifier("system_surface_bright_dark", "color", "android");
-                        int holo = res.getIdentifier("holo_primary", "color", "android");
-                        if (bright != 0 && holo != 0) colors.put(bright, res.getColor(holo, null));
-                        XposedBridge.log("[ Obsidian ] ContactsMod: " + colors.size() + " colours hooked");
+                        XposedBridge.log("[ Obsidian ] ContactsMod: " + colors.size() + " app colours hooked");
                     }
                     int i = colors.indexOfKey(id);
                     if (i >= 0) param.setResult(colors.valueAt(i));
