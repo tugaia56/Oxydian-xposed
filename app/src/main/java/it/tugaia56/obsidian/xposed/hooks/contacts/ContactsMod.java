@@ -30,7 +30,10 @@ import it.tugaia56.obsidian.xposed.XposedMods;
  *    scure prendono lo sfondo scelto, e con "con bordo" un bordo nell'accento;
  *  - pulsante +: View normale, si tinge con l'accento da un listener di layout; la pillola della scheda
  *    selezionata si riconosce dal disegno (piena, 56 x 32 dp) e prende l'accento;
- *  - aggancio di Resources.getColor per i colori dinamici dell'app (hookColors).
+ *  - aggancio di Resources.getColor per i colori dinamici dell'app (hookColors);
+ *  - l'elenco Compose legge anche due colori di sistema: surface_bright (card dei nomi) diventa holo_primary,
+ *    secondary (il lilla di "Preferiti", stella e lettere) diventa l'accento. Il lilla non passa da getColor:
+ *    si sostituisce al momento del disegno, come il blu fisso.
  *
  * La scelta delle card (con/senza bordo) arriva da una proprieta' di sistema, perche' Contatti non
  * vede le preferenze di Oxydian. Serve la spunta su Contatti nell'ambito di Oxydian in LSPosed.
@@ -48,6 +51,7 @@ public class ContactsMod extends XposedMods {
     private volatile int mBg = BLUE_GRAY_DARK;          // sfondo del Theme (system_background_dark)
     private volatile int mContainer = 0;                // colore "contenitore" che l'app usa come sfondo (system_surface_container_dark)
     private static final int APP_BLUE = 0xFF0091FF;     // blu fisso di icona e scritta della scheda selezionata
+    private volatile int mSecondary = 0;                // lilla "secondary" di sistema (scritte e stella dell'elenco)
     private float mDensity = 3f;
     private float mScreenW = 1080f;
     private Paint mStroke;
@@ -114,7 +118,15 @@ public class ContactsMod extends XposedMods {
             if (id != 0) mBg = 0xFF000000 | (r.getColor(id, null) & 0xFFFFFF);
             id = r.getIdentifier("system_surface_container_dark", "color", "android");
             if (id != 0) mContainer = 0xFF000000 | (r.getColor(id, null) & 0xFFFFFF);
+            id = r.getIdentifier("system_secondary_dark", "color", "android");
+            if (id != 0) mSecondary = 0xFF000000 | (r.getColor(id, null) & 0xFFFFFF);
         } catch (Throwable ignored) {}
+    }
+
+    /** Colori fissi o di sistema che nei Contatti diventano accento (la trasparenza resta). */
+    private boolean toAccent(int c) {
+        int rgb = c & 0xFFFFFF;
+        return rgb == (APP_BLUE & 0xFFFFFF) || (mSecondary != 0 && rgb == (mSecondary & 0xFFFFFF));
     }
 
     private static float luma(int c) {
@@ -255,9 +267,9 @@ public class ContactsMod extends XposedMods {
                     Path path = (Path) param.args[0];
                     Paint p = (Paint) param.args[1];
                     if (p.getStyle() != Paint.Style.FILL || p.getShader() != null) return;
-                    if (p.getColor() == APP_BLUE) {
+                    if (toAccent(p.getColor())) {
                         param.setObjectExtra("oc", p.getColor());
-                        p.setColor(mAccent);
+                        p.setColor((p.getColor() & 0xFF000000) | (mAccent & 0xFFFFFF));
                         return;
                     }
                     RectF b = new RectF();
@@ -316,9 +328,9 @@ public class ContactsMod extends XposedMods {
                     if (p == null) return;
                     refreshProps();
                     int c = p.getColor();
-                    if (c == APP_BLUE) {
+                    if (toAccent(c)) {
                         param.setObjectExtra("oc", c);
-                        p.setColor(mAccent);
+                        p.setColor((c & 0xFF000000) | (mAccent & 0xFFFFFF));
                         return;
                     }
                     if (c == mContainer && mContainer != 0 && "drawRect".equals(param.method.getName())
@@ -383,7 +395,7 @@ public class ContactsMod extends XposedMods {
         XC_MethodHook filterColor = new XC_MethodHook() {
             @Override protected void beforeHookedMethod(MethodHookParam param) {
                 try {
-                    if (param.args.length > 0 && param.args[0] instanceof Integer && (((Integer) param.args[0]) & 0xFFFFFF) == (APP_BLUE & 0xFFFFFF)) {
+                    if (param.args.length > 0 && param.args[0] instanceof Integer && toAccent((Integer) param.args[0])) {
                         refreshProps();
                         param.args[0] = (((Integer) param.args[0]) & 0xFF000000) | (mAccent & 0xFFFFFF);
                     }
@@ -462,7 +474,7 @@ public class ContactsMod extends XposedMods {
         XposedBridge.hookAllMethods(Resources.class, "getColor", new XC_MethodHook() {
             @Override protected void afterHookedMethod(MethodHookParam param) {
                 int id = (Integer) param.args[0];
-                if ((id >>> 24) != 0x7f) return;   // solo i colori dell'app
+                if ((id >>> 24) != 0x7f && (id >>> 24) != 0x01) return;   // colori dell'app e di sistema
                 synchronized (colors) {
                     if (!ready[0]) {
                         ready[0] = true;   // prima di leggere i colori del Theme: la lettura ripassa di qui
@@ -472,7 +484,10 @@ public class ContactsMod extends XposedMods {
                             int target = res.getIdentifier("gm3_sys_color_dynamic_dark_" + m[0], "color", PKG);
                             if (target != 0) colors.put(target, "b".equals(m[1]) ? bg : "a".equals(m[1]) ? acc : 0xFFFFFFFF);
                         }
-                        XposedBridge.log("[ Obsidian ] ContactsMod: " + colors.size() + " app colours hooked");
+                        int bright = res.getIdentifier("system_surface_bright_dark", "color", "android");
+                        int holo = res.getIdentifier("holo_primary", "color", "android");
+                        if (bright != 0 && holo != 0) colors.put(bright, res.getColor(holo, null));
+                        XposedBridge.log("[ Obsidian ] ContactsMod: " + colors.size() + " colours hooked");
                     }
                     int i = colors.indexOfKey(id);
                     if (i >= 0) param.setResult(colors.valueAt(i));
