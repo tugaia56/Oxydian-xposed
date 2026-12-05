@@ -1,0 +1,17 @@
+Aggiunto:
+- IMPORTANTE: questa versione richiede LSPosed con API 102 (LSPosed 2.2.1 o più recente). Con uno più vecchio il modulo non si carica: prima aggiorna LSPosed, oppure resta alla 1.1.15
+- Quale file scaricare: Oxydian-OxygenOS-release-1.1.16.apk è per i OnePlus con OxygenOS. Oxydian-Android-release-1.1.16.apk è per le ROM Android pure (RisingOS, crDroid...)
+- Cartelle della tendina: un riquadro che apre una finestrella con i riquadri scelti. Quattro cartelle con nomi liberi, simbolo, emoji o mini icone, e la scelta di togliere i riquadri messi in cartella. Su RisingOS la cartella si aggiunge con la modifica della tendina di sistema
+- Vibrazione a tempo con le tue suonerie e i suoni delle notifiche (il suono deve avere una traccia di vibrazione, creata da PC con docs/tools/make_haptic.py)
+- Tastierino PIN: animazione al tocco dei tasti (la scelta è in Oxydian Theme)
+- OTA Pulse: colori del tema e traduzione italiana
+- Pagina Volume: forma della barra in cinque passi, colore e forma separati per i pulsanti Impostazioni e Sottotitoli
+Aggiornato:
+- Il modulo ora usa le nuove API 102 di Xposed
+- Telefono Google: tastierino, barra in basso, elenco chiamate, preferiti e ricerca seguono il tema
+- Contatti Google: lettere, righe Recenti e scheda Organizza seguono il tema
+- aCalendar+: vista giorno, pulsante nuovo evento, intestazioni degli eventi; il gesto indietro funziona di nuovo
+- Campi di ricerca: cursore e selezione del testo in colore accento
+- Aggiunte le traduzioni mancanti
+Rimosso:
+- I vecchi stili PIN del modulo (li fa Oxydian Theme)
