@@ -55,7 +55,8 @@ public class QsFoldersFragment extends Fragment {
                 getString(R.string.qs_folder_big_icons), getString(R.string.qs_folder_big_icons_summary),
                 ObsidianPrefs.getBoolean(QsFolders.BIG_ICONS_KEY, false), null);
         big.onChanged = () -> ObsidianPrefs.putBoolean(QsFolders.BIG_ICONS_KEY, big.checked);
-        chain.add(new SwitchWidgetAdapter(List.of(hide, big)));
+        // su Android puro i riquadri messi in cartella non si tolgono (vedi QsFolderMod)
+        chain.add(new SwitchWidgetAdapter(it.tugaia56.obsidian.ui.PureAndroidFilter.active() ? List.of(big) : List.of(hide, big)));
 
         for (int i = 1; i <= QsFolders.COUNT; i++) {
             final int index = i;

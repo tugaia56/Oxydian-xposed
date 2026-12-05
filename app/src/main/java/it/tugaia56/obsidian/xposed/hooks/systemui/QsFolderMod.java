@@ -252,7 +252,9 @@ public class QsFolderMod extends XposedMods {
             if (mHasInteractor && mCurrent == null) return;
             List<String> tiles = new ArrayList<>(Arrays.asList(raw.split(",")));
             Set<String> wanted = new HashSet<>();
-            if (Xprefs.getBoolean(QsFolders.HIDE_KEY, false)) {
+            // Android puro: la ROM puo' tenere una sua disposizione, che mostrerebbe buchi senza icona al posto
+            // dei riquadri tolti (RisingOS). Li' non si nasconde niente, e quelli tolti prima tornano.
+            if (!mHasInteractor && Xprefs.getBoolean(QsFolders.HIDE_KEY, false)) {
                 for (int i = 1; i <= QsFolders.COUNT; i++) {
                     if (tiles.contains(folderSpec(i))) wanted.addAll(QsFolders.split(Xprefs.getString(QsFolders.tilesKey(i), "")));
                 }
