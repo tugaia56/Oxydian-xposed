@@ -87,6 +87,13 @@ public class QuickSettingsFragment extends Fragment {
     private void rebuild() {
         List<RecyclerView.Adapter<?>> chain = new ArrayList<>();
 
+        // Android puro: qui funzionano solo le cartelle della tendina
+        if (it.tugaia56.obsidian.ui.PureAndroidFilter.active()) {
+            chain.add(foldersEntry());
+            mRv.setAdapter(new ConcatAdapter(chain.toArray(new RecyclerView.Adapter<?>[0])));
+            return;
+        }
+
         // ── Intestazione Impostazioni Rapide (QsFragment, annidata qui) ──────────
         chain.add(new NavAdapter(List.of(new NavAdapter.NavItem(
                 R.drawable.ic_qs,
@@ -127,12 +134,7 @@ public class QuickSettingsFragment extends Fragment {
                 getString(R.string.qs_widgets_nav_summary),
                 () -> navigate(new QsWidgetsFragment(), getString(R.string.quick_settings_widgets)),
                 0xFFE91E63))));
-        chain.add(new NavAdapter(List.of(new NavAdapter.NavItem(
-                R.drawable.ic_qs_folder,
-                getString(R.string.qs_folders_title),
-                getString(R.string.qs_folders_summary),
-                () -> navigate(new QsFoldersFragment(), getString(R.string.qs_folders_title)),
-                0xFFE91E63))));
+        chain.add(foldersEntry());
         // "Impostazioni Rapide Separati" (QsSeparateMod) spostato dentro "Personalizza
         // Riquadri" il 2026-08-20 come sezione inline (solo pulsanti/larghezza tendina
         // rimasti davvero esclusivi di quello stile) — niente più card qui.
@@ -183,6 +185,15 @@ public class QuickSettingsFragment extends Fragment {
     }
 
     // ── Generic row helpers ──────────────────────────────────────────────────────
+
+    private NavAdapter foldersEntry() {
+        return new NavAdapter(List.of(new NavAdapter.NavItem(
+                R.drawable.ic_qs_folder,
+                getString(R.string.qs_folders_title),
+                getString(R.string.qs_folders_summary),
+                () -> navigate(new QsFoldersFragment(), getString(R.string.qs_folders_title)),
+                0xFFE91E63)));
+    }
 
     private void navigate(Fragment fragment, String title) {
         if (getActivity() instanceof MainActivity) {

@@ -77,6 +77,9 @@ public class QsFolderMod extends XposedMods {
     private volatile Object mSeparate;
     private ClassLoader mLoader;
     private boolean mHasSeparateLayout;
+    /** Android puro recente: l'elenco vero sta in SystemUI, quello scritto nelle impostazioni da fuori viene cancellato. */
+    private volatile Object mCurrent;
+    private boolean mHasInteractor;
     private final Map<String, Object> mEmojiIcons = new ConcurrentHashMap<>();
     private final Map<String, CharSequence> mIconLabels = new ConcurrentHashMap<>();
 
@@ -181,6 +184,18 @@ public class QsFolderMod extends XposedMods {
                 }
             });
         }
+        Class<?> current = switcher != null ? null : XposedHelpers.findClassIfExists(
+                "com.android.systemui.qs.pipeline.domain.interactor.CurrentTilesInteractorImpl", lp.classLoader);
+        mHasInteractor = current != null;
+        if (current != null) {
+            XposedBridge.hookAllConstructors(current, new XC_MethodHook() {
+                @Override protected void afterHookedMethod(MethodHookParam p) {
+                    mCurrent = p.thisObject;
+                    note("tile list found");
+                    arrangeSoon();
+                }
+            });
+        }
         listenForAdd();
         // anche la matita cambia l'elenco: una cartella aggiunta o tolta si porta dietro i suoi riquadri
         ContentObserver observer = new ContentObserver(mMain) {
@@ -234,6 +249,7 @@ public class QsFolderMod extends XposedMods {
             boolean layout = mHasSeparateLayout && LIST_KEYS[0].equals(key);
             // l'archivio nasce quando serve a OxygenOS: fino ad allora non si tocca niente
             if (layout && mSeparate == null) return;
+            if (mHasInteractor && mCurrent == null) return;
             List<String> tiles = new ArrayList<>(Arrays.asList(raw.split(",")));
             Set<String> wanted = new HashSet<>();
             if (Xprefs.getBoolean(QsFolders.HIDE_KEY, false)) {
@@ -295,7 +311,13 @@ public class QsFolderMod extends XposedMods {
             }
             String list = String.join(",", tiles);
             if (!list.equals(raw)) {
-                Settings.Secure.putString(resolver, key, list);
+                if (mCurrent != null) {
+                    List<Object> specs = new ArrayList<>();
+                    for (String spec : tiles) specs.add(tileSpec(spec));
+                    XposedHelpers.callMethod(mCurrent, "setTiles", specs);
+                } else {
+                    Settings.Secure.putString(resolver, key, list);
+                }
                 note("tiles arranged, hidden: " + now);
             }
         } catch (Throwable t) {
@@ -428,7 +450,41 @@ public class QsFolderMod extends XposedMods {
         for (String one : tiles.split(",")) {
             if (one.equals(spec)) return QsFolders.ALREADY_THERE;
         }
+        if (mCurrent != null) {
+            XposedHelpers.callMethod(mCurrent, "addTile", tileSpec(spec), -1);
+            // la tendina di certe ROM riscrive subito la sua vecchia lista: si ricontrolla e si riprova
+            keep(spec, 2);
+            return QsFolders.ADDED;
+        }
         return Settings.Secure.putString(resolver, key, tiles + "," + spec) ? QsFolders.ADDED : QsFolders.ADD_NO_ANSWER;
+    }
+
+    private void keep(String spec, int tries) {
+        mMain.postDelayed(() -> {
+            try {
+                ContentResolver resolver = mContext.getContentResolver();
+                String tiles = Settings.Secure.getString(resolver, listKey(resolver));
+                if (tiles == null || Arrays.asList(tiles.split(",")).contains(spec)) return;
+                XposedHelpers.callMethod(mCurrent, "addTile", tileSpec(spec), -1);
+                note("added again: " + spec);
+                if (tries > 1) keep(spec, tries - 1);
+            } catch (Throwable t) {
+                note("add again: " + t);
+            }
+        }, 2000);
+    }
+
+    /** Il nome di un riquadro nel formato che vuole SystemUI. */
+    private Object tileSpec(String spec) throws Exception {
+        Class<?> companion = XposedHelpers.findClass("com.android.systemui.qs.pipeline.shared.TileSpec$Companion", mLoader);
+        Method create = companion.getDeclaredMethod("create", String.class);
+        create.setAccessible(true);
+        Object self = null;
+        if (!java.lang.reflect.Modifier.isStatic(create.getModifiers())) {
+            Class<?> type = XposedHelpers.findClass("com.android.systemui.qs.pipeline.shared.TileSpec", mLoader);
+            self = XposedHelpers.getStaticObjectField(type, "Companion");
+        }
+        return create.invoke(self, spec);
     }
 
     /** Numero della cartella se il riquadro e' uno dei nostri, altrimenti 0. */

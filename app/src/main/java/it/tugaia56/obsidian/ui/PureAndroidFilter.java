@@ -15,7 +15,8 @@ import it.tugaia56.obsidian.utils.DeviceInfo;
 /**
  * Su Android puro (RisingOS, crDroid...) il modulo carica solo poche mod (vedi ModPacks): le pagine
  * delle mod di OxygenOS (Launcher, AOD, pannello, schermata di blocco, volume, impronta) non
- * farebbero niente. Qui si nascondono, nella home, nelle schede e nella ricerca.
+ * farebbero niente. Qui si nascondono, nella home, nelle schede e nella ricerca. Il "Pannello Impostazioni Rapide"
+ * resta, ma contiene solo le cartelle della tendina (le uniche che funzionano anche su Android puro).
  */
 public final class PureAndroidFilter {
     private PureAndroidFilter() {}
@@ -23,7 +24,7 @@ public final class PureAndroidFilter {
     /** Titoli delle voci di navigazione da nascondere. */
     private static final int[] HIDDEN_TITLES = {
             R.string.nav_launcher, R.string.nav_pmbar, R.string.nav_aod, R.string.nav_quick_settings,
-            R.string.nav_quick_settings_panel, R.string.nav_lock_clock_new, R.string.nav_lock_weather,
+            R.string.nav_lock_clock_new, R.string.nav_lock_weather,
             R.string.nav_lock_widgets, R.string.nav_lock_screen_options,
             R.string.nav_misc_power_menu, R.string.nav_battery_icons, R.string.nav_theme_style, R.string.dark_shadow_preset_rvd /* volume */
     };
@@ -52,6 +53,7 @@ public final class PureAndroidFilter {
         if (!active() || page == null) return false;
         try {
             String n = page.get().getClass().getSimpleName();
+            if (n.equals("QsFoldersFragment")) return false;
             for (String p : HIDDEN_PAGE_PREFIXES) if (n.startsWith(p)) return true;
         } catch (Throwable ignored) {}
         return false;
