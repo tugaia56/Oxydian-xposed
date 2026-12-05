@@ -32,7 +32,8 @@ import it.tugaia56.obsidian.xposed.XposedMods;
  *    selezionata si riconosce dal disegno (piena, 56 x 32 dp) e prende l'accento;
  *  - aggancio di Resources.getColor per i colori dinamici dell'app (hookColors);
  *  - il lilla "secondary" di sistema (scritte e stella di "Preferiti", lettere) non passa da getColor:
- *    si sostituisce al momento del disegno, come il blu fisso;
+ *    si sostituisce al momento del disegno, come il blu fisso; lo stesso per il rosa "tertiary" (nuvoletta
+ *    della sincronizzazione nella scheda Organizza);
  *  - le righe di "Recenti" (scheda In evidenza) sono rettangoli semplici in surface_bright: prendono lo stesso
  *    fondo delle card, e il bordo si mette come primo piano della riga, con gli angoli del gruppo.
  *
@@ -54,6 +55,7 @@ public class ContactsMod extends XposedMods {
     private static final int APP_BLUE = 0xFF0091FF;     // blu fisso di icona e scritta della scheda selezionata
     private volatile int mSecondary = 0;                // lilla "secondary" di sistema (scritte e stella dell'elenco)
     private volatile int mBright = 0;                   // surface_bright di sistema (righe di "Recenti")
+    private volatile int mTertiary = 0;                 // rosa "tertiary" di sistema (nuvoletta in Organizza)
     private float mDensity = 3f;
     private float mScreenW = 1080f;
     private Paint mStroke;
@@ -122,6 +124,8 @@ public class ContactsMod extends XposedMods {
             if (id != 0) mContainer = 0xFF000000 | (r.getColor(id, null) & 0xFFFFFF);
             id = r.getIdentifier("system_surface_bright_dark", "color", "android");
             if (id != 0) mBright = 0xFF000000 | (r.getColor(id, null) & 0xFFFFFF);
+            id = r.getIdentifier("system_tertiary_dark", "color", "android");
+            if (id != 0) mTertiary = 0xFF000000 | (r.getColor(id, null) & 0xFFFFFF);
             id = r.getIdentifier("system_secondary_dark", "color", "android");
             if (id != 0) mSecondary = 0xFF000000 | (r.getColor(id, null) & 0xFFFFFF);
         } catch (Throwable ignored) {}
@@ -130,7 +134,8 @@ public class ContactsMod extends XposedMods {
     /** Colori fissi o di sistema che nei Contatti diventano accento (la trasparenza resta). */
     private boolean toAccent(int c) {
         int rgb = c & 0xFFFFFF;
-        return rgb == (APP_BLUE & 0xFFFFFF) || (mSecondary != 0 && rgb == (mSecondary & 0xFFFFFF));
+        return rgb == (APP_BLUE & 0xFFFFFF) || (mSecondary != 0 && rgb == (mSecondary & 0xFFFFFF))
+                || (mTertiary != 0 && rgb == (mTertiary & 0xFFFFFF));
     }
 
     private static float luma(int c) {
