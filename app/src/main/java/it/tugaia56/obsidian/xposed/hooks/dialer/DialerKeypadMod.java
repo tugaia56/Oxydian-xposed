@@ -208,7 +208,7 @@ public class DialerKeypadMod extends XposedMods {
                     v.setBackground(new android.graphics.drawable.ColorDrawable(page));
                 }
                 if (v.getForeground() instanceof BarFrame) {
-                    ((BarFrame) v.getForeground()).setClosed(keypadOpen());
+                    ((BarFrame) v.getForeground()).setClosed(keypadFrame(v));
                 } else {
                     Resources r = v.getResources();
                     android.view.WindowInsets insets = v.getRootWindowInsets();
@@ -217,7 +217,7 @@ public class DialerKeypadMod extends XposedMods {
                     int id = r.getIdentifier("ripple_material_dark", "color", "android");
                     int line = id != 0 ? r.getColor(id, null) : 0x80000000 | (accent(v.getContext()) & 0xFFFFFF);
                     BarFrame frame = new BarFrame(accent(v.getContext()), line, corner.getRadius(), r.getDisplayMetrics().density);
-                    frame.setClosed(keypadOpen());
+                    frame.setClosed(keypadFrame(v));
                     v.setForeground(frame);
                 }
             };
@@ -239,6 +239,14 @@ public class DialerKeypadMod extends XposedMods {
     }
 
     private final java.util.WeakHashMap<View, Boolean> mPanels = new java.util.WeakHashMap<>();
+
+    /** Cornice chiusa solo col tastierino: appena si tocca un'altra scheda sparisce, senza aspettare che scivoli via. */
+    private boolean keypadFrame(View bar) {
+        int id = bar.getResources().getIdentifier("tab_dialpad", "id", PKG);
+        View tab = id != 0 ? bar.findViewById(id) : null;
+        if (tab != null && !tab.isSelected()) return false;
+        return keypadOpen();
+    }
 
     /** Il tastierino e' sullo schermo? */
     private boolean keypadOpen() {
