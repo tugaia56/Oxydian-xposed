@@ -1519,6 +1519,7 @@
     <string name="qs_folder_big_icons">Große Kachel: Symbole statt Name</string>
     <string name="qs_folder_big_icons_summary">Zeigt, was der Ordner enthält</string>
     <string name="qs_folder_icon_emoji">Emoji</string>
+    <string name="qs_folder_emoji_search">Emoji suchen…</string>
     <string name="qs_symbol_home">Zuhause</string>
     <string name="qs_symbol_car">Auto</string>
     <string name="qs_symbol_work">Arbeit</string>

@@ -1519,6 +1519,7 @@
     <string name="qs_folder_big_icons">大磁贴：用图标代替名称</string>
     <string name="qs_folder_big_icons_summary">显示文件夹中的内容</string>
     <string name="qs_folder_icon_emoji">表情符号</string>
+    <string name="qs_folder_emoji_search">搜索表情符号…</string>
     <string name="qs_symbol_home">家</string>
     <string name="qs_symbol_car">汽车</string>
     <string name="qs_symbol_work">工作</string>

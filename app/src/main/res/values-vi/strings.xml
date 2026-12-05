@@ -1519,6 +1519,7 @@
     <string name="qs_folder_big_icons">Ô lớn: biểu tượng thay cho tên</string>
     <string name="qs_folder_big_icons_summary">Hiển thị nội dung của thư mục</string>
     <string name="qs_folder_icon_emoji">Emoji</string>
+    <string name="qs_folder_emoji_search">Tìm emoji…</string>
     <string name="qs_symbol_home">Nhà</string>
     <string name="qs_symbol_car">Xe</string>
     <string name="qs_symbol_work">Công việc</string>

@@ -1537,6 +1537,7 @@
     <string name="qs_folder_big_icons">Large tile: icons instead of the name</string>
     <string name="qs_folder_big_icons_summary">Shows what the folder contains</string>
     <string name="qs_folder_icon_emoji">Emoji</string>
+    <string name="qs_folder_emoji_search">Search emoji…</string>
     <string name="qs_symbol_home">Home</string>
     <string name="qs_symbol_car">Car</string>
     <string name="qs_symbol_work">Work</string>

@@ -4,6 +4,10 @@ import android.os.Bundle;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Paint;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.view.inputmethod.EditorInfo;
 import android.text.InputFilter;
 import android.view.Gravity;
 import android.view.LayoutInflater;
@@ -24,13 +28,21 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.emoji2.emojipicker.EmojiPickerView;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.ConcatAdapter;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.function.Consumer;
 
 import it.tugaia56.obsidian.R;
 import it.tugaia56.obsidian.ui.adapters.GroupUtils;
@@ -184,7 +196,10 @@ public class QsFolderEditFragment extends Fragment {
         ObsidianTheme.themeDialog(dialog[0]);
     }
 
-    /** Il selettore di Google: tutte le emoji divise per categoria, il tocco sceglie subito. */
+    /**
+     * Il selettore di Google: tutte le emoji divise per categoria, il tocco sceglie subito. Sopra, la ricerca per nome:
+     * con almeno due lettere al posto del selettore compaiono tutte le emoji che le contengono.
+     */
     private void showEmojiDialog() {
         float dp = getResources().getDisplayMetrics().density;
         AlertDialog[] dialog = new AlertDialog[1];
@@ -193,11 +208,53 @@ public class QsFolderEditFragment extends Fragment {
         EmojiPickerView picker = new EmojiPickerView(builder.getContext());
         picker.setEmojiGridColumns(7);
         picker.setOnEmojiPickedListener(item -> choose(QsFolders.EMOJI + item.getEmoji(), dialog[0]));
-        FrameLayout box = new FrameLayout(requireContext());
+        FrameLayout area = new FrameLayout(requireContext());
         // larghezza fissa: con una larghezza "a misura" la libreria crea le caselle prima di conoscerla,
         // le fa larghe zero (nessuna emoji) e al tocco finisce la memoria
         int width = Math.min((int) (320 * dp), getResources().getDisplayMetrics().widthPixels - (int) (72 * dp));
-        box.addView(picker, new FrameLayout.LayoutParams(width, (int) (400 * dp), Gravity.CENTER_HORIZONTAL));
+        area.addView(picker, new FrameLayout.LayoutParams(width, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER_HORIZONTAL));
+
+        List<String> found = new ArrayList<>();
+        RecyclerView results = new RecyclerView(builder.getContext());
+        results.setLayoutManager(new GridLayoutManager(requireContext(), 7));
+        results.setAdapter(emojiAdapter(found, symbol -> choose(QsFolders.EMOJI + symbol, dialog[0])));
+        results.setVisibility(View.GONE);
+        area.addView(results, new FrameLayout.LayoutParams(width, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER_HORIZONTAL));
+
+        EditText search = new EditText(requireContext());
+        search.setSingleLine();
+        search.setHint(R.string.qs_folder_emoji_search);
+        search.setImeOptions(EditorInfo.IME_ACTION_SEARCH | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
+        search.setTextColor(ObsidianTheme.textColor());
+        search.setHintTextColor(ObsidianTheme.textColor(0x66));
+
+        LinearLayout box = new LinearLayout(requireContext());
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setFocusableInTouchMode(true);   // la tastiera si apre solo toccando la ricerca
+        box.addView(search, new LinearLayout.LayoutParams(width, ViewGroup.LayoutParams.WRAP_CONTENT));
+        ((LinearLayout.LayoutParams) search.getLayoutParams()).gravity = Gravity.CENTER_HORIZONTAL;
+        box.addView(area, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (int) (400 * dp)));
+        // con la tastiera aperta resta meno posto
+        search.setOnFocusChangeListener((v, focus) -> {
+            area.getLayoutParams().height = (int) ((focus ? 240 : 400) * dp);
+            area.requestLayout();
+        });
+
+        List<String[]> names = emojiNames();
+        search.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override public void afterTextChanged(Editable text) {
+                String query = plain(text.toString().trim());
+                boolean searching = query.length() >= 2;
+                found.clear();
+                if (searching) found.addAll(matching(names, query));
+                results.getAdapter().notifyDataSetChanged();
+                results.scrollToPosition(0);
+                results.setVisibility(searching ? View.VISIBLE : View.GONE);
+                picker.setVisibility(searching ? View.GONE : View.VISIBLE);
+            }
+        });
 
         dialog[0] = builder
                 .setTitle(R.string.qs_folder_icon_emoji)
@@ -205,6 +262,66 @@ public class QsFolderEditFragment extends Fragment {
                 .setNegativeButton(R.string.cancel, null)
                 .show();
         ObsidianTheme.themeDialog(dialog[0]);
+    }
+
+    /** Emoji e loro nomi (italiano, altrimenti inglese), solo quelle che il telefono sa disegnare. */
+    private List<String[]> emojiNames() {
+        boolean italian = "it".equals(getResources().getConfiguration().getLocales().get(0).getLanguage());
+        List<String[]> list = new ArrayList<>();
+        Paint paint = new Paint();
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(requireContext().getAssets()
+                .open(italian ? "emoji_names_it.txt" : "emoji_names_en.txt"), StandardCharsets.UTF_8))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                int tab = line.indexOf('\t');
+                if (line.startsWith("#") || tab <= 0) continue;
+                String emoji = line.substring(0, tab);
+                if (paint.hasGlyph(emoji)) list.add(new String[]{emoji, line.substring(tab + 1)});
+            }
+        } catch (IOException ignored) {}
+        return list;
+    }
+
+    /** Senza maiuscole e senza accenti, come i nomi nell'elenco. */
+    private static String plain(String text) {
+        return Normalizer.normalize(text.toLowerCase(Locale.ROOT), Normalizer.Form.NFD).replaceAll("\\p{Mn}+", "");
+    }
+
+    /** Tutte quelle che contengono le lettere: prima dove una parola comincia cosi', poi le altre. */
+    private static List<String> matching(List<String[]> names, String query) {
+        List<String> first = new ArrayList<>(), then = new ArrayList<>();
+        for (String[] entry : names) {
+            String words = "|" + entry[1];
+            if (!words.contains(query)) continue;
+            (words.contains("|" + query) || words.contains(" " + query) ? first : then).add(entry[0]);
+        }
+        first.addAll(then);
+        return first;
+    }
+
+    private static RecyclerView.Adapter<RecyclerView.ViewHolder> emojiAdapter(List<String> emoji, Consumer<String> picked) {
+        return new RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+            @NonNull
+            @Override public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int type) {
+                TextView cell = new TextView(parent.getContext());
+                cell.setTextSize(26);
+                cell.setTextColor(0xFFFFFFFF);
+                cell.setGravity(Gravity.CENTER);
+                cell.setLayoutParams(new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                        Math.round(46 * parent.getResources().getDisplayMetrics().density)));
+                return new RecyclerView.ViewHolder(cell) {};
+            }
+
+            @Override public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
+                String symbol = emoji.get(position);
+                ((TextView) holder.itemView).setText(symbol);
+                holder.itemView.setOnClickListener(v -> picked.accept(symbol));
+            }
+
+            @Override public int getItemCount() {
+                return emoji.size();
+            }
+        };
     }
 
     private void choose(String symbol, AlertDialog dialog) {

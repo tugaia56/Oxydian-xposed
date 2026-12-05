@@ -1519,6 +1519,7 @@
     <string name="qs_folder_big_icons">Büyük kutucuk: ad yerine simgeler</string>
     <string name="qs_folder_big_icons_summary">Klasörün içindekileri gösterir</string>
     <string name="qs_folder_icon_emoji">Emoji</string>
+    <string name="qs_folder_emoji_search">Emoji ara…</string>
     <string name="qs_symbol_home">Ev</string>
     <string name="qs_symbol_car">Araba</string>
     <string name="qs_symbol_work">İş</string>

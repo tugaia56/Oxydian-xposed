@@ -1519,6 +1519,7 @@
     <string name="qs_folder_big_icons">Mosaico grande: iconos en vez del nombre</string>
     <string name="qs_folder_big_icons_summary">Muestra lo que contiene la carpeta</string>
     <string name="qs_folder_icon_emoji">Emoji</string>
+    <string name="qs_folder_emoji_search">Buscar emoji…</string>
     <string name="qs_symbol_home">Casa</string>
     <string name="qs_symbol_car">Coche</string>
     <string name="qs_symbol_work">Trabajo</string>
