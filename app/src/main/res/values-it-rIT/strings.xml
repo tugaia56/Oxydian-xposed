@@ -1536,7 +1536,7 @@
     <string name="qs_folders_guide">1. Tocca una cartella e scegli nome, icona (simbolo, emoji o mini icone) e riquadri. Un riquadro può stare in una sola cartella.\n\n2. Aggiungi la cartella alla tendina: tocca la matita e scegli il riquadro che si chiama «Cartella n-Oxydian».\n\n3. Tocca la cartella nella tendina per aprirla.\n\n4. «Togli i riquadri messi in cartella» li nasconde dalla tendina. Tornano al loro posto se li togli dalla cartella.\n\n5. «Riquadro grande: icone al posto del nome» mostra cosa c’è nella cartella.\n\n6. «Due cartelle grandi al posto della musica» mette due cartelle al posto della scheda Musica (i comandi della musica spariscono). Funziona solo se la scheda Musica è nella tendina: se manca, aggiungila con la matita e tocca Fatto. Poi scegli la prima e la seconda cartella, affiancate o una sopra l’altra.\n\n7. Una cartella o è grande o è piccola, mai tutte e due. Una cartella usata come grande non compare come riquadro piccolo: per averla di nuovo piccola, scegline un’altra nelle opzioni.</string>
     <string name="qs_tile_slider_brightness">Luminosità</string>
     <string name="qs_tile_slider_volume">Volume</string>
-    <string name="qs_tile_slider_brightness_h">Luminos. oriz.</string>
-    <string name="qs_tile_slider_volume_h">Volume oriz.</string>
+    <string name="qs_tile_slider_brightness_h">Luminosità</string>
+    <string name="qs_tile_slider_volume_h">Volume</string>
     <string name="qs_tile_slider_needs_write">Consenti a Oxydian di modificare le impostazioni di sistema per cambiare la luminosità.</string>
 </resources>

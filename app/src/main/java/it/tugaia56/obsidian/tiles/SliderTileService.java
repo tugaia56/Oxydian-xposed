@@ -39,7 +39,11 @@ public abstract class SliderTileService extends TileService {
         super.onStartListening();
         Tile tile = getQsTile();
         if (tile == null) return;
-        tile.setLabel(getString(brightness() ? R.string.qs_tile_slider_brightness_h : R.string.qs_tile_slider_volume_h));
+        // il nome lungo (es. "Luminosita'") deve stare su una riga: lettere un po' piu' strette, stessa altezza
+        String label = getString(brightness() ? R.string.qs_tile_slider_brightness_h : R.string.qs_tile_slider_volume_h);
+        android.text.SpannableString text = new android.text.SpannableString(label);
+        if (label.length() > 9) text.setSpan(new android.text.style.ScaleXSpan(0.88f), 0, label.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        tile.setLabel(text);
         tile.setIcon(Icon.createWithResource(this, brightness() ? R.drawable.ic_qs_slider_brightness : R.drawable.ic_qs_slider_volume));
         tile.setState(Tile.STATE_INACTIVE);
         tile.updateTile();

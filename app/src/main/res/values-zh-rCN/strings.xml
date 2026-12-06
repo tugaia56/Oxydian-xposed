@@ -1560,7 +1560,7 @@
     <string name="qs_folders_guide">1. 点按一个文件夹，然后选择名称、图标（符号、表情或迷你图标）和磁贴。一个磁贴只能放在一个文件夹里。\n\n2. 把文件夹添加到快捷设置：在那里点按铅笔，选择名为“文件夹 n-Oxydian”的磁贴。\n\n3. 在快捷设置中点按文件夹即可打开。\n\n4. “移除已放入文件夹的磁贴”会在面板中隐藏你放进文件夹的磁贴。把它们从文件夹中取出后会恢复。\n\n5. “大磁贴：用图标代替名称”会显示文件夹里的内容。\n\n6. “用两个大文件夹代替音乐”会把两个文件夹放在音乐卡片的位置（音乐控制会消失）。仅当音乐卡片在快捷设置中时才有效：如果没有，请用铅笔添加并点按“完成”。然后选择第一个和第二个文件夹，并排或上下堆叠。\n\n7. 一个文件夹要么是大的，要么是小的，不能同时是两者。用作大文件夹的文件夹不会显示为小磁贴：想让它重新变小，请在选项中选择另一个。</string>
     <string name="qs_tile_slider_brightness">亮度</string>
     <string name="qs_tile_slider_volume">音量</string>
-    <string name="qs_tile_slider_brightness_h">亮度（横向）</string>
-    <string name="qs_tile_slider_volume_h">音量（横向）</string>
+    <string name="qs_tile_slider_brightness_h">亮度</string>
+    <string name="qs_tile_slider_volume_h">音量</string>
     <string name="qs_tile_slider_needs_write">允许 Oxydian 修改系统设置以调节亮度。</string>
 </resources>

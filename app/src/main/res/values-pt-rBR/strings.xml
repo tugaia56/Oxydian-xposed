@@ -1560,7 +1560,7 @@
     <string name="qs_folders_guide">1. Toque em uma pasta e escolha nome, ícone (símbolo, emoji ou mini ícones) e blocos. Um bloco só pode estar em uma pasta.\n\n2. Adicione a pasta às configurações rápidas: toque no lápis ali e escolha o bloco “Pasta n-Oxydian”.\n\n3. Toque na pasta nas configurações rápidas para abri-la.\n\n4. “Tirar os blocos colocados em pastas” esconde do painel os blocos que você pôs em uma pasta. Eles voltam se você os tirar da pasta.\n\n5. “Bloco grande: ícones no lugar do nome” mostra o que há na pasta.\n\n6. “Duas pastas grandes no lugar da música” coloca duas pastas no lugar do cartão de Música (os controles de música somem). Só funciona se o cartão de Música estiver nas configurações rápidas: se faltar, adicione com o lápis e toque em Concluído. Depois escolha a primeira e a segunda pasta, lado a lado ou empilhadas.\n\n7. Uma pasta é grande ou pequena, nunca as duas. Uma pasta usada como grande não aparece como bloco pequeno: para tê-la pequena de novo, escolha outra nas opções.</string>
     <string name="qs_tile_slider_brightness">Brilho</string>
     <string name="qs_tile_slider_volume">Volume</string>
-    <string name="qs_tile_slider_brightness_h">Brilho horizontal</string>
-    <string name="qs_tile_slider_volume_h">Volume horizontal</string>
+    <string name="qs_tile_slider_brightness_h">Brilho</string>
+    <string name="qs_tile_slider_volume_h">Volume</string>
     <string name="qs_tile_slider_needs_write">Permita que o Oxydian modifique as configurações do sistema para alterar o brilho.</string>
 </resources>

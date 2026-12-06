@@ -1560,7 +1560,7 @@
     <string name="qs_folders_guide">1. Bir klasöre dokun, ardından adını, simgesini (sembol, emoji veya mini simgeler) ve kutucuklarını seç. Bir kutucuk yalnızca tek klasörde olabilir.\n\n2. Klasörü hızlı ayarlara ekle: orada kaleme dokun ve “Klasör n-Oxydian” kutucuğunu seç.\n\n3. Açmak için hızlı ayarlarda klasöre dokun.\n\n4. “Klasöre konan kutucukları kaldır”, klasöre koyduğun kutucukları panelden gizler. Klasörden çıkarırsan geri gelirler.\n\n5. “Büyük kutucuk: ad yerine simgeler” klasörün içindekini gösterir.\n\n6. “Müzik yerine iki büyük klasör” iki klasörü Müzik kartının yerine koyar (müzik kontrolleri kaybolur). Yalnızca Müzik kartı hızlı ayarlarda varsa çalışır: yoksa kalemle ekle ve Bitti’ye dokun. Sonra birinci ve ikinci klasörü seç; yan yana ya da üst üste.\n\n7. Bir klasör ya büyüktür ya küçüktür, ikisi birden olmaz. Büyük olarak kullanılan klasör küçük kutucuk olarak görünmez: tekrar küçük istersen seçeneklerde başka birini seç.</string>
     <string name="qs_tile_slider_brightness">Parlaklık</string>
     <string name="qs_tile_slider_volume">Ses</string>
-    <string name="qs_tile_slider_brightness_h">Parlaklık yatay</string>
-    <string name="qs_tile_slider_volume_h">Ses yatay</string>
+    <string name="qs_tile_slider_brightness_h">Parlaklık</string>
+    <string name="qs_tile_slider_volume_h">Ses</string>
     <string name="qs_tile_slider_needs_write">Parlaklığı değiştirmek için Oxydian uygulamasının sistem ayarlarını değiştirmesine izin verin.</string>
 </resources>
