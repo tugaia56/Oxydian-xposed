@@ -1093,7 +1093,7 @@
     <string name="misc_power_menu_hide_sos_summary">Bỏ nút SOS khỏi menu nguồn</string>
     <string name="advanced_reboot_grid_style_title">Ô khởi động lại nâng cao</string>
     <string name="advanced_reboot_grid_style_summary">Thêm các tùy chọn khởi động lại nâng cao vào menu nguồn, hiển thị dạng lưới ô</string>
-    <string name="advanced_reboot_customize_tiles_title">Tùy chỉnh ô</string>
+    <string name="advanced_reboot_customize_tiles_title">Tùy chỉnh menu khởi động lại</string>
     <string name="advanced_reboot_custom_apps_section">Ứng dụng của bạn</string>
     <string name="advanced_reboot_add_app">Thêm ứng dụng</string>
     <string name="advanced_reboot_tap_to_remove">Chạm để xóa</string>

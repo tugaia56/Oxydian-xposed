@@ -1083,7 +1083,7 @@
     <string name="misc_power_menu_hide_sos_summary">Убирает кнопку SOS из меню питания</string>
     <string name="advanced_reboot_grid_style_title">Плитки расширенной перезагрузки</string>
     <string name="advanced_reboot_grid_style_summary">Добавляет в меню питания расширенные варианты перезагрузки в виде сетки плиток</string>
-    <string name="advanced_reboot_customize_tiles_title">Настроить плитки</string>
+    <string name="advanced_reboot_customize_tiles_title">Настроить меню перезагрузки</string>
     <string name="advanced_reboot_custom_apps_section">Ваши приложения</string>
     <string name="advanced_reboot_add_app">Добавить приложение</string>
     <string name="advanced_reboot_tap_to_remove">Нажмите, чтобы удалить</string>

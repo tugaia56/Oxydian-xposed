@@ -1083,7 +1083,7 @@
     <string name="misc_power_menu_hide_sos_summary">Quita el botón SOS del menú de apagado</string>
     <string name="advanced_reboot_grid_style_title">Mosaicos de reinicio avanzado</string>
     <string name="advanced_reboot_grid_style_summary">Añade opciones de reinicio avanzado al menú de apagado, mostradas como una cuadrícula de mosaicos</string>
-    <string name="advanced_reboot_customize_tiles_title">Personalizar mosaicos</string>
+    <string name="advanced_reboot_customize_tiles_title">Personalizar menú de reinicio</string>
     <string name="advanced_reboot_custom_apps_section">Tus apps</string>
     <string name="advanced_reboot_add_app">Añadir app</string>
     <string name="advanced_reboot_tap_to_remove">Toca para quitar</string>

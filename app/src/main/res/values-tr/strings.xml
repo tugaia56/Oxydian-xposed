@@ -1083,7 +1083,7 @@
     <string name="misc_power_menu_hide_sos_summary">Güç menüsünden SOS düğmesini kaldırır</string>
     <string name="advanced_reboot_grid_style_title">Gelişmiş yeniden başlatma kutucukları</string>
     <string name="advanced_reboot_grid_style_summary">Güç menüsüne kutucuk ızgarası olarak gösterilen gelişmiş yeniden başlatma seçenekleri ekler</string>
-    <string name="advanced_reboot_customize_tiles_title">Kutucukları özelleştir</string>
+    <string name="advanced_reboot_customize_tiles_title">Yeniden başlatma menüsünü özelleştir</string>
     <string name="advanced_reboot_custom_apps_section">Uygulamalarınız</string>
     <string name="advanced_reboot_add_app">Uygulama ekle</string>
     <string name="advanced_reboot_tap_to_remove">Kaldırmak için dokunun</string>

@@ -1093,7 +1093,7 @@
     <string name="misc_power_menu_hide_sos_summary">Прибирає кнопку SOS із меню живлення</string>
     <string name="advanced_reboot_grid_style_title">Плитки розширеного перезавантаження</string>
     <string name="advanced_reboot_grid_style_summary">Додає до меню живлення розширені варіанти перезавантаження у вигляді сітки плиток</string>
-    <string name="advanced_reboot_customize_tiles_title">Налаштувати плитки</string>
+    <string name="advanced_reboot_customize_tiles_title">Налаштувати меню перезавантаження</string>
     <string name="advanced_reboot_custom_apps_section">Ваші застосунки</string>
     <string name="advanced_reboot_add_app">Додати застосунок</string>
     <string name="advanced_reboot_tap_to_remove">Натисніть, щоб видалити</string>

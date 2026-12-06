@@ -1083,7 +1083,7 @@
     <string name="misc_power_menu_hide_sos_summary">Remove o botão SOS do menu de desligar</string>
     <string name="advanced_reboot_grid_style_title">Blocos de reinicialização avançada</string>
     <string name="advanced_reboot_grid_style_summary">Adiciona opções avançadas de reinicialização ao menu de desligar, exibidas como uma grade de blocos</string>
-    <string name="advanced_reboot_customize_tiles_title">Personalizar blocos</string>
+    <string name="advanced_reboot_customize_tiles_title">Personalizar menu de reinicialização</string>
     <string name="advanced_reboot_custom_apps_section">Seus apps</string>
     <string name="advanced_reboot_add_app">Adicionar app</string>
     <string name="advanced_reboot_tap_to_remove">Toque para remover</string>

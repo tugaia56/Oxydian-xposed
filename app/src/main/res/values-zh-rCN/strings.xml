@@ -1083,7 +1083,7 @@
     <string name="misc_power_menu_hide_sos_summary">从电源菜单中移除 SOS 按钮</string>
     <string name="advanced_reboot_grid_style_title">高级重启磁贴</string>
     <string name="advanced_reboot_grid_style_summary">在电源菜单中添加高级重启选项，以磁贴网格显示</string>
-    <string name="advanced_reboot_customize_tiles_title">自定义磁贴</string>
+    <string name="advanced_reboot_customize_tiles_title">自定义重启菜单</string>
     <string name="advanced_reboot_custom_apps_section">你的应用</string>
     <string name="advanced_reboot_add_app">添加应用</string>
     <string name="advanced_reboot_tap_to_remove">点按以移除</string>

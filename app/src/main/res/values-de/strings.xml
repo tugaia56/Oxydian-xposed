@@ -1083,7 +1083,7 @@
     <string name="misc_power_menu_hide_sos_summary">Entfernt die SOS-Taste aus dem Ausschaltmenü</string>
     <string name="advanced_reboot_grid_style_title">Erweiterte Neustart-Kacheln</string>
     <string name="advanced_reboot_grid_style_summary">Fügt dem Ausschaltmenü erweiterte Neustart-Optionen hinzu, als Raster aus Kacheln</string>
-    <string name="advanced_reboot_customize_tiles_title">Kacheln anpassen</string>
+    <string name="advanced_reboot_customize_tiles_title">Neustartmenü anpassen</string>
     <string name="advanced_reboot_custom_apps_section">Deine Apps</string>
     <string name="advanced_reboot_add_app">App hinzufügen</string>
     <string name="advanced_reboot_tap_to_remove">Zum Entfernen tippen</string>

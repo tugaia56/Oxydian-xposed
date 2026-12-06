@@ -1083,7 +1083,7 @@
     <string name="misc_power_menu_hide_sos_summary">Menghapus tombol SOS dari menu daya</string>
     <string name="advanced_reboot_grid_style_title">Ubin mulai ulang lanjutan</string>
     <string name="advanced_reboot_grid_style_summary">Menambahkan opsi mulai ulang lanjutan ke menu daya, ditampilkan sebagai kisi ubin</string>
-    <string name="advanced_reboot_customize_tiles_title">Sesuaikan ubin</string>
+    <string name="advanced_reboot_customize_tiles_title">Sesuaikan menu mulai ulang</string>
     <string name="advanced_reboot_custom_apps_section">Aplikasi Anda</string>
     <string name="advanced_reboot_add_app">Tambah aplikasi</string>
     <string name="advanced_reboot_tap_to_remove">Ketuk untuk menghapus</string>

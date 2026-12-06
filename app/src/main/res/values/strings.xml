@@ -365,7 +365,7 @@
     <string name="advanced_reboot_y_offset_title">Y Offset</string>
     <string name="advanced_reboot_grid_style_title">Advanced Reboot Tiles</string>
     <string name="advanced_reboot_grid_style_summary">Add advanced reboot options to power menu, shown as a grid of tiles</string>
-    <string name="advanced_reboot_customize_tiles_title">Customize Tiles</string>
+    <string name="advanced_reboot_customize_tiles_title">Customize Reboot Menu</string>
     <string name="advanced_reboot_custom_apps_section">Your Apps</string>
     <string name="advanced_reboot_add_app">Add App</string>
     <string name="advanced_reboot_tap_to_remove">Tap to remove</string>
