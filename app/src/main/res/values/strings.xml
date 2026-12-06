@@ -1568,5 +1568,7 @@
     <string name="qs_folders_guide">1. Tap a folder, then choose its name, icon and tiles.\n\n2. Add it to quick settings with the pencil button.\n\n3. Tap the folder in quick settings to open it.\n\n4. In Options you can put two big folders in place of the music card.\n\n5. A folder is either big or small, never both.</string>
     <string name="qs_tile_slider_brightness">Brightness</string>
     <string name="qs_tile_slider_volume">Volume</string>
+    <string name="qs_tile_slider_brightness_h">Brightness horizontal</string>
+    <string name="qs_tile_slider_volume_h">Volume horizontal</string>
     <string name="qs_tile_slider_needs_write">Allow Oxydian to modify system settings to change the brightness.</string>
 </resources>

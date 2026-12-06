@@ -1560,5 +1560,7 @@
     <string name="qs_folders_guide">1. Торкніться папки та виберіть назву, значок і плитки.\n\n2. Додайте її до шторки кнопкою з олівцем.\n\n3. Торкніться папки у шторці, щоб відкрити її.\n\n4. У Параметрах можна поставити дві великі папки замість картки музики.\n\n5. Папка буває або великою, або малою, але не обома одразу.</string>
     <string name="qs_tile_slider_brightness">Яскравість</string>
     <string name="qs_tile_slider_volume">Гучність</string>
+    <string name="qs_tile_slider_brightness_h">Яскравість горизонтальна</string>
+    <string name="qs_tile_slider_volume_h">Гучність горизонтальна</string>
     <string name="qs_tile_slider_needs_write">Дозвольте Oxydian змінювати налаштування системи, щоб міняти яскравість.</string>
 </resources>

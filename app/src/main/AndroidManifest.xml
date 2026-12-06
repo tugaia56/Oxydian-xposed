@@ -174,7 +174,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@drawable/ic_qs_slider_brightness"
-            android:label="@string/qs_tile_slider_brightness"
+            android:label="@string/qs_tile_slider_brightness_h"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
@@ -186,7 +186,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@drawable/ic_qs_slider_volume"
-            android:label="@string/qs_tile_slider_volume"
+            android:label="@string/qs_tile_slider_volume_h"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />

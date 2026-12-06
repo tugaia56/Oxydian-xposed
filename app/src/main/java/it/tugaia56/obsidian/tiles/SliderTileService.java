@@ -4,10 +4,7 @@ import android.app.Dialog;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
-import android.graphics.Canvas;
-import android.graphics.Paint;
-import android.graphics.Path;
-import android.graphics.RectF;
+import android.content.res.ColorStateList;
 import android.graphics.drawable.Icon;
 import android.hardware.display.DisplayManager;
 import android.media.AudioManager;
@@ -19,9 +16,8 @@ import android.service.quicksettings.TileService;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
-import android.view.MotionEvent;
-import android.view.View;
 import android.widget.LinearLayout;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -43,7 +39,7 @@ public abstract class SliderTileService extends TileService {
         super.onStartListening();
         Tile tile = getQsTile();
         if (tile == null) return;
-        tile.setLabel(getString(brightness() ? R.string.qs_tile_slider_brightness : R.string.qs_tile_slider_volume));
+        tile.setLabel(getString(brightness() ? R.string.qs_tile_slider_brightness_h : R.string.qs_tile_slider_volume_h));
         tile.setIcon(Icon.createWithResource(this, brightness() ? R.drawable.ic_qs_slider_brightness : R.drawable.ic_qs_slider_volume));
         tile.setState(Tile.STATE_INACTIVE);
         tile.updateTile();
@@ -86,7 +82,6 @@ public abstract class SliderTileService extends TileService {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(Gravity.CENTER_HORIZONTAL);
-        box.setMinimumWidth(Math.round(210 * dp));
         int pad = Math.round(28 * dp);
         box.setPadding(pad, pad, pad, pad);
 
@@ -96,23 +91,10 @@ public abstract class SliderTileService extends TileService {
         title.setGravity(Gravity.CENTER);
         box.addView(title);
 
-        // barra alta e larga: si trascina dal basso verso l'alto, come quella di sistema
-        VerticalBar bar = new VerticalBar(this, accent, 28 * dp);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Math.round(88 * dp), Math.round(360 * dp));
-        lp.topMargin = Math.round(20 * dp);
-        lp.bottomMargin = Math.round(20 * dp);
-        box.addView(bar, lp);
-
-        TextView percent = new TextView(this);
-        percent.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26);
-        percent.setGravity(Gravity.CENTER);
-        box.addView(percent);
-
         float start = brightness() ? toStep(currentBrightness(min), min, max) / (float) STEPS
                 : (max <= 0 ? 0f : audio.getStreamVolume(AudioManager.STREAM_MUSIC) / (float) max);
-        bar.setLevel(start);
-        percent.setText(percentText(Math.round(start * 100), 100));
-        bar.setListener(level -> {
+        final TextView percent = new TextView(this);
+        final LevelListener apply = level -> {
             percent.setText(percentText(Math.round(level * 100), 100));
             try {
                 if (brightness()) {
@@ -124,6 +106,32 @@ public abstract class SliderTileService extends TileService {
             } catch (Throwable t) {
                 Log.w("Oxydian", "slider tile set", t);
             }
+        };
+        percent.setText(percentText(Math.round(start * 100), 100));
+
+        // barra orizzontale larga, con la percentuale sotto
+        box.setMinimumWidth(Math.round(300 * dp));
+        SeekBar bar = new SeekBar(this);
+        bar.setMax(STEPS);
+        ColorStateList tint = ColorStateList.valueOf(accent);
+        bar.setProgressTintList(tint);
+        bar.setThumbTintList(tint);
+        bar.setProgressBackgroundTintList(ColorStateList.valueOf((accent & 0x00FFFFFF) | 0x44000000));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = Math.round(20 * dp);
+        lp.bottomMargin = Math.round(8 * dp);
+        box.addView(bar, lp);
+        percent.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26);
+        percent.setGravity(Gravity.CENTER);
+        box.addView(percent);
+        bar.setProgress(Math.round(start * STEPS));
+        bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                if (fromUser) apply.onLevel(progress / (float) STEPS);
+            }
+            @Override public void onStartTrackingTouch(SeekBar seekBar) {}
+            @Override public void onStopTrackingTouch(SeekBar seekBar) {}
         });
 
         dialog.setContentView(box);
@@ -131,59 +139,7 @@ public abstract class SliderTileService extends TileService {
         return dialog;
     }
 
-    /** Barra verticale: fondo nell'accento tenue, riempimento pieno dal basso fino al dito. */
-    private static final class VerticalBar extends View {
-        interface Listener { void onLevel(float level); }
-
-        private final Paint back = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Path clip = new Path();
-        private final float radius;
-        private float level;
-        private Listener listener;
-
-        VerticalBar(Context context, int accent, float radius) {
-            super(context);
-            this.radius = radius;
-            back.setColor((accent & 0x00FFFFFF) | 0x40000000);
-            fill.setColor(accent);
-        }
-
-        void setListener(Listener l) { listener = l; }
-
-        void setLevel(float l) {
-            level = Math.max(0f, Math.min(1f, l));
-            invalidate();
-        }
-
-        @Override
-        protected void onDraw(Canvas canvas) {
-            int w = getWidth(), h = getHeight();
-            clip.reset();
-            clip.addRoundRect(new RectF(0, 0, w, h), radius, radius, Path.Direction.CW);
-            canvas.save();
-            canvas.clipPath(clip);
-            canvas.drawRect(0, 0, w, h, back);
-            canvas.drawRect(0, h * (1f - level), w, h, fill);
-            canvas.restore();
-        }
-
-        @Override
-        public boolean onTouchEvent(MotionEvent e) {
-            if (getHeight() == 0) return false;
-            switch (e.getActionMasked()) {
-                case MotionEvent.ACTION_DOWN:
-                    getParent().requestDisallowInterceptTouchEvent(true);
-                    // fall through
-                case MotionEvent.ACTION_MOVE:
-                    setLevel(1f - e.getY() / getHeight());
-                    if (listener != null) listener.onLevel(level);
-                    return true;
-                default:
-                    return true;
-            }
-        }
-    }
+    private interface LevelListener { void onLevel(float level); }
 
     private static String percentText(int progress, int max) {
         return (max <= 0 ? 0 : Math.round(progress * 100f / max)) + "%";

@@ -1560,5 +1560,7 @@
     <string name="qs_folders_guide">1. Toca una carpeta y elige su nombre, icono y accesos.\n\n2. Añádela al panel con el botón del lápiz.\n\n3. Toca la carpeta en el panel para abrirla.\n\n4. En Opciones puedes poner dos carpetas grandes en lugar de la tarjeta de música.\n\n5. Una carpeta es grande o pequeña, nunca las dos.</string>
     <string name="qs_tile_slider_brightness">Brillo</string>
     <string name="qs_tile_slider_volume">Volumen</string>
+    <string name="qs_tile_slider_brightness_h">Brillo horizontal</string>
+    <string name="qs_tile_slider_volume_h">Volumen horizontal</string>
     <string name="qs_tile_slider_needs_write">Permite que Oxydian modifique los ajustes del sistema para cambiar el brillo.</string>
 </resources>
