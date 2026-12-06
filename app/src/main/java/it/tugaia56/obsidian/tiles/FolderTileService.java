@@ -48,7 +48,7 @@ public abstract class FolderTileService extends TileService {
                 emoji.setBounds(0, 0, 96, 96);
                 emoji.draw(new Canvas(bitmap));
             }
-            if (bitmap == null) bitmap = QsFolderIcons.mini(QsFolders.split(ObsidianPrefs.getString(QsFolders.tilesKey(index()), "")), 96);
+            if (bitmap == null) bitmap = QsFolderIcons.mini(this, QsFolders.split(ObsidianPrefs.getString(QsFolders.tilesKey(index()), "")), 96);
             if (bitmap != null) return Icon.createWithBitmap(bitmap);
         } catch (Throwable t) {
             Log.w("Oxydian", "folder icon", t);
@@ -77,5 +77,21 @@ public abstract class FolderTileService extends TileService {
 
     public static final class Four extends FolderTileService {
         @Override protected int index() { return 4; }
+    }
+
+    public static final class Five extends FolderTileService {
+        @Override protected int index() { return 5; }
+    }
+
+    public static final class Six extends FolderTileService {
+        @Override protected int index() { return 6; }
+    }
+
+    public static final class Seven extends FolderTileService {
+        @Override protected int index() { return 7; }
+    }
+
+    public static final class Eight extends FolderTileService {
+        @Override protected int index() { return 8; }
     }
 }

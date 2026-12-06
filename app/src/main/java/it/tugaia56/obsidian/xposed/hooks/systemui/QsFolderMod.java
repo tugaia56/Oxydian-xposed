@@ -13,6 +13,7 @@ import android.content.res.ColorStateList;
 import android.content.res.Resources;
 import android.database.ContentObserver;
 import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
@@ -22,11 +23,15 @@ import android.os.Looper;
 import android.provider.Settings;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
+import android.text.TextUtils;
 import android.text.style.ImageSpan;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.view.Window;
 import android.view.WindowManager;
+import android.widget.FrameLayout;
 import android.widget.GridLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -42,6 +47,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 
 import it.tugaia56.obsidian.BuildConfig;
@@ -66,7 +72,7 @@ public class QsFolderMod extends XposedMods {
 
     private static final int TYPE_STATUS_BAR_SUB_PANEL = 2017;
     private static final String SERVICE = "it.tugaia56.obsidian.tiles.FolderTileService$";
-    private static final String[] NUMBERS = {"One", "Two", "Three", "Four"};
+    private static final String[] NUMBERS = {"One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"};
     private static final String[] LIST_KEYS = {"oplus_sysui_qs_tiles", "sysui_qs_tiles"};
     private static final String HIDDEN_KEY = "oxydian_qs_hidden";
 
@@ -89,6 +95,12 @@ public class QsFolderMod extends XposedMods {
 
     @Override public void updatePrefs(String... key) {
         if (key.length == 0 || key[0].startsWith("qs_folder")) arrangeSoon();
+        if (key.length == 0 || key[0].startsWith("qs_folder") || key[0].startsWith("qs_tile_border")) {
+            mMain.post(() -> {
+                mMediaVersion++;
+                for (View panel : mMediaPanels.keySet()) panel.invalidate();
+            });
+        }
     }
 
     private void arrangeSoon() {
@@ -197,6 +209,7 @@ public class QsFolderMod extends XposedMods {
             });
         }
         listenForAdd();
+        watchMediaPanel(lp.classLoader);
         // anche la matita cambia l'elenco: una cartella aggiunta o tolta si porta dietro i suoi riquadri
         ContentObserver observer = new ContentObserver(mMain) {
             @Override public void onChange(boolean selfChange) {
@@ -256,7 +269,8 @@ public class QsFolderMod extends XposedMods {
             // dei riquadri tolti (RisingOS). Li' non si nasconde niente, e quelli tolti prima tornano.
             if (!mHasInteractor && Xprefs.getBoolean(QsFolders.HIDE_KEY, false)) {
                 for (int i = 1; i <= QsFolders.COUNT; i++) {
-                    if (tiles.contains(folderSpec(i))) wanted.addAll(QsFolders.split(Xprefs.getString(QsFolders.tilesKey(i), "")));
+                    boolean shown = tiles.contains(folderSpec(i)) || (Xprefs.getBoolean(QsFolders.MEDIA_KEY, false) && (i == QsFolders.mediaFolder(Xprefs, 0) || i == QsFolders.mediaFolder(Xprefs, 1)));
+                    if (shown) wanted.addAll(QsFolders.split(Xprefs.getString(QsFolders.tilesKey(i), "")));
                 }
             }
 
@@ -361,7 +375,7 @@ public class QsFolderMod extends XposedMods {
         SpannableStringBuilder text = new SpannableStringBuilder();
         int n = 0;
         for (String spec : QsFolders.split(tiles)) {
-            Bitmap bitmap = QsFolderIcons.one(spec, size);
+            Bitmap bitmap = QsFolderIcons.one(mContext, spec, size);
             if (bitmap == null) continue;
             if (n > 0) text.append(n % 3 == 0 ? "\n" : "  ");
             BitmapDrawable drawable = new BitmapDrawable(mContext.getResources(), bitmap);
@@ -519,6 +533,192 @@ public class QsFolderMod extends XposedMods {
         TextView label;
     }
 
+    /** Bordo come i riquadri della tendina (scelta della pagina Riquadri); 0 = spento. */
+    private static int tileBorder(int accent) {
+        return !Xprefs.getBoolean("qs_tile_border_enabled", false) ? 0
+                : Xprefs.getBoolean("qs_tile_border_custom_color_use_accent", false) ? accent
+                : Xprefs.getInt("qs_tile_border_custom_color", accent);
+    }
+
+    // ── Due cartelle grandi al posto del riquadro musica (OxygenOS) ────────────
+
+    private static final String MEDIA_TAG = "oxydian_media_folders";
+    private final Map<View, Boolean> mMediaPanels = new WeakHashMap<>();
+    /** Quello che la musica aveva messo, nascosto da noi: torna com'era spegnendo l'interruttore. */
+    private final Map<View, Integer> mMediaHidden = new WeakHashMap<>();
+    private int mMediaVersion = 1;
+
+    private void watchMediaPanel(ClassLoader loader) {
+        Class<?> media = XposedHelpers.findClassIfExists("com.oplus.systemui.qs.media.OplusQsBaseMediaPanelView", loader);
+        if (media == null) return;
+        XposedBridge.hookAllMethods(media, "onFinishInflate", new XC_MethodHook() {
+            @Override protected void afterHookedMethod(MethodHookParam p) {
+                if (!(p.thisObject instanceof ViewGroup)) return;
+                ViewGroup panel = (ViewGroup) p.thisObject;
+                mMediaPanels.put(panel, Boolean.TRUE);
+                // prima di ogni disegno: OxygenOS rimette il riquadro musica quando vuole, qui lo si rinasconde
+                ViewTreeObserver.OnPreDrawListener check = () -> {
+                    try {
+                        mediaFolders(panel);
+                    } catch (Throwable t) {
+                        note("media folders: " + t);
+                    }
+                    return true;
+                };
+                panel.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+                    @Override public void onViewAttachedToWindow(View v) {
+                        v.getViewTreeObserver().addOnPreDrawListener(check);
+                    }
+                    @Override public void onViewDetachedFromWindow(View v) {
+                        v.getViewTreeObserver().removeOnPreDrawListener(check);
+                    }
+                });
+                if (panel.isAttachedToWindow()) panel.getViewTreeObserver().addOnPreDrawListener(check);
+            }
+        });
+    }
+
+    private void mediaFolders(ViewGroup panel) {
+        if (Xprefs == null) return;
+        View ours = panel.findViewWithTag(MEDIA_TAG);
+        boolean on = Xprefs.getBoolean(QsFolders.MEDIA_KEY, false);
+        if (ours != null && (!on || !Integer.valueOf(mMediaVersion).equals(XposedHelpers.getAdditionalInstanceField(ours, MEDIA_TAG)))) {
+            panel.removeView(ours);
+            ours = null;
+        }
+        if (!on) {
+            for (int i = 0; i < panel.getChildCount(); i++) {
+                Integer before = mMediaHidden.remove(panel.getChildAt(i));
+                if (before != null) panel.getChildAt(i).setVisibility(before);
+            }
+            return;
+        }
+        if (ours == null) {
+            ours = mediaView(panel.getContext());
+            XposedHelpers.setAdditionalInstanceField(ours, MEDIA_TAG, mMediaVersion);
+            panel.addView(ours, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        }
+        for (int i = 0; i < panel.getChildCount(); i++) {
+            View child = panel.getChildAt(i);
+            // invisibile e non tolto: il riquadro tiene la sua misura e a OxygenOS non manca niente
+            if (child != ours && child.getVisibility() == View.VISIBLE) {
+                mMediaHidden.put(child, View.VISIBLE);
+                child.setVisibility(View.INVISIBLE);
+            }
+        }
+    }
+
+    private View mediaView(Context context) {
+        Resources r = context.getResources();
+        float dp = r.getDisplayMetrics().density;
+        int accent = 0xFF000000 | AccentUtil.systemAccent();
+        int border = tileBorder(accent);
+        // come i riquadri e i cursori accanto, che col bordo restano piu' chiari dello sfondo
+        int fill = color(r, "button_material_dark", 0xFF242832);
+        boolean stack = Xprefs.getBoolean(QsFolders.MEDIA_STACK_KEY, false);
+
+        LinearLayout both = new LinearLayout(context);
+        both.setTag(MEDIA_TAG);
+        both.setOrientation(stack ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
+        for (int index = 1; index <= 2; index++) {
+            final int folder = QsFolders.mediaFolder(Xprefs, index - 1);
+            LinearLayout button = new LinearLayout(context);
+            button.setOrientation(stack ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
+            button.setGravity(Gravity.CENTER);
+            GradientDrawable shape = new GradientDrawable();
+            shape.setColor(fill);
+            shape.setCornerRadius(1000 * dp);   // a pillola, come i cursori accanto
+            if (border != 0) shape.setStroke(Math.round(1.5f * dp), border);
+            button.setBackground(shape);
+
+            ImageView icon = new ImageView(context);
+            icon.setImageBitmap(folderBitmap(context, folder, Math.round(30 * dp)));
+            // mini icone del contenuto (stessa scelta del riquadro grande), altrimenti il nome
+            View inside = Xprefs.getBoolean(QsFolders.BIG_ICONS_KEY, false)
+                    ? miniIcons(context, folder, stack ? 3 : 2) : null;
+            if (inside == null) {
+                String name = Xprefs.getString(QsFolders.nameKey(folder), "");
+                if (name.isEmpty()) name = ResourceManager.modRes.getString(QsFolders.defaultName(folder));
+                TextView label = new TextView(context);
+                label.setText(name);
+                label.setTextColor(0xFFFFFFFF);
+                label.setTextSize(13);
+                label.setMaxLines(1);
+                label.setEllipsize(TextUtils.TruncateAt.END);
+                label.setGravity(Gravity.CENTER);
+                label.setPadding(Math.round(4 * dp), 0, Math.round(4 * dp), 0);
+                inside = label;
+            }
+            LinearLayout.LayoutParams iconSize = new LinearLayout.LayoutParams(Math.round(30 * dp), Math.round(30 * dp));
+            if (stack) {
+                button.addView(icon, iconSize);
+                LinearLayout.LayoutParams next = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                next.leftMargin = Math.round(10 * dp);
+                button.addView(inside, next);
+            } else {
+                // l'icona in basso, alla stessa altezza di sole e altoparlante dei cursori
+                FrameLayout top = new FrameLayout(context);
+                top.addView(inside, new FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
+                button.addView(top, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+                iconSize.bottomMargin = Math.round(13 * dp);
+                button.addView(icon, iconSize);
+            }
+
+            button.setOnClickListener(v -> {
+                try {
+                    show(mContext, folder);
+                } catch (Throwable t) {
+                    note("media show: " + t);
+                }
+            });
+
+            LinearLayout.LayoutParams lp = stack
+                    ? new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
+                    : new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+            if (index == 2) {
+                if (stack) lp.topMargin = Math.round(8 * dp);
+                else lp.leftMargin = Math.round(8 * dp);
+            }
+            both.addView(button, lp);
+        }
+        return both;
+    }
+
+    /** Le icone di quello che sta nella cartella (al massimo sei), in colonne; null se non ce ne sono. */
+    private static View miniIcons(Context context, int index, int columns) {
+        float dp = context.getResources().getDisplayMetrics().density;
+        int size = Math.round(16 * dp), gap = Math.round(4 * dp);
+        GridLayout grid = new GridLayout(context);
+        grid.setColumnCount(columns);
+        for (String spec : QsFolders.split(Xprefs.getString(QsFolders.tilesKey(index), ""))) {
+            Bitmap bitmap = QsFolderIcons.one(context, spec, size);
+            if (bitmap == null) continue;
+            ImageView one = new ImageView(context);
+            one.setImageBitmap(bitmap);
+            one.setPadding(gap, gap, gap, gap);
+            grid.addView(one, new ViewGroup.LayoutParams(size + 2 * gap, size + 2 * gap));
+            if (grid.getChildCount() == 6) break;
+        }
+        return grid.getChildCount() == 0 ? null : grid;
+    }
+
+    /** L'icona della cartella come sul suo riquadro: emoji, simbolo scelto o mini icone del contenuto. */
+    private static Bitmap folderBitmap(Context context, int index, int size) {
+        String icon = Xprefs.getString(QsFolders.iconKey(index), "");
+        if (icon.startsWith(QsFolders.EMOJI)) {
+            Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+            EmojiDrawable emoji = new EmojiDrawable(icon.substring(QsFolders.EMOJI.length()), size);
+            emoji.setBounds(0, 0, size, size);
+            emoji.draw(new Canvas(bitmap));
+            return bitmap;
+        }
+        Bitmap bitmap = icon.isEmpty() ? null : QsFolderIcons.symbol(icon, size);
+        if (bitmap == null) bitmap = QsFolderIcons.mini(context, QsFolders.split(Xprefs.getString(QsFolders.tilesKey(index), "")), size);
+        return bitmap != null ? bitmap : QsFolderIcons.symbol("extra", size);
+    }
+
     private void show(Context context, int index) {
         if (mDialog != null && mDialog.isShowing()) mDialog.dismiss();
         if (mFactory == null) {
@@ -532,6 +732,8 @@ public class QsFolderMod extends XposedMods {
         float dp = r.getDisplayMetrics().density;
         int page = color(r, "background_dark", 0xFF1B2029), tileColor = color(r, "button_material_dark", 0xFF242832);
         int accent = 0xFF000000 | AccentUtil.systemAccent();
+        int border = tileBorder(accent);
+        boolean borderOffOnly = Xprefs.getBoolean("qs_tile_border_only_off", false);
 
         LinearLayout box = new LinearLayout(context);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -620,7 +822,7 @@ public class QsFolderMod extends XposedMods {
         final Runnable refresh = new Runnable() {
             @Override public void run() {
                 if (!dialog.isShowing()) return;
-                for (Cell cell : cells) update(context, cell, accent, tileColor);
+                for (Cell cell : cells) update(context, cell, accent, border == 0 ? tileColor : page, border, borderOffOnly);
                 mMain.postDelayed(this, 400);
             }
         };
@@ -650,7 +852,7 @@ public class QsFolderMod extends XposedMods {
         note("no click method");
     }
 
-    private void update(Context context, Cell cell, int accent, int tileColor) {
+    private void update(Context context, Cell cell, int accent, int tileColor, int border, boolean borderOffOnly) {
         try {
             XposedHelpers.callMethod(cell.tile, "refreshState");
             Object state = XposedHelpers.callMethod(cell.tile, "getState");
@@ -662,6 +864,9 @@ public class QsFolderMod extends XposedMods {
             GradientDrawable circle = new GradientDrawable();
             circle.setShape(GradientDrawable.OVAL);
             circle.setColor(s == 2 ? accent : tileColor);
+            if (border != 0 && !(borderOffOnly && s == 2)) {
+                circle.setStroke(Math.round(1.5f * context.getResources().getDisplayMetrics().density), border);
+            }
             cell.circle.setBackground(circle);
             Object icon = XposedHelpers.getObjectField(state, "icon");
             if (icon == null) {

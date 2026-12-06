@@ -11,7 +11,7 @@ import it.tugaia56.obsidian.R;
  */
 public final class QsFolders {
 
-    public static final int COUNT = 4;
+    public static final int COUNT = 8;
 
     /** Riquadri di sistema sceglibili: nome interno di SystemUI e scritta da mostrare, nello stesso ordine. */
     public static final String[] SPECS = {
@@ -40,11 +40,50 @@ public final class QsFolders {
     /** Nel riquadro grande: le mini icone del contenuto al posto del nome. */
     public static final String BIG_ICONS_KEY = "qs_folder_big_icons";
 
-    private static final String[] SERVICES = {"One", "Two", "Three", "Four"};
+    /** Al posto del riquadro musica due cartelle grandi (la 1 e la 2): affiancate, oppure una sopra l'altra. */
+    public static final String MEDIA_KEY = "qs_folder_media";
+    public static final String MEDIA_STACK_KEY = "qs_folder_media_stack";
+    /** Le due cartelle grandi al posto della musica: numero da 1 a {@link #COUNT} (salvato come testo). */
+    public static final String MEDIA_FIRST_KEY = "qs_folder_media_first";
+    public static final String MEDIA_SECOND_KEY = "qs_folder_media_second";
+
+    /** @param slot 0 = prima (sinistra o sopra), 1 = seconda */
+    public static int mediaFolder(android.content.SharedPreferences prefs, int slot) {
+        try {
+            int n = Integer.parseInt(prefs.getString(slot == 0 ? MEDIA_FIRST_KEY : MEDIA_SECOND_KEY, String.valueOf(slot + 1)));
+            return n >= 1 && n <= COUNT ? n : slot + 1;
+        } catch (RuntimeException e) {
+            return slot + 1;
+        }
+    }
+
+    private static final String[] SERVICES = {"One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"};
 
     /** Nome completo del riquadro della cartella (classe di FolderTileService). */
     public static String service(int index) {
         return "it.tugaia56.obsidian.tiles.FolderTileService$" + SERVICES[index - 1];
+    }
+
+    /**
+     * Le cartelle che stanno gia' grandi al posto della musica non si possono aggiungere anche come riquadri piccoli:
+     * il loro servizio esce dall'elenco dei riquadri disponibili (le altre cartelle restano). Con l'interruttore spento
+     * tornano tutte.
+     */
+    public static void syncMediaTiles(android.content.Context context, android.content.SharedPreferences prefs) {
+        boolean media = prefs.getBoolean(MEDIA_KEY, false);
+        android.content.pm.PackageManager pm = context.getPackageManager();
+        for (int i = 1; i <= COUNT; i++) {
+            boolean big = media && (i == mediaFolder(prefs, 0) || i == mediaFolder(prefs, 1));
+            android.content.ComponentName name = new android.content.ComponentName(context.getPackageName(), service(i));
+            int wanted = big ? android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+                    : android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DEFAULT;
+            try {
+                if (pm.getComponentEnabledSetting(name) != wanted) {
+                    pm.setComponentEnabledSetting(name, wanted, android.content.pm.PackageManager.DONT_KILL_APP);
+                }
+            } catch (RuntimeException ignored) {
+            }
+        }
     }
 
     /** Davanti all'emoji nella scelta dell'icona ("emoji:..."). */
@@ -70,7 +109,8 @@ public final class QsFolders {
     }
 
     private static final int[] DEFAULT_NAMES = {
-            R.string.qs_tile_folder1, R.string.qs_tile_folder2, R.string.qs_tile_folder3, R.string.qs_tile_folder4
+            R.string.qs_tile_folder1, R.string.qs_tile_folder2, R.string.qs_tile_folder3, R.string.qs_tile_folder4,
+            R.string.qs_tile_folder5, R.string.qs_tile_folder6, R.string.qs_tile_folder7, R.string.qs_tile_folder8
     };
 
     private QsFolders() {}

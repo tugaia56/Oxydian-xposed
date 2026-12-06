@@ -1482,6 +1482,7 @@
     <string name="qs_folders_note">Añade la carpeta a los ajustes rápidos con el lápiz y tócala para abrirla.</string>
     <string name="qs_folder_name">Nombre</string>
     <string name="qs_folder_tiles">Mosaicos</string>
+    <string name="qs_folder_tiles_count">Mosaicos activos: %1$d</string>
     <string name="qs_folder_none">Vacía</string>
     <string name="qs_folder_empty">Carpeta vacía: elige los mosaicos en Oxydian</string>
     <string name="qs_folder_t_cell">Datos móviles</string>
@@ -1504,6 +1505,10 @@
     <string name="qs_tile_folder2">Carpeta 2</string>
     <string name="qs_tile_folder3">Carpeta 3</string>
     <string name="qs_tile_folder4">Carpeta 4</string>
+    <string name="qs_tile_folder5">Carpeta 5</string>
+    <string name="qs_tile_folder6">Carpeta 6</string>
+    <string name="qs_tile_folder7">Carpeta 7</string>
+    <string name="qs_tile_folder8">Carpeta 8</string>
     <string name="qs_folder_needs_module">Activa Oxydian para la interfaz del sistema para abrir la carpeta</string>
     <string name="qs_folder_icon">Icono</string>
     <string name="qs_folder_icon_mini">Miniiconos de los mosaicos</string>
@@ -1520,6 +1525,10 @@
     <string name="qs_folder_big_icons_summary">Muestra lo que contiene la carpeta</string>
     <string name="qs_folder_icon_emoji">Emoji</string>
     <string name="qs_folder_emoji_search">Buscar emoji…</string>
+    <string name="qs_folder_media">Dos carpetas grandes en lugar de la música</string>
+    <string name="qs_folder_media_summary">Dos carpetas a tu elección ocupan su lugar; los controles de música desaparecen del panel</string>
+    <string name="qs_folder_media_vertical">Verticales (lado a lado)</string>
+    <string name="qs_folder_media_horizontal">Horizontales (una sobre otra)</string>
     <string name="qs_symbol_home">Casa</string>
     <string name="qs_symbol_car">Coche</string>
     <string name="qs_symbol_work">Trabajo</string>
@@ -1543,4 +1552,8 @@
     <string name="nav_screenshot_enabler_summary_pure">Permite capturas y grabación de pantalla en las apps que las bloquean. Requiere marcar Sistema (framework) en el ámbito de Vector/LSPosed y reiniciar</string>
     <string name="nav_corepatch_summary_pure">Permite instalar versiones anteriores de las apps. Requiere marcar Sistema (framework) en el ámbito de Vector/LSPosed y reiniciar</string>
     <string name="mod_health_intro_pure">Muestra qué mods se instalaron correctamente la última vez que arrancó cada proceso (SystemUI, Ajustes, Framework). No es una comprobación en directo: refleja el estado del último reinicio; tras actualizar la ROM basta con reiniciar y volver a abrir esta pantalla.</string>
+    <string name="qs_folder_media_first">Primera carpeta (izquierda o arriba)</string>
+    <string name="qs_folder_media_second">Segunda carpeta (derecha o abajo)</string>
+    <string name="qs_folders_options_title">Opciones</string>
+    <string name="qs_folders_list_title">Carpetas</string>
 </resources>

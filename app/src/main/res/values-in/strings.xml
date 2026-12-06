@@ -1482,6 +1482,7 @@
     <string name="qs_folders_note">Tambahkan folder ke setelan cepat dengan tombol pensil, lalu ketuk untuk membukanya.</string>
     <string name="qs_folder_name">Nama</string>
     <string name="qs_folder_tiles">Ubin</string>
+    <string name="qs_folder_tiles_count">Ubin aktif: %1$d</string>
     <string name="qs_folder_none">Kosong</string>
     <string name="qs_folder_empty">Folder kosong: pilih ubinnya di Oxydian</string>
     <string name="qs_folder_t_cell">Data seluler</string>
@@ -1504,6 +1505,10 @@
     <string name="qs_tile_folder2">Folder 2</string>
     <string name="qs_tile_folder3">Folder 3</string>
     <string name="qs_tile_folder4">Folder 4</string>
+    <string name="qs_tile_folder5">Folder 5</string>
+    <string name="qs_tile_folder6">Folder 6</string>
+    <string name="qs_tile_folder7">Folder 7</string>
+    <string name="qs_tile_folder8">Folder 8</string>
     <string name="qs_folder_needs_module">Aktifkan Oxydian untuk UI Sistem untuk membuka folder</string>
     <string name="qs_folder_icon">Ikon</string>
     <string name="qs_folder_icon_mini">Ikon mini ubin</string>
@@ -1520,6 +1525,10 @@
     <string name="qs_folder_big_icons_summary">Menampilkan isi folder</string>
     <string name="qs_folder_icon_emoji">Emoji</string>
     <string name="qs_folder_emoji_search">Cari emoji…</string>
+    <string name="qs_folder_media">Dua folder besar menggantikan kartu musik</string>
+    <string name="qs_folder_media_summary">Dua folder pilihan Anda mengambil tempatnya; kontrol musik hilang dari panel</string>
+    <string name="qs_folder_media_vertical">Vertikal (berdampingan)</string>
+    <string name="qs_folder_media_horizontal">Horizontal (satu di atas yang lain)</string>
     <string name="qs_symbol_home">Rumah</string>
     <string name="qs_symbol_car">Mobil</string>
     <string name="qs_symbol_work">Kerja</string>
@@ -1543,4 +1552,8 @@
     <string name="nav_screenshot_enabler_summary_pure">Izinkan tangkapan layar dan perekaman layar di aplikasi yang memblokirnya. Centang Sistem (framework) di cakupan Vector/LSPosed, lalu mulai ulang</string>
     <string name="nav_corepatch_summary_pure">Izinkan menurunkan versi aplikasi. Centang Sistem (framework) di cakupan Vector/LSPosed, lalu mulai ulang</string>
     <string name="mod_health_intro_pure">Menampilkan mod mana yang terpasang dengan benar saat setiap proses (SystemUI, Setelan, Framework) terakhir dimulai. Bukan pemeriksaan langsung: ini mencerminkan keadaan sejak mulai ulang terakhir — setelah ROM diperbarui, cukup mulai ulang dan buka lagi layar ini.</string>
+    <string name="qs_folder_media_first">Folder pertama (kiri atau atas)</string>
+    <string name="qs_folder_media_second">Folder kedua (kanan atau bawah)</string>
+    <string name="qs_folders_options_title">Opsi</string>
+    <string name="qs_folders_list_title">Folder</string>
 </resources>

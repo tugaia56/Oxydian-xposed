@@ -1,6 +1,12 @@
 package it.tugaia56.obsidian.utils;
 
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.pm.PackageManager;
+import android.content.pm.ServiceInfo;
 import android.graphics.Bitmap;
+import android.graphics.PorterDuff;
+import android.graphics.drawable.Drawable;
 import android.graphics.Canvas;
 import android.graphics.Matrix;
 import android.graphics.Paint;
@@ -112,18 +118,44 @@ public final class QsFolderIcons {
         return bitmap;
     }
 
+    /** Come one(spec, size), ma anche per i riquadri delle app ("custom(pacchetto/classe)"): l'icona del loro servizio, in bianco. */
+    public static Bitmap one(Context context, String spec, int size) {
+        Bitmap bitmap = one(spec, size);
+        if (bitmap != null || context == null || !spec.startsWith("custom(") || !spec.endsWith(")")) return bitmap;
+        try {
+            ComponentName name = ComponentName.unflattenFromString(spec.substring(7, spec.length() - 1));
+            if (name == null) return null;
+            PackageManager pm = context.getPackageManager();
+            ServiceInfo info = pm.getServiceInfo(name, 0);
+            Drawable icon = info.loadIcon(pm).mutate();
+            // l'icona del riquadro e' una sagoma: si colora di bianco; se manca c'e' solo quella dell'app, che resta com'e'
+            if (info.icon != 0) {
+                icon.setTint(0xFFFFFFFF);
+                icon.setTintMode(PorterDuff.Mode.SRC_IN);
+            }
+            Bitmap out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+            icon.setBounds(0, 0, size, size);
+            icon.draw(new Canvas(out));
+            return out;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
     /** Le mini icone dei primi quattro riquadri, a griglia; null se la cartella e' vuota. */
     public static Bitmap mini(List<String> specs, int size) {
+        return mini(null, specs, size);
+    }
+
+    public static Bitmap mini(Context context, List<String> specs, int size) {
         Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bitmap);
-        Paint paint = paint();
         float gap = size * 0.06f, side = (size - gap) / 2f;
         int n = 0;
         for (String spec : specs) {
-            String data = TILES.get(spec);
-            if (data == null) continue;
-            fill(canvas, paint, data, spec, new RectF((n % 2) * (side + gap), (n / 2) * (side + gap),
-                    (n % 2) * (side + gap) + side, (n / 2) * (side + gap) + side));
+            Bitmap one = one(context, spec, Math.max(1, Math.round(side)));
+            if (one == null) continue;
+            canvas.drawBitmap(one, (n % 2) * (side + gap), (n / 2) * (side + gap), null);
             if (++n == 4) break;
         }
         return n == 0 ? null : bitmap;

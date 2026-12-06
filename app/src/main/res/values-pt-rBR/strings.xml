@@ -1482,6 +1482,7 @@
     <string name="qs_folders_note">Adicione a pasta às configurações rápidas com o lápis e toque para abrir.</string>
     <string name="qs_folder_name">Nome</string>
     <string name="qs_folder_tiles">Blocos</string>
+    <string name="qs_folder_tiles_count">Blocos ativos: %1$d</string>
     <string name="qs_folder_none">Vazia</string>
     <string name="qs_folder_empty">Pasta vazia: escolha os blocos no Oxydian</string>
     <string name="qs_folder_t_cell">Dados móveis</string>
@@ -1504,6 +1505,10 @@
     <string name="qs_tile_folder2">Pasta 2</string>
     <string name="qs_tile_folder3">Pasta 3</string>
     <string name="qs_tile_folder4">Pasta 4</string>
+    <string name="qs_tile_folder5">Pasta 5</string>
+    <string name="qs_tile_folder6">Pasta 6</string>
+    <string name="qs_tile_folder7">Pasta 7</string>
+    <string name="qs_tile_folder8">Pasta 8</string>
     <string name="qs_folder_needs_module">Ative o Oxydian para a interface do sistema para abrir a pasta</string>
     <string name="qs_folder_icon">Ícone</string>
     <string name="qs_folder_icon_mini">Miniícones dos blocos</string>
@@ -1520,6 +1525,10 @@
     <string name="qs_folder_big_icons_summary">Mostra o que a pasta contém</string>
     <string name="qs_folder_icon_emoji">Emoji</string>
     <string name="qs_folder_emoji_search">Pesquisar emoji…</string>
+    <string name="qs_folder_media">Duas pastas grandes no lugar da música</string>
+    <string name="qs_folder_media_summary">Duas pastas à sua escolha ocupam o lugar; os controles de música saem do painel</string>
+    <string name="qs_folder_media_vertical">Verticais (lado a lado)</string>
+    <string name="qs_folder_media_horizontal">Horizontais (uma sobre a outra)</string>
     <string name="qs_symbol_home">Casa</string>
     <string name="qs_symbol_car">Carro</string>
     <string name="qs_symbol_work">Trabalho</string>
@@ -1543,4 +1552,8 @@
     <string name="nav_screenshot_enabler_summary_pure">Permite capturas e gravação de tela em apps que as bloqueiam. É preciso marcar Sistema (framework) no escopo do Vector/LSPosed e depois reiniciar</string>
     <string name="nav_corepatch_summary_pure">Permite instalar versões anteriores de apps. É preciso marcar Sistema (framework) no escopo do Vector/LSPosed e depois reiniciar</string>
     <string name="mod_health_intro_pure">Mostra quais mods foram instalados corretamente na última vez que cada processo (SystemUI, Configurações, Framework) iniciou. Não é uma verificação ao vivo: reflete o estado da última reinicialização — depois de atualizar a ROM, basta reiniciar e abrir esta tela de novo.</string>
+    <string name="qs_folder_media_first">Primeira pasta (esquerda ou acima)</string>
+    <string name="qs_folder_media_second">Segunda pasta (direita ou abaixo)</string>
+    <string name="qs_folders_options_title">Opções</string>
+    <string name="qs_folders_list_title">Pastas</string>
 </resources>

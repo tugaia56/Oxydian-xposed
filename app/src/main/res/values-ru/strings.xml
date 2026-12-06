@@ -1482,6 +1482,7 @@
     <string name="qs_folders_note">Добавьте папку в быстрые настройки кнопкой с карандашом и нажмите, чтобы открыть.</string>
     <string name="qs_folder_name">Название</string>
     <string name="qs_folder_tiles">Плитки</string>
+    <string name="qs_folder_tiles_count">Активные плитки: %1$d</string>
     <string name="qs_folder_none">Пусто</string>
     <string name="qs_folder_empty">Пустая папка: выберите плитки в Oxydian</string>
     <string name="qs_folder_t_cell">Мобильный интернет</string>
@@ -1504,6 +1505,10 @@
     <string name="qs_tile_folder2">Папка 2</string>
     <string name="qs_tile_folder3">Папка 3</string>
     <string name="qs_tile_folder4">Папка 4</string>
+    <string name="qs_tile_folder5">Папка 5</string>
+    <string name="qs_tile_folder6">Папка 6</string>
+    <string name="qs_tile_folder7">Папка 7</string>
+    <string name="qs_tile_folder8">Папка 8</string>
     <string name="qs_folder_needs_module">Включите Oxydian для интерфейса системы, чтобы открыть папку</string>
     <string name="qs_folder_icon">Значок</string>
     <string name="qs_folder_icon_mini">Мини-значки плиток</string>
@@ -1520,6 +1525,10 @@
     <string name="qs_folder_big_icons_summary">Показывает содержимое папки</string>
     <string name="qs_folder_icon_emoji">Эмодзи</string>
     <string name="qs_folder_emoji_search">Поиск эмодзи…</string>
+    <string name="qs_folder_media">Две большие папки вместо плеера</string>
+    <string name="qs_folder_media_summary">Две выбранные вами папки занимают его место; управление музыкой исчезает из панели</string>
+    <string name="qs_folder_media_vertical">Вертикальные (рядом)</string>
+    <string name="qs_folder_media_horizontal">Горизонтальные (одна над другой)</string>
     <string name="qs_symbol_home">Дом</string>
     <string name="qs_symbol_car">Машина</string>
     <string name="qs_symbol_work">Работа</string>
@@ -1543,4 +1552,8 @@
     <string name="nav_screenshot_enabler_summary_pure">Разрешает снимки и запись экрана в приложениях, которые это запрещают. Нужно отметить «Система» (framework) в области действия Vector/LSPosed и перезагрузить</string>
     <string name="nav_corepatch_summary_pure">Разрешает устанавливать более старые версии приложений. Нужно отметить «Система» (framework) в области действия Vector/LSPosed и перезагрузить</string>
     <string name="mod_health_intro_pure">Показывает, какие моды корректно установились при последнем запуске каждого процесса (SystemUI, Настройки, Framework). Это не проверка в реальном времени: отражается состояние на момент последней перезагрузки — после обновления прошивки просто перезагрузите устройство и откройте этот экран снова.</string>
+    <string name="qs_folder_media_first">Первая папка (слева или сверху)</string>
+    <string name="qs_folder_media_second">Вторая папка (справа или снизу)</string>
+    <string name="qs_folders_options_title">Параметры</string>
+    <string name="qs_folders_list_title">Папки</string>
 </resources>

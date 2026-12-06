@@ -1482,6 +1482,7 @@
     <string name="qs_folders_note">用铅笔按钮把文件夹添加到快捷设置，点按即可打开。</string>
     <string name="qs_folder_name">名称</string>
     <string name="qs_folder_tiles">磁贴</string>
+    <string name="qs_folder_tiles_count">已启用磁贴：%1$d</string>
     <string name="qs_folder_none">空</string>
     <string name="qs_folder_empty">空文件夹：请在 Oxydian 中选择磁贴</string>
     <string name="qs_folder_t_cell">移动数据</string>
@@ -1504,6 +1505,10 @@
     <string name="qs_tile_folder2">文件夹 2</string>
     <string name="qs_tile_folder3">文件夹 3</string>
     <string name="qs_tile_folder4">文件夹 4</string>
+    <string name="qs_tile_folder5">文件夹 5</string>
+    <string name="qs_tile_folder6">文件夹 6</string>
+    <string name="qs_tile_folder7">文件夹 7</string>
+    <string name="qs_tile_folder8">文件夹 8</string>
     <string name="qs_folder_needs_module">请为系统界面启用 Oxydian 才能打开文件夹</string>
     <string name="qs_folder_icon">图标</string>
     <string name="qs_folder_icon_mini">磁贴迷你图标</string>
@@ -1520,6 +1525,10 @@
     <string name="qs_folder_big_icons_summary">显示文件夹中的内容</string>
     <string name="qs_folder_icon_emoji">表情符号</string>
     <string name="qs_folder_emoji_search">搜索表情符号…</string>
+    <string name="qs_folder_media">用两个大文件夹替换音乐卡片</string>
+    <string name="qs_folder_media_summary">您选择的两个文件夹占据其位置；音乐控制将从面板中消失</string>
+    <string name="qs_folder_media_vertical">竖排（并排）</string>
+    <string name="qs_folder_media_horizontal">横排（上下）</string>
     <string name="qs_symbol_home">家</string>
     <string name="qs_symbol_car">汽车</string>
     <string name="qs_symbol_work">工作</string>
@@ -1543,4 +1552,8 @@
     <string name="nav_screenshot_enabler_summary_pure">允许在禁止截屏和录屏的应用中使用这些功能。需要在 Vector/LSPosed 作用域中勾选系统（framework），然后重启</string>
     <string name="nav_corepatch_summary_pure">允许应用降级安装。需要在 Vector/LSPosed 作用域中勾选系统（framework），然后重启</string>
     <string name="mod_health_intro_pure">显示各进程（SystemUI、设置、Framework）上次启动时哪些模组安装成功。这不是实时检查：反映的是上次重启时的状态——ROM 更新后，重启并重新打开此页面即可。</string>
+    <string name="qs_folder_media_first">第一个文件夹（左侧或上方）</string>
+    <string name="qs_folder_media_second">第二个文件夹（右侧或下方）</string>
+    <string name="qs_folders_options_title">选项</string>
+    <string name="qs_folders_list_title">文件夹</string>
 </resources>

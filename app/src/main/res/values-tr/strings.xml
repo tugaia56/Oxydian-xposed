@@ -1482,6 +1482,7 @@
     <string name="qs_folders_note">Klasörü kalem düğmesiyle hızlı ayarlara ekleyin, açmak için dokunun.</string>
     <string name="qs_folder_name">Ad</string>
     <string name="qs_folder_tiles">Kutucuklar</string>
+    <string name="qs_folder_tiles_count">Etkin kutucuklar: %1$d</string>
     <string name="qs_folder_none">Boş</string>
     <string name="qs_folder_empty">Boş klasör: kutucukları Oxydian\'da seçin</string>
     <string name="qs_folder_t_cell">Mobil veri</string>
@@ -1504,6 +1505,10 @@
     <string name="qs_tile_folder2">Klasör 2</string>
     <string name="qs_tile_folder3">Klasör 3</string>
     <string name="qs_tile_folder4">Klasör 4</string>
+    <string name="qs_tile_folder5">Klasör 5</string>
+    <string name="qs_tile_folder6">Klasör 6</string>
+    <string name="qs_tile_folder7">Klasör 7</string>
+    <string name="qs_tile_folder8">Klasör 8</string>
     <string name="qs_folder_needs_module">Klasörü açmak için Sistem Arayüzü\'nde Oxydian\'ı etkinleştirin</string>
     <string name="qs_folder_icon">Simge</string>
     <string name="qs_folder_icon_mini">Kutucukların mini simgeleri</string>
@@ -1520,6 +1525,10 @@
     <string name="qs_folder_big_icons_summary">Klasörün içindekileri gösterir</string>
     <string name="qs_folder_icon_emoji">Emoji</string>
     <string name="qs_folder_emoji_search">Emoji ara…</string>
+    <string name="qs_folder_media">Müzik kartı yerine iki büyük klasör</string>
+    <string name="qs_folder_media_summary">Seçtiğiniz iki klasör yerini alır; müzik kontrolleri panelden kalkar</string>
+    <string name="qs_folder_media_vertical">Dikey (yan yana)</string>
+    <string name="qs_folder_media_horizontal">Yatay (üst üste)</string>
     <string name="qs_symbol_home">Ev</string>
     <string name="qs_symbol_car">Araba</string>
     <string name="qs_symbol_work">İş</string>
@@ -1543,4 +1552,8 @@
     <string name="nav_screenshot_enabler_summary_pure">Engelleyen uygulamalarda ekran görüntüsü ve ekran kaydına izin verir. Vector/LSPosed kapsamında Sistem (framework) işaretli olmalı, ardından yeniden başlatın</string>
     <string name="nav_corepatch_summary_pure">Uygulamaların eski sürüme düşürülmesine izin verir. Vector/LSPosed kapsamında Sistem (framework) işaretli olmalı, ardından yeniden başlatın</string>
     <string name="mod_health_intro_pure">Her işlemin (SystemUI, Ayarlar, Framework) son başlatılışında hangi modların doğru yüklendiğini gösterir. Canlı bir denetim değildir: son yeniden başlatmadaki durumu yansıtır; ROM güncellemesinden sonra yeniden başlatıp bu ekranı tekrar açmanız yeterlidir.</string>
+    <string name="qs_folder_media_first">Birinci klasör (sol veya üst)</string>
+    <string name="qs_folder_media_second">İkinci klasör (sağ veya alt)</string>
+    <string name="qs_folders_options_title">Seçenekler</string>
+    <string name="qs_folders_list_title">Klasörler</string>
 </resources>

@@ -1482,6 +1482,7 @@
     <string name="qs_folders_note">Thêm thư mục vào cài đặt nhanh bằng nút bút chì, rồi chạm để mở.</string>
     <string name="qs_folder_name">Tên</string>
     <string name="qs_folder_tiles">Các ô</string>
+    <string name="qs_folder_tiles_count">Ô đang dùng: %1$d</string>
     <string name="qs_folder_none">Trống</string>
     <string name="qs_folder_empty">Thư mục trống: chọn các ô trong Oxydian</string>
     <string name="qs_folder_t_cell">Dữ liệu di động</string>
@@ -1504,6 +1505,10 @@
     <string name="qs_tile_folder2">Thư mục 2</string>
     <string name="qs_tile_folder3">Thư mục 3</string>
     <string name="qs_tile_folder4">Thư mục 4</string>
+    <string name="qs_tile_folder5">Thư mục 5</string>
+    <string name="qs_tile_folder6">Thư mục 6</string>
+    <string name="qs_tile_folder7">Thư mục 7</string>
+    <string name="qs_tile_folder8">Thư mục 8</string>
     <string name="qs_folder_needs_module">Bật Oxydian cho Giao diện hệ thống để mở thư mục</string>
     <string name="qs_folder_icon">Biểu tượng</string>
     <string name="qs_folder_icon_mini">Biểu tượng nhỏ của các ô</string>
@@ -1520,6 +1525,10 @@
     <string name="qs_folder_big_icons_summary">Hiển thị nội dung của thư mục</string>
     <string name="qs_folder_icon_emoji">Emoji</string>
     <string name="qs_folder_emoji_search">Tìm emoji…</string>
+    <string name="qs_folder_media">Hai thư mục lớn thay cho thẻ nhạc</string>
+    <string name="qs_folder_media_summary">Hai thư mục bạn chọn thế chỗ; điều khiển nhạc biến mất khỏi bảng</string>
+    <string name="qs_folder_media_vertical">Dọc (cạnh nhau)</string>
+    <string name="qs_folder_media_horizontal">Ngang (trên dưới)</string>
     <string name="qs_symbol_home">Nhà</string>
     <string name="qs_symbol_car">Xe</string>
     <string name="qs_symbol_work">Công việc</string>
@@ -1543,4 +1552,8 @@
     <string name="nav_screenshot_enabler_summary_pure">Cho phép chụp và ghi màn hình trong các ứng dụng chặn việc này. Cần chọn Hệ thống (framework) trong phạm vi Vector/LSPosed, sau đó khởi động lại</string>
     <string name="nav_corepatch_summary_pure">Cho phép hạ cấp ứng dụng. Cần chọn Hệ thống (framework) trong phạm vi Vector/LSPosed, sau đó khởi động lại</string>
     <string name="mod_health_intro_pure">Hiển thị những mod đã cài đúng trong lần khởi động gần nhất của từng tiến trình (SystemUI, Cài đặt, Framework). Đây không phải kiểm tra trực tiếp: nó phản ánh trạng thái từ lần khởi động lại gần nhất — sau khi cập nhật ROM, chỉ cần khởi động lại và mở lại màn hình này.</string>
+    <string name="qs_folder_media_first">Thư mục thứ nhất (trái hoặc trên)</string>
+    <string name="qs_folder_media_second">Thư mục thứ hai (phải hoặc dưới)</string>
+    <string name="qs_folders_options_title">Tùy chọn</string>
+    <string name="qs_folders_list_title">Thư mục</string>
 </resources>

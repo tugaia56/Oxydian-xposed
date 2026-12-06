@@ -1467,12 +1467,17 @@
     <string name="qs_tile_folder2">Cartella 2</string>
     <string name="qs_tile_folder3">Cartella 3</string>
     <string name="qs_tile_folder4">Cartella 4</string>
+    <string name="qs_tile_folder5">Cartella 5</string>
+    <string name="qs_tile_folder6">Cartella 6</string>
+    <string name="qs_tile_folder7">Cartella 7</string>
+    <string name="qs_tile_folder8">Cartella 8</string>
     <string name="qs_folder_needs_module">Per aprire la cartella Oxydian deve essere attivo in Interfaccia di sistema</string>
     <string name="qs_folders_title">Cartelle tendina</string>
     <string name="qs_folders_summary">Raggruppa più riquadri in uno</string>
     <string name="qs_folders_note">Aggiungi la cartella alla tendina con la matita, poi toccala per aprirla.</string>
     <string name="qs_folder_name">Nome</string>
     <string name="qs_folder_tiles">Riquadri</string>
+    <string name="qs_folder_tiles_count">Riquadri attivi n. %1$d</string>
     <string name="qs_folder_none">Vuota</string>
     <string name="qs_folder_empty">Cartella vuota: scegli i riquadri in Oxydian</string>
     <string name="qs_folder_t_cell">Dati mobili</string>
@@ -1506,6 +1511,10 @@
     <string name="qs_folder_big_icons_summary">Mostra cosa c\'è nella cartella</string>
     <string name="qs_folder_icon_emoji">Emoji</string>
     <string name="qs_folder_emoji_search">Cerca emoji…</string>
+    <string name="qs_folder_media">Due cartelle grandi al posto della musica</string>
+    <string name="qs_folder_media_summary">Due cartelle a tua scelta prendono il suo posto; i comandi della musica spariscono dalla tendina</string>
+    <string name="qs_folder_media_vertical">Verticali (affiancate)</string>
+    <string name="qs_folder_media_horizontal">Orizzontali (una sopra l’altra)</string>
     <string name="qs_symbol_home">Casa</string>
     <string name="qs_symbol_car">Auto</string>
     <string name="qs_symbol_work">Lavoro</string>
@@ -1519,4 +1528,8 @@
     <string name="qs_symbol_shield">Sicurezza</string>
     <string name="qs_symbol_phone">Telefono</string>
     <string name="qs_symbol_extra">Extra</string>
+    <string name="qs_folder_media_first">Prima cartella (sinistra o sopra)</string>
+    <string name="qs_folder_media_second">Seconda cartella (destra o sotto)</string>
+    <string name="qs_folders_options_title">Opzioni</string>
+    <string name="qs_folders_list_title">Cartelle</string>
 </resources>

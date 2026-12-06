@@ -17,6 +17,7 @@ import java.util.List;
 
 import it.tugaia56.obsidian.R;
 import it.tugaia56.obsidian.ui.activity.MainActivity;
+import it.tugaia56.obsidian.ui.adapters.GroupUtils;
 import it.tugaia56.obsidian.ui.adapters.ListWidgetAdapter;
 import it.tugaia56.obsidian.ui.adapters.SwitchWidgetAdapter;
 import it.tugaia56.obsidian.utils.ObsidianPrefs;
@@ -24,6 +25,8 @@ import it.tugaia56.obsidian.utils.QsFolders;
 
 /** "Cartelle tendina": le quattro cartelle, con nome e riquadri scelti; il tocco apre QsFolderEditFragment. */
 public class QsFoldersFragment extends Fragment {
+
+    private boolean mOptionsOpen;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
@@ -40,6 +43,12 @@ public class QsFoldersFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        rebuild((RecyclerView) view);
+    }
+
+    private void rebuild(RecyclerView view) {
+        if (!isAdded()) return;
+        QsFolders.syncMediaTiles(requireContext(), ObsidianPrefs.getPrefs());
         List<RecyclerView.Adapter<?>> chain = new ArrayList<>();
 
         ListWidgetAdapter.ListItem note = new ListWidgetAdapter.ListItem(
@@ -47,6 +56,8 @@ public class QsFoldersFragment extends Fragment {
         note.noChevron = true;
         chain.add(new ListWidgetAdapter(List.of(note)));
 
+        // tutte le opzioni in una sola card col suo titolo, poi le cartelle
+        List<Object> options = new ArrayList<>();
         SwitchWidgetAdapter.SwitchItem hide = new SwitchWidgetAdapter.SwitchItem(
                 getString(R.string.qs_folder_hide), getString(R.string.qs_folder_hide_summary),
                 ObsidianPrefs.getBoolean(QsFolders.HIDE_KEY, false), null);
@@ -56,8 +67,56 @@ public class QsFoldersFragment extends Fragment {
                 ObsidianPrefs.getBoolean(QsFolders.BIG_ICONS_KEY, false), null);
         big.onChanged = () -> ObsidianPrefs.putBoolean(QsFolders.BIG_ICONS_KEY, big.checked);
         // su Android puro i riquadri messi in cartella non si tolgono (vedi QsFolderMod)
-        chain.add(new SwitchWidgetAdapter(it.tugaia56.obsidian.ui.PureAndroidFilter.active() ? List.of(big) : List.of(hide, big)));
+        if (!it.tugaia56.obsidian.ui.PureAndroidFilter.active()) options.add(hide);
+        options.add(big);
 
+        // due cartelle grandi al posto del riquadro musica: solo la tendina di OxygenOS ha quel riquadro
+        if (!it.tugaia56.obsidian.ui.PureAndroidFilter.active()) {
+            boolean on = ObsidianPrefs.getBoolean(QsFolders.MEDIA_KEY, false);
+            SwitchWidgetAdapter.SwitchItem media = new SwitchWidgetAdapter.SwitchItem(
+                    getString(R.string.qs_folder_media), getString(R.string.qs_folder_media_summary), on, null);
+            media.onChanged = () -> {
+                ObsidianPrefs.putBoolean(QsFolders.MEDIA_KEY, media.checked);
+                view.post(() -> rebuild(view));
+            };
+            options.add(media);
+            if (on) {
+                boolean stack = ObsidianPrefs.getBoolean(QsFolders.MEDIA_STACK_KEY, false);
+                for (boolean choice : new boolean[]{false, true}) {
+                    ListWidgetAdapter.ListItem row = new ListWidgetAdapter.ListItem(
+                            getString(choice ? R.string.qs_folder_media_horizontal : R.string.qs_folder_media_vertical),
+                            stack == choice ? "\u2713" : null, () -> {
+                                ObsidianPrefs.putBoolean(QsFolders.MEDIA_STACK_KEY, choice);
+                                rebuild(view);
+                            });
+                    row.noChevron = true;
+                    options.add(row);
+                }
+                for (int slot = 0; slot < 2; slot++) {
+                    final int which = slot;
+                    ListWidgetAdapter.ListItem row = new ListWidgetAdapter.ListItem(
+                            getString(slot == 0 ? R.string.qs_folder_media_first : R.string.qs_folder_media_second),
+                            name(QsFolders.mediaFolder(ObsidianPrefs.getPrefs(), slot)), () -> pickMedia(view, which));
+                    row.noChevron = true;
+                    options.add(row);
+                }
+            }
+        }
+        // la card "Opzioni" sta chiusa: un tocco sul titolo mostra le scelte
+        ListWidgetAdapter.ListItem head = new ListWidgetAdapter.ListItem(
+                getString(R.string.qs_folders_options_title) + (mOptionsOpen ? "  ▴" : "  ▾"), null, () -> {
+                    mOptionsOpen = !mOptionsOpen;
+                    rebuild(view);
+                });
+        head.noChevron = true;
+        List<Object> card = new ArrayList<>();
+        card.add(head);
+        if (mOptionsOpen) card.addAll(options);
+        GroupUtils.addGroup(chain, card);
+
+        chain.add(new it.tugaia56.obsidian.ui.adapters.SectionTitleAdapter(List.of(getString(R.string.qs_folders_list_title))));
+
+        List<Object> folders = new ArrayList<>();
         for (int i = 1; i <= QsFolders.COUNT; i++) {
             final int index = i;
             final String name = name(index);
@@ -67,10 +126,51 @@ public class QsFoldersFragment extends Fragment {
                 }
             });
             item.useAccentColor = !QsFolders.split(ObsidianPrefs.getString(QsFolders.tilesKey(index), "")).isEmpty();
-            chain.add(new ListWidgetAdapter(List.of(item)));
+            folders.add(item);
         }
+        GroupUtils.addGroup(chain, folders);
 
-        ((RecyclerView) view).setAdapter(new ConcatAdapter(chain.toArray(new RecyclerView.Adapter<?>[0])));
+        view.setAdapter(new ConcatAdapter(chain.toArray(new RecyclerView.Adapter<?>[0])));
+    }
+
+    /** Le cartelle che stanno gia' nella tendina come riquadro piccolo. */
+    private boolean[] smallFolders() {
+        boolean[] small = new boolean[QsFolders.COUNT + 1];
+        for (String key : new String[]{"oplus_sysui_qs_tiles", "sysui_qs_tiles"}) {
+            String raw;
+            try {
+                raw = android.provider.Settings.Secure.getString(requireContext().getContentResolver(), key);
+            } catch (RuntimeException e) {
+                continue;
+            }
+            if (raw == null) continue;
+            for (int i = 1; i <= QsFolders.COUNT; i++) {
+                if (raw.contains(QsFolders.service(i) + ")")) small[i] = true;
+            }
+        }
+        return small;
+    }
+
+    /** Una cartella o e' grande o e' piccola: qui compaiono solo quelle che non sono gia' piccole (ne' l'altra grande). */
+    private void pickMedia(RecyclerView view, int slot) {
+        int current = QsFolders.mediaFolder(ObsidianPrefs.getPrefs(), slot);
+        int other = QsFolders.mediaFolder(ObsidianPrefs.getPrefs(), 1 - slot);
+        boolean[] small = smallFolders();
+        List<String> names = new ArrayList<>();
+        List<Integer> folders = new ArrayList<>();
+        for (int i = 1; i <= QsFolders.COUNT; i++) {
+            if (i != current && (small[i] || i == other)) continue;
+            names.add(name(i));
+            folders.add(i);
+        }
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                .setTitle(slot == 0 ? R.string.qs_folder_media_first : R.string.qs_folder_media_second)
+                .setSingleChoiceItems(names.toArray(new String[0]), folders.indexOf(current), (dialog, which) -> {
+                    ObsidianPrefs.putString(slot == 0 ? QsFolders.MEDIA_FIRST_KEY : QsFolders.MEDIA_SECOND_KEY, String.valueOf(folders.get(which)));
+                    dialog.dismiss();
+                    rebuild(view);
+                })
+                .show();
     }
 
     private String name(int index) {

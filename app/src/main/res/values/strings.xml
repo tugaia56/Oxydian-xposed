@@ -1496,12 +1496,17 @@
     <string name="qs_tile_folder2">Folder 2</string>
     <string name="qs_tile_folder3">Folder 3</string>
     <string name="qs_tile_folder4">Folder 4</string>
+    <string name="qs_tile_folder5">Folder 5</string>
+    <string name="qs_tile_folder6">Folder 6</string>
+    <string name="qs_tile_folder7">Folder 7</string>
+    <string name="qs_tile_folder8">Folder 8</string>
     <string name="qs_folder_needs_module">Enable Oxydian for System UI to open the folder</string>
     <string name="qs_folders_title">Quick settings folders</string>
     <string name="qs_folders_summary">Group several tiles into one</string>
     <string name="qs_folders_note">Add the folder to quick settings with the pencil button, then tap it to open it.</string>
     <string name="qs_folder_name">Name</string>
     <string name="qs_folder_tiles">Tiles</string>
+    <string name="qs_folder_tiles_count">Active tiles: %1$d</string>
     <string name="qs_folder_none">Empty</string>
     <string name="qs_folder_empty">Empty folder: choose its tiles in Oxydian</string>
     <string name="qs_folder_t_cell">Mobile data</string>
@@ -1538,6 +1543,10 @@
     <string name="qs_folder_big_icons_summary">Shows what the folder contains</string>
     <string name="qs_folder_icon_emoji">Emoji</string>
     <string name="qs_folder_emoji_search">Search emoji…</string>
+    <string name="qs_folder_media">Two big folders instead of the music card</string>
+    <string name="qs_folder_media_summary">Two folders of your choice take its place; the music controls leave the panel</string>
+    <string name="qs_folder_media_vertical">Vertical (side by side)</string>
+    <string name="qs_folder_media_horizontal">Horizontal (one above the other)</string>
     <string name="qs_symbol_home">Home</string>
     <string name="qs_symbol_car">Car</string>
     <string name="qs_symbol_work">Work</string>
@@ -1551,4 +1560,8 @@
     <string name="qs_symbol_shield">Security</string>
     <string name="qs_symbol_phone">Phone</string>
     <string name="qs_symbol_extra">Extra</string>
+    <string name="qs_folder_media_first">First folder (left or top)</string>
+    <string name="qs_folder_media_second">Second folder (right or bottom)</string>
+    <string name="qs_folders_options_title">Options</string>
+    <string name="qs_folders_list_title">Folders</string>
 </resources>

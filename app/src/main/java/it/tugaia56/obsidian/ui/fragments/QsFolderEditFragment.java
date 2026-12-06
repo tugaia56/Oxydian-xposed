@@ -3,7 +3,11 @@ package it.tugaia56.obsidian.ui.fragments;
 import android.os.Bundle;
 import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.ComponentName;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import android.content.pm.ServiceInfo;
 import android.graphics.Paint;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -123,30 +127,69 @@ public class QsFolderEditFragment extends Fragment {
         for (Object row : icons) ((ListWidgetAdapter.ListItem) row).noChevron = true;
         GroupUtils.addGroup(chain, icons);
 
-        chain.add(new SectionTitleAdapter(List.of(getString(R.string.qs_folder_tiles))));
+        List<String[]> available = availableTiles();
         List<String> chosen = QsFolders.split(ObsidianPrefs.getString(QsFolders.tilesKey(index()), ""));
+        List<String> title = new ArrayList<>(List.of(activeTitle(available, chosen)));
+        SectionTitleAdapter titleAdapter = new SectionTitleAdapter(title);
+        chain.add(titleAdapter);
         // un riquadro sta in una sola cartella: quelli delle altre non vengono riproposti
         List<String> elsewhere = new ArrayList<>();
         for (int other = 1; other <= QsFolders.COUNT; other++) {
             if (other != index()) elsewhere.addAll(QsFolders.split(ObsidianPrefs.getString(QsFolders.tilesKey(other), "")));
         }
         List<Object> rows = new ArrayList<>();
-        for (int i = 0; i < QsFolders.SPECS.length; i++) {
-            final String spec = QsFolders.SPECS[i];
+        for (String[] tile : available) {
+            final String spec = tile[0];
             if (elsewhere.contains(spec) && !chosen.contains(spec)) continue;
             SwitchWidgetAdapter.SwitchItem item = new SwitchWidgetAdapter.SwitchItem(
-                    getString(QsFolders.LABELS[i]), null, chosen.contains(spec), null);
+                    tile[1], tile[2], chosen.contains(spec), null);
             item.onChanged = () -> {
                 List<String> now = QsFolders.split(ObsidianPrefs.getString(QsFolders.tilesKey(index()), ""));
                 now.remove(spec);
                 if (item.checked) now.add(spec);
                 ObsidianPrefs.putString(QsFolders.tilesKey(index()), String.join(",", now));
+                title.set(0, activeTitle(available, now));
+                titleAdapter.notifyItemChanged(0);
             };
             rows.add(item);
         }
         GroupUtils.addGroup(chain, rows);
 
         mRv.setAdapter(new ConcatAdapter(chain.toArray(new RecyclerView.Adapter<?>[0])));
+    }
+
+    /** Tutti i riquadri sceglibili: quelli di sistema, poi quelli di Oxydian e delle altre app. Voce = {nome interno, scritta, app o null}. */
+    private List<String[]> availableTiles() {
+        List<String[]> list = new ArrayList<>();
+        for (int i = 0; i < QsFolders.SPECS.length; i++) list.add(new String[]{QsFolders.SPECS[i], getString(QsFolders.LABELS[i]), null});
+        PackageManager pm = requireContext().getPackageManager();
+        List<String[]> apps = new ArrayList<>();
+        for (ResolveInfo found : pm.queryIntentServices(new Intent("android.service.quicksettings.action.QS_TILE"), 0)) {
+            ServiceInfo info = found.serviceInfo;
+            // le cartelle non stanno una dentro l'altra
+            if (info == null || info.name.startsWith("it.tugaia56.obsidian.tiles.FolderTileService")) continue;
+            String app = String.valueOf(info.applicationInfo.loadLabel(pm));
+            apps.add(new String[]{"custom(" + new ComponentName(info.packageName, info.name).flattenToShortString() + ")",
+                    String.valueOf(info.loadLabel(pm)), app, info.packageName});
+        }
+        String own = requireContext().getPackageName();
+        apps.sort((a, b) -> {
+            boolean ownA = own.equals(a[3]), ownB = own.equals(b[3]);
+            if (ownA != ownB) return ownA ? -1 : 1;
+            int byApp = a[2].compareToIgnoreCase(b[2]);
+            return byApp != 0 ? byApp : a[1].compareToIgnoreCase(b[1]);
+        });
+        for (String[] app : apps) list.add(new String[]{app[0], app[1], app[2]});
+        return list;
+    }
+
+    /** "Riquadri attivi n. x": quanti ne ha scelti questa cartella (quelli di app tolte non contano). */
+    private String activeTitle(List<String[]> available, List<String> chosen) {
+        int n = 0;
+        for (String[] tile : available) {
+            if (chosen.contains(tile[0])) n++;
+        }
+        return getString(R.string.qs_folder_tiles_count, n);
     }
 
     /** La griglia dei simboli: il tocco sceglie subito. */
