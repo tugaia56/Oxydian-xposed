@@ -1556,4 +1556,6 @@
     <string name="qs_folder_media_second">Segunda pasta (direita ou abaixo)</string>
     <string name="qs_folders_options_title">Opções</string>
     <string name="qs_folders_list_title">Pastas</string>
+    <string name="qs_folders_guide_title">Como funcionam as pastas</string>
+    <string name="qs_folders_guide">1. Toque em uma pasta e escolha nome, ícone e blocos.\n2. Adicione-a ao painel com o botão do lápis.\n3. Toque na pasta no painel para abri-la.\n4. Em Opções você pode colocar duas pastas grandes no lugar do cartão de música.\n5. Uma pasta é grande ou pequena, nunca as duas.</string>
 </resources>

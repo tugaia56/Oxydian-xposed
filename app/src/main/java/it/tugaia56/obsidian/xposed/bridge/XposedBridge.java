@@ -20,16 +20,26 @@ public final class XposedBridge {
 
     private static final String TAG = "Oxydian";
     private static XposedInterface framework;
+    private static boolean attached;
 
     private XposedBridge() {}
 
-    public static void attach(XposedInterface xposed) { framework = xposed; }
+    public static void attach(XposedInterface xposed) { framework = xposed; attached = true; }
+
+    /** Falso nel processo di Oxydian stesso: li' le API di Xposed non ci sono e niente si puo' agganciare. */
+    public static boolean isAttached() { return attached; }
 
     public static XposedInterface framework() { return framework; }
 
-    public static void log(String text) { framework.log(Log.INFO, TAG, String.valueOf(text)); }
+    public static void log(String text) {
+        if (!attached) { Log.i(TAG, String.valueOf(text)); return; }
+        framework.log(Log.INFO, TAG, String.valueOf(text));
+    }
 
-    public static void log(Throwable t) { framework.log(Log.ERROR, TAG, String.valueOf(t), t); }
+    public static void log(Throwable t) {
+        if (!attached) { Log.e(TAG, String.valueOf(t), t); return; }
+        framework.log(Log.ERROR, TAG, String.valueOf(t), t);
+    }
 
     public static XC_MethodHook.Unhook hookMethod(Member method, XC_MethodHook callback) {
         if (!(method instanceof Method) && !(method instanceof Constructor)) {

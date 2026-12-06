@@ -1556,4 +1556,6 @@
     <string name="qs_folder_media_second">Вторая папка (справа или снизу)</string>
     <string name="qs_folders_options_title">Параметры</string>
     <string name="qs_folders_list_title">Папки</string>
+    <string name="qs_folders_guide_title">Как работают папки</string>
+    <string name="qs_folders_guide">1. Нажмите на папку и выберите имя, значок и плитки.\n2. Добавьте её в шторку кнопкой с карандашом.\n3. Нажмите на папку в шторке, чтобы открыть её.\n4. В Параметрах можно поставить две большие папки вместо карточки музыки.\n5. Папка бывает либо большой, либо маленькой, но не обеими сразу.</string>
 </resources>

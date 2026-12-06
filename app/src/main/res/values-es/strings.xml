@@ -1556,4 +1556,6 @@
     <string name="qs_folder_media_second">Segunda carpeta (derecha o abajo)</string>
     <string name="qs_folders_options_title">Opciones</string>
     <string name="qs_folders_list_title">Carpetas</string>
+    <string name="qs_folders_guide_title">Cómo funcionan las carpetas</string>
+    <string name="qs_folders_guide">1. Toca una carpeta y elige su nombre, icono y accesos.\n2. Añádela al panel con el botón del lápiz.\n3. Toca la carpeta en el panel para abrirla.\n4. En Opciones puedes poner dos carpetas grandes en lugar de la tarjeta de música.\n5. Una carpeta es grande o pequeña, nunca las dos.</string>
 </resources>

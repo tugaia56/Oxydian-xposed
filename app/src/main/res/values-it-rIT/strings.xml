@@ -1532,4 +1532,6 @@
     <string name="qs_folder_media_second">Seconda cartella (destra o sotto)</string>
     <string name="qs_folders_options_title">Opzioni</string>
     <string name="qs_folders_list_title">Cartelle</string>
+    <string name="qs_folders_guide_title">Come funzionano le cartelle</string>
+    <string name="qs_folders_guide">1. Tocca una cartella e scegli nome, icona e riquadri.\n2. Aggiungila alla tendina con la matita.\n3. Tocca la cartella nella tendina per aprirla.\n4. Nelle Opzioni puoi mettere due cartelle grandi al posto della musica.\n5. Una cartella o è grande o è piccola, mai tutte e due.</string>
 </resources>

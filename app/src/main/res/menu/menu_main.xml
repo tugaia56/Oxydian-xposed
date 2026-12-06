@@ -4,6 +4,7 @@
 
     <item
         android:id="@+id/action_restart_systemui"
+        android:orderInCategory="100"
         android:icon="@drawable/ic_restart_systemui"
         android:title="@string/restart_systemui"
         app:showAsAction="always" />

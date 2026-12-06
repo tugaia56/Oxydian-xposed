@@ -44,17 +44,33 @@ public class QsFoldersFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         rebuild((RecyclerView) view);
+        // il "?" in alto a destra apre la guida
+        requireActivity().addMenuProvider(new androidx.core.view.MenuProvider() {
+            @Override
+            public void onCreateMenu(@NonNull android.view.Menu menu, @NonNull android.view.MenuInflater inflater) {
+                android.view.MenuItem help = menu.add(android.view.Menu.NONE, 7001, 50, R.string.qs_folders_guide_title);
+                help.setIcon(R.drawable.ic_help_circle);
+                help.setIconTintList(android.content.res.ColorStateList.valueOf(it.tugaia56.obsidian.utils.ObsidianTheme.accentColor()));
+                help.setShowAsAction(android.view.MenuItem.SHOW_AS_ACTION_ALWAYS);
+            }
+
+            @Override
+            public boolean onMenuItemSelected(@NonNull android.view.MenuItem item) {
+                if (item.getItemId() != 7001) return false;
+                it.tugaia56.obsidian.utils.ObsidianTheme.themeDialog(new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                        .setTitle(R.string.qs_folders_guide_title)
+                        .setMessage(R.string.qs_folders_guide)
+                        .setPositiveButton(android.R.string.ok, null)
+                        .show());
+                return true;
+            }
+        }, getViewLifecycleOwner(), androidx.lifecycle.Lifecycle.State.RESUMED);
     }
 
     private void rebuild(RecyclerView view) {
         if (!isAdded()) return;
         QsFolders.syncMediaTiles(requireContext(), ObsidianPrefs.getPrefs());
         List<RecyclerView.Adapter<?>> chain = new ArrayList<>();
-
-        ListWidgetAdapter.ListItem note = new ListWidgetAdapter.ListItem(
-                getString(R.string.qs_folders_note), null, null);
-        note.noChevron = true;
-        chain.add(new ListWidgetAdapter(List.of(note)));
 
         // tutte le opzioni in una sola card col suo titolo, poi le cartelle
         List<Object> options = new ArrayList<>();
@@ -163,14 +179,14 @@ public class QsFoldersFragment extends Fragment {
             names.add(name(i));
             folders.add(i);
         }
-        new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+        it.tugaia56.obsidian.utils.ObsidianTheme.themeDialog(new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
                 .setTitle(slot == 0 ? R.string.qs_folder_media_first : R.string.qs_folder_media_second)
                 .setSingleChoiceItems(names.toArray(new String[0]), folders.indexOf(current), (dialog, which) -> {
                     ObsidianPrefs.putString(slot == 0 ? QsFolders.MEDIA_FIRST_KEY : QsFolders.MEDIA_SECOND_KEY, String.valueOf(folders.get(which)));
                     dialog.dismiss();
                     rebuild(view);
                 })
-                .show();
+                .show());
     }
 
     private String name(int index) {

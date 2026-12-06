@@ -138,12 +138,17 @@ public final class GradientBorder {
     }
 
     private static void mark(GradientDrawable d, int width, int color) {
+        if (!XposedBridge.isAttached()) {
+            // dentro Oxydian (anteprime) niente aggancio: bordo normale
+            d.setStroke(width, 0xFF000000 | (color & 0xFFFFFF));
+            return;
+        }
         ensureHooked();
         d.setStroke(width, (MARK_ALPHA << 24) | (color & 0xFFFFFF));
     }
 
     private static void ensureHooked() {
-        if (sHooked) return;
+        if (sHooked || !XposedBridge.isAttached()) return;
         synchronized (GradientBorder.class) {
             if (sHooked) return;
             try {
@@ -197,6 +202,11 @@ public final class GradientBorder {
     }
 
     private static final ThreadLocal<Paint> sPaint = new ThreadLocal<>();
+
+    /** Per i disegni di Oxydian stesso (niente aggancio): ridisegna sopra il bordo sfumato, se acceso. */
+    public static void drawOver(GradientDrawable d, Canvas c, int width, int first) {
+        if (enabled()) draw(d, c, width, first);
+    }
 
     private static void draw(GradientDrawable d, Canvas c, int width, int first) {
         refresh();

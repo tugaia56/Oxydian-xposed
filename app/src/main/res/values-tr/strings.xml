@@ -1556,4 +1556,6 @@
     <string name="qs_folder_media_second">İkinci klasör (sağ veya alt)</string>
     <string name="qs_folders_options_title">Seçenekler</string>
     <string name="qs_folders_list_title">Klasörler</string>
+    <string name="qs_folders_guide_title">Klasörler nasıl çalışır</string>
+    <string name="qs_folders_guide">1. Bir klasöre dokunup adını, simgesini ve kutucuklarını seçin.\n2. Kalem düğmesiyle hızlı ayarlara ekleyin.\n3. Açmak için hızlı ayarlardaki klasöre dokunun.\n4. Seçenekler\'de müzik kartı yerine iki büyük klasör koyabilirsiniz.\n5. Bir klasör ya büyüktür ya küçüktür, ikisi birden olmaz.</string>
 </resources>

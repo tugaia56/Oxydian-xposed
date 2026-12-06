@@ -274,9 +274,19 @@ public class ObsidianTheme {
      *  {@code obs_dialog_bg} drawable resource — built at runtime from {@link #bgColor()}
      *  so it follows Tema (and any DST override) instead of staying dark-only. */
     public static GradientDrawable dialogBackground(Context ctx) {
-        GradientDrawable bg = new GradientDrawable();
+        final int stroke = Math.round(1.5f * ctx.getResources().getDisplayMetrics().density);
+        final int accent = accentColor();
+        // sfondo scuro con bordo nell'accento, come le finestre del Theme; col Bordo sfumato acceso, il bordo sfumato
+        GradientDrawable bg = new GradientDrawable() {
+            @Override
+            public void draw(android.graphics.Canvas canvas) {
+                super.draw(canvas);
+                it.tugaia56.obsidian.xposed.utils.GradientBorder.drawOver(this, canvas, stroke, accent);
+            }
+        };
         bg.setColor(bgColor());
         bg.setCornerRadius(dp(ctx, 28));
+        bg.setStroke(stroke, accent);
         return bg;
     }
 
