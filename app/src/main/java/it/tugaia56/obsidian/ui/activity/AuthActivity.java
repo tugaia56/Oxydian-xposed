@@ -11,6 +11,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
+import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -133,6 +134,23 @@ public class AuthActivity extends FragmentActivity {
 
     /** Same label→command mapping feeds both the plain list and the tile grid below — index
      *  order must stay identical between {@link #rebootLabels()} and {@link #rebootCommand}. */
+    /** Un'icona per voce, nello stesso ordine di {@link #rebootLabels()}. */
+    private static final int[] REBOOT_ICONS = {
+            R.drawable.ic_reboot_recovery, R.drawable.ic_reboot_bootloader, R.drawable.ic_reboot_safe,
+            R.drawable.ic_reboot_fast, R.drawable.ic_reboot_systemui, R.drawable.ic_reboot_lock,
+            R.drawable.ic_reboot_screenshot, R.drawable.ic_reboot_fastbootd, R.drawable.ic_reboot_restart,
+            R.drawable.ic_reboot_shutdown
+    };
+
+    private android.graphics.drawable.Drawable rebootIcon(int which, int sizePx, int tint) {
+        android.graphics.drawable.Drawable d = androidx.core.content.ContextCompat.getDrawable(this, REBOOT_ICONS[which]);
+        if (d == null) return null;
+        d = d.mutate();
+        d.setTint(tint);
+        d.setBounds(0, 0, sizePx, sizePx);
+        return d;
+    }
+
     private CharSequence[] rebootLabels() {
         return new CharSequence[]{
                 getString(R.string.advanced_reboot_recovery),
@@ -211,16 +229,68 @@ public class AuthActivity extends FragmentActivity {
     }
 
     private void showAdvancedRebootList() {
-        java.util.List<Integer> indices = visibleTileIndices();
+        final java.util.List<Integer> indices = visibleTileIndices();
+        final java.util.List<String> customApps = customAppPackages();
+        final int builtInCount = indices.size();
         CharSequence[] allLabels = rebootLabels();
-        CharSequence[] labels = new CharSequence[indices.size()];
-        for (int i = 0; i < indices.size(); i++) labels[i] = allLabels[indices.get(i)];
+        CharSequence[] labels = new CharSequence[builtInCount + customApps.size()];
+        for (int i = 0; i < builtInCount; i++) labels[i] = allLabels[indices.get(i)];
+        for (int i = 0; i < customApps.size(); i++) labels[builtInCount + i] = appLabel(customApps.get(i));
 
+        // icona prima del nome (nell'accento); le app aggiunte mostrano la loro icona
+        final float dp = getResources().getDisplayMetrics().density;
+        final int iconSize = Math.round(24 * dp);
+        final int accent = ObsidianTheme.accentColor();
+        android.widget.ArrayAdapter<CharSequence> adapter = new android.widget.ArrayAdapter<CharSequence>(this, android.R.layout.simple_list_item_1, labels) {
+            @NonNull @Override
+            public View getView(int position, View convertView, @NonNull ViewGroup parent) {
+                TextView row = (TextView) super.getView(position, convertView, parent);
+                row.setTextSize(16);
+                row.setGravity(Gravity.CENTER_VERTICAL);
+                android.graphics.drawable.Drawable icon;
+                if (position < builtInCount) {
+                    icon = rebootIcon(indices.get(position), iconSize, accent);
+                } else {
+                    icon = null;
+                    try {
+                        icon = getPackageManager().getApplicationIcon(customApps.get(position - builtInCount)).mutate();
+                        icon.setBounds(0, 0, iconSize, iconSize);
+                    } catch (Throwable ignored) {}
+                }
+                row.setCompoundDrawablesRelative(icon, null, null, null);
+                row.setCompoundDrawablePadding(Math.round(16 * dp));
+                row.setPaddingRelative(Math.round(24 * dp), Math.round(14 * dp), Math.round(24 * dp), Math.round(14 * dp));
+                return row;
+            }
+        };
         ObsidianTheme.themeDialog(new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.advanced_reboot_title)
-                .setItems(labels, (dialog, which) -> runRebootChoice(indices.get(which)))
+                .setAdapter(adapter, (dialog, which) -> {
+                    if (which < builtInCount) runRebootChoice(indices.get(which));
+                    else launchApp(customApps.get(which - builtInCount));
+                })
+                .setNegativeButton(R.string.cancel, (dialog, w) -> finishAndRemoveTask())
                 .setOnCancelListener(dialog -> finishAndRemoveTask())
                 .show());
+    }
+
+    private String appLabel(String pkg) {
+        try {
+            return getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(pkg, 0)).toString();
+        } catch (Throwable ignored) {
+            return pkg;
+        }
+    }
+
+    private void launchApp(String pkg) {
+        try {
+            Intent launch = getPackageManager().getLaunchIntentForPackage(pkg);
+            if (launch != null) {
+                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(launch);
+            }
+        } catch (Throwable ignored) {}
+        finishAndRemoveTask();
     }
 
     /** Which of the {@link #rebootLabels()} indices show, and in what order — user-configured
@@ -308,7 +378,8 @@ public class AuthActivity extends FragmentActivity {
                 TextView label = new TextView(parent.getContext());
                 label.setTextSize(14);
                 label.setGravity(Gravity.CENTER);
-                label.setMinHeight(Math.round(72 * getResources().getDisplayMetrics().density));
+                label.setMinHeight(Math.round(96 * getResources().getDisplayMetrics().density));
+                label.setCompoundDrawablePadding(Math.round(6 * getResources().getDisplayMetrics().density));
                 label.setPadding(pad, pad, pad, pad);
                 label.setTextColor(0xFFFFFFFF);
 
@@ -333,6 +404,8 @@ public class AuthActivity extends FragmentActivity {
                 if (position < builtInCount) {
                     int rebootIndex = indices.get(position);
                     holder.label.setText(labels[rebootIndex]);
+                    holder.label.setCompoundDrawablesRelative(null,
+                            rebootIcon(rebootIndex, Math.round(28 * getResources().getDisplayMetrics().density), 0xFFFFFFFF), null, null);
                     holder.label.setOnClickListener(v -> {
                         runRebootChoice(rebootIndex);
                         if (dlgRef[0] != null) dlgRef[0].dismiss();
@@ -345,6 +418,15 @@ public class AuthActivity extends FragmentActivity {
                                 getPackageManager().getApplicationInfo(pkg, 0)).toString();
                     } catch (Throwable ignored) {}
                     holder.label.setText(appLabel);
+                    // le app aggiunte mostrano la loro icona
+                    try {
+                        int px = Math.round(32 * getResources().getDisplayMetrics().density);
+                        android.graphics.drawable.Drawable appIcon = getPackageManager().getApplicationIcon(pkg).mutate();
+                        appIcon.setBounds(0, 0, px, px);
+                        holder.label.setCompoundDrawablesRelative(null, appIcon, null, null);
+                    } catch (Throwable t) {
+                        holder.label.setCompoundDrawablesRelative(null, null, null, null);
+                    }
                     holder.label.setOnClickListener(v -> {
                         try {
                             Intent launch = getPackageManager().getLaunchIntentForPackage(pkg);
