@@ -575,7 +575,7 @@ public class PowerMenuFragment extends Fragment {
         sections.add(new SectionTitleAdapter(List.of(getString(R.string.advanced_reboot_title))));
         List<Object> advRebootRows = new java.util.ArrayList<>(
                 List.of(advancedRebootListItem, advancedRebootGridItem));
-        if (mAdvancedRebootExpanded && ObsidianPrefs.getBoolean("advanced_reboot_grid_style", false)) {
+        if (mAdvancedRebootExpanded) {
             advRebootRows.add(new ListWidgetAdapter.ListItem(
                     getString(R.string.advanced_reboot_customize_tiles_title), null,
                     () -> {
