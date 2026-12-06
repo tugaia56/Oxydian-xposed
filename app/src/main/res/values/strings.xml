@@ -1565,7 +1565,7 @@
     <string name="qs_folders_options_title">Options</string>
     <string name="qs_folders_list_title">Folders</string>
     <string name="qs_folders_guide_title">How folders work</string>
-    <string name="qs_folders_guide">1. Tap a folder, then choose its name, icon and tiles.\n\n2. Add it to quick settings with the pencil button.\n\n3. Tap the folder in quick settings to open it.\n\n4. In Options you can put two big folders in place of the music card.\n\n5. A folder is either big or small, never both.</string>
+    <string name="qs_folders_guide">1. Tap a folder, then choose its name, icon (symbol, emoji or mini icons) and tiles. A tile can be in one folder only.\n\n2. Add the folder to quick settings: tap the pencil there and choose the tile called “Folder n-Oxydian”.\n\n3. Tap the folder in quick settings to open it.\n\n4. “Remove grouped tiles” hides the tiles you put in a folder from the panel. They come back if you take them out of the folder.\n\n5. “Big tile: icons instead of the name” shows what is inside the folder.\n\n6. “Two big folders instead of the music card” puts two folders in the place of the Music card (the music controls disappear). It works only if the Music card is in quick settings: if it is missing, add it with the pencil and tap Done. Then choose the first and second folder, side by side or stacked.\n\n7. A folder is either big or small, never both. A folder used as big does not appear as a small tile: to have it small again, choose another one in the options.</string>
     <string name="qs_tile_slider_brightness">Brightness</string>
     <string name="qs_tile_slider_volume">Volume</string>
     <string name="qs_tile_slider_brightness_h">Brightness horizontal</string>

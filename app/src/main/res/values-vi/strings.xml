@@ -1557,7 +1557,7 @@
     <string name="qs_folders_options_title">Tùy chọn</string>
     <string name="qs_folders_list_title">Thư mục</string>
     <string name="qs_folders_guide_title">Thư mục hoạt động thế nào</string>
-    <string name="qs_folders_guide">1. Chạm vào một thư mục rồi chọn tên, biểu tượng và ô.\n\n2. Thêm vào bảng nhanh bằng nút bút chì.\n\n3. Chạm vào thư mục trong bảng nhanh để mở.\n\n4. Trong Tùy chọn, bạn có thể đặt hai thư mục lớn thay cho thẻ nhạc.\n\n5. Một thư mục hoặc lớn hoặc nhỏ, không thể cả hai.</string>
+    <string name="qs_folders_guide">1. Chạm vào một thư mục, rồi chọn tên, biểu tượng (ký hiệu, emoji hoặc biểu tượng nhỏ) và các ô. Một ô chỉ có thể nằm trong một thư mục.\n\n2. Thêm thư mục vào cài đặt nhanh: chạm vào bút chì ở đó và chọn ô “Thư mục n-Oxydian”.\n\n3. Chạm vào thư mục trong cài đặt nhanh để mở.\n\n4. “Bỏ các ô đã cho vào thư mục” ẩn các ô bạn đã đặt trong thư mục khỏi bảng. Chúng quay lại nếu bạn lấy chúng ra khỏi thư mục.\n\n5. “Ô lớn: biểu tượng thay cho tên” hiển thị những gì có trong thư mục.\n\n6. “Hai thư mục lớn thay cho nhạc” đặt hai thư mục vào chỗ thẻ Nhạc (các nút điều khiển nhạc biến mất). Chỉ hoạt động nếu thẻ Nhạc có trong cài đặt nhanh: nếu thiếu, hãy thêm bằng bút chì và chạm Xong. Sau đó chọn thư mục thứ nhất và thứ hai, cạnh nhau hoặc xếp chồng.\n\n7. Một thư mục hoặc lớn hoặc nhỏ, không bao giờ cả hai. Thư mục dùng làm lớn sẽ không hiện thành ô nhỏ: để có lại ô nhỏ, hãy chọn thư mục khác trong tùy chọn.</string>
     <string name="qs_tile_slider_brightness">Độ sáng</string>
     <string name="qs_tile_slider_volume">Âm lượng</string>
     <string name="qs_tile_slider_brightness_h">Độ sáng ngang</string>

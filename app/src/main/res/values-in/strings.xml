@@ -1557,7 +1557,7 @@
     <string name="qs_folders_options_title">Opsi</string>
     <string name="qs_folders_list_title">Folder</string>
     <string name="qs_folders_guide_title">Cara kerja folder</string>
-    <string name="qs_folders_guide">1. Ketuk folder, lalu pilih nama, ikon, dan kotak.\n\n2. Tambahkan ke panel dengan tombol pensil.\n\n3. Ketuk folder di panel untuk membukanya.\n\n4. Di Opsi, Anda bisa menaruh dua folder besar menggantikan kartu musik.\n\n5. Folder hanya besar atau kecil, tidak keduanya.</string>
+    <string name="qs_folders_guide">1. Ketuk folder, lalu pilih nama, ikon (simbol, emoji, atau ikon mini), dan kotak. Satu kotak hanya bisa ada di satu folder.\n\n2. Tambahkan folder ke pengaturan cepat: ketuk pensil di sana dan pilih kotak “Folder n-Oxydian”.\n\n3. Ketuk folder di pengaturan cepat untuk membukanya.\n\n4. “Hapus kotak yang dimasukkan ke folder” menyembunyikan kotak yang kamu taruh di folder dari panel. Kotak kembali jika kamu mengeluarkannya dari folder.\n\n5. “Kotak besar: ikon sebagai ganti nama” menampilkan isi folder.\n\n6. “Dua folder besar menggantikan musik” menaruh dua folder di tempat kartu Musik (kontrol musik hilang). Ini hanya berfungsi jika kartu Musik ada di pengaturan cepat: jika tidak ada, tambahkan dengan pensil dan ketuk Selesai. Lalu pilih folder pertama dan kedua, berdampingan atau bertumpuk.\n\n7. Folder bisa besar atau kecil, tidak keduanya. Folder yang dipakai sebagai besar tidak muncul sebagai kotak kecil: untuk membuatnya kecil lagi, pilih folder lain di opsi.</string>
     <string name="qs_tile_slider_brightness">Kecerahan</string>
     <string name="qs_tile_slider_volume">Volume</string>
     <string name="qs_tile_slider_brightness_h">Kecerahan horizontal</string>
