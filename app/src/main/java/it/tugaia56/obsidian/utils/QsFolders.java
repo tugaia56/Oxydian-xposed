@@ -103,6 +103,27 @@ public final class QsFolders {
         }
     }
 
+    /** Nella tendina resta il riquadro dello stile scelto in Menu' accensione (Lista o Riquadri); con lo stile spento si vedono tutti e due. */
+    public static void syncRebootTiles(android.content.Context context) {
+        android.content.pm.PackageManager pm = context.getPackageManager();
+        boolean on = it.tugaia56.obsidian.utils.ObsidianPrefs.getBoolean("show_advanced_reboot", false);
+        boolean grid = it.tugaia56.obsidian.utils.ObsidianPrefs.getBoolean("advanced_reboot_grid_style", false);
+        String[] names = {"RebootTileService", "RebootListTileService"};
+        boolean[] show = {!on || grid, !on || !grid};
+        for (int i = 0; i < names.length; i++) {
+            android.content.ComponentName component = new android.content.ComponentName(
+                    context.getPackageName(), "it.tugaia56.obsidian.tiles." + names[i]);
+            int wanted = show[i] ? android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                    : android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
+            try {
+                if (pm.getComponentEnabledSetting(component) != wanted) {
+                    pm.setComponentEnabledSetting(component, wanted, android.content.pm.PackageManager.DONT_KILL_APP);
+                }
+            } catch (RuntimeException ignored) {
+            }
+        }
+    }
+
     /** Davanti all'emoji nella scelta dell'icona ("emoji:..."). */
     public static final String EMOJI = "emoji:";
 

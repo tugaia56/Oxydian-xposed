@@ -26,6 +26,7 @@ public class Obsidian extends Application {
         new Thread(() -> {
             try {
                 it.tugaia56.obsidian.utils.QsFolders.syncSliderTiles(this, !it.tugaia56.obsidian.utils.DeviceInfo.isPureAndroid());
+                it.tugaia56.obsidian.utils.QsFolders.syncRebootTiles(this);
             } catch (Throwable ignored) {}
         }).start();
         // Aggiorna lo script di avvio del modulo (salta gli overlay gia' attivi)
