@@ -9,6 +9,7 @@ Aggiunto:
 - Tastierino PIN: animazione al tocco dei tasti (la scelta è in Oxydian Theme)
 - OTA Pulse: colori del tema e traduzione italiana
 - Riavvio avanzato: icone adatte prima del nome in Lista e sopra il nome in Riquadri; le app aggiunte compaiono anche in Lista (con la loro icona) e c’è il tasto Annulla
+- Riavvio avanzato: nella tendina resta solo il riquadro dello stile scelto in Menù accensione (Lista o Riquadri); con tutti e due spenti si vedono entrambi
 - Pagina Volume: forma della barra in cinque passi, colore e forma separati per i pulsanti Impostazioni e Sottotitoli
 Aggiornato:
 - Il modulo ora usa le nuove API 102 di Xposed
