@@ -788,27 +788,6 @@ public class QsTilesCustomizeMod extends XposedMods {
         hookTileRadius(lp);
     }
 
-    // ── DIAGNOSTICA: sfondo riquadri (Riquadri base / Riquadri in evidenza) ──
-    // Non ancora una feature vera — solo per scoprire nomi reali di classi/campi/metodi su
-    // QUESTA build prima di scrivere la logica finale. Il meccanismo di OC (BaseTileViewBackground
-    // / updateBackground(int,boolean,boolean) / initializeBackgroundProxy) NON esiste su questa
-    // build OOS16 (confermato: 0 metodi trovati con quei nomi, su tutte le classi candidate).
-    // Nuovo tentativo: i metodi realmente dichiarati su queste classi (visti nel dump precedente)
-    // suggeriscono un pattern diverso — onDrawableUpdate / onQsColorStateChanged / getBackgroundView
-    // / onStateChanged — verifichiamo quali esistono davvero e quando si attivano.
-    private void diagHookMethod(Class<?> cls, String methodName) {
-        try {
-            java.util.Set<?> hooked = hookAllMethods(cls, methodName, new XC_MethodHook() {
-                @Override protected void afterHookedMethod(MethodHookParam p) {
-                    Object result = p.getResult();
-                    dbg("DIAG " + p.thisObject.getClass().getSimpleName() + "." + methodName + " FIRED, args="
-                            + java.util.Arrays.toString(p.args)
-                            + " result=" + (result != null ? (result.getClass().getName() + "=" + result) : "null"));
-                }
-            });
-            dbg("DIAG " + cls.getSimpleName() + "." + methodName + " matched=" + hooked.size() + " method(s)");
-        } catch (Throwable t) { dbg("DIAG " + cls.getSimpleName() + "." + methodName + " hook threw: " + t); }
-    }
 
     // GradientTileDrawable e MixColorTileDrawable sono classi GENERICHE riusate anche dal
     // riquadro Media (SepQSResPool.mediaPanelDrawable, OplusQsBaseMediaPanelView.onDrawableUpdate)
@@ -984,53 +963,6 @@ public class QsTilesCustomizeMod extends XposedMods {
         return null;
     }
 
-    // Diagnostica temporanea 2026-09-22: sui 5 riquadri visibili insieme alle notifiche (pannello
-    // ridotto, prima di espandere le Impostazioni rapide complete) il bordo non compare mai, con
-    // nessuna forma — segno che ownerOfView() torna null per quella riga, cioè usano una classe
-    // View diversa da tutte quelle già riconosciute (Separati/Classico). Logga la catena di parent
-    // una volta per ogni classe mai vista, per trovare il nome vero senza decompilare (jadx non
-    // disponibile su questa macchina). Da rimuovere una volta trovata la classe giusta.
-    private static final java.util.Set<String> sLoggedChains = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
-
-    // Diagnostica temporanea 2026-09-22 (seconda parte): per costruire una tabella forma->raggio
-    // corretta serve sapere quale intero restituisce getLastShapeType() per ciascuna delle 6 forme
-    // di "Forma tessere", e quale raggio (px) leggiamo per quella forma sia per i riquadri (tile,
-    // MixColorTileDrawable.getCornerRadius) sia per i cursori (slider, mCurBackgroundRadius) — il
-    // bordo dei cursori risultava "troppo squadrato" con Quadrato selezionato, stesso sospetto
-    // meccanismo rotto dei riquadri. Logga una volta per ogni (contesto, forma, raggio, lato) mai
-    // visto. Da rimuovere una volta costruita la tabella.
-    private static final java.util.Set<String> sLoggedShapeRadius = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
-
-    private void logProviderClassOnce(String callerClass, String methodName, Object provider) {
-        String providerClass = provider == null ? "null" : provider.getClass().getName();
-        String key = callerClass + "|" + methodName + "|" + providerClass;
-        if (sLoggedShapeRadius.add("provider|" + key)) {
-            dbg("DIAG outlineProvider caller=" + callerClass + " method=" + methodName + " providerClass=" + providerClass);
-        }
-    }
-
-    private void logShapeRadiusOnce(String context, float radius, int side) {
-        int shape = -999;
-        try { if (mPersonalityManager != null) shape = (int) callMethod(mPersonalityManager, "getLastShapeType"); }
-        catch (Throwable ignored) {}
-        String key = context + "|" + shape + "|" + Math.round(radius) + "|" + side;
-        if (sLoggedShapeRadius.add(key)) {
-            dbg("DIAG shapeRadius " + context + " shapeType=" + shape + " radius=" + radius + " side=" + side);
-        }
-    }
-
-    private void logViewChainOnce(String tag, Object view) {
-        StringBuilder sb = new StringBuilder();
-        Object v = view;
-        for (int i = 0; i < 14 && v != null; i++) {
-            sb.append(v.getClass().getName()).append(" > ");
-            try { v = callMethod(v, "getParent"); } catch (Throwable t) { break; }
-        }
-        String chain = sb.toString();
-        if (sLoggedChains.add(chain)) {
-            dbg("DIAG owner=null (" + tag + "): " + chain);
-        }
-    }
 
     private void hookTileDrawableOwnership(XC_LoadPackage.LoadPackageParam lp) {
         Class<?> gradBuilder = tryFindClass(lp, "com.oplus.systemui.qs.base.res.drawable.GradientTileDrawable$Builder");
@@ -1045,7 +977,6 @@ public class QsTilesCustomizeMod extends XposedMods {
                             mGradientOwner.put(result, owner);
                             if (isBigCardView(view)) mBigCardDrawable.put(result, Boolean.TRUE);
                             if (isQuickEntranceView(view)) mQuickEntranceDrawable.put(result, Boolean.TRUE);
-                            if (owner == null) logViewChainOnce("Gradient", view);
                         }
                     }
                 });
@@ -1064,7 +995,6 @@ public class QsTilesCustomizeMod extends XposedMods {
                         if (isBigCardView(view)) mBigCardDrawable.put(result, Boolean.TRUE);
                         if (isQuickEntranceView(view)) mQuickEntranceDrawable.put(result, Boolean.TRUE);
                         if (view instanceof View realView) mWideCardOwnerView.put(result, realView);
-                        if (owner == null) logViewChainOnce("MixColor", view);
                         // Applica il colore SUBITO alla costruzione, non solo alla prossima
                         // onStateChange — quella non scatta mai per i riquadri il cui stato non
                         // cambia mai dopo il boot. Il bordo è gestito a parte (draw() disegnato a
@@ -1635,7 +1565,6 @@ public class QsTilesCustomizeMod extends XposedMods {
                                 if (shapeType == 1) radius = bounds.height() * 0.226f;
                             }
                         }
-                        logShapeRadiusOnce("tile", radius, bounds.height());
                         if (shapeFillOn) {
                             boolean fillActive = isDrawableStateActive((Drawable) p.thisObject, lp);
                             int fillColor = fillActive ? (mTileBgHlAccent ? appAccentColor() : mTileBgHlActive) : mTileBgHlInactive;
@@ -1745,7 +1674,6 @@ public class QsTilesCustomizeMod extends XposedMods {
                     // vera una volta per ogni (classe chiamante, metodo, classe provider) mai vista —
                     // PRIMA del controllo mTileShapeOn/mTileBgXxxOn, per vedere anche se il metodo
                     // nativo viene proprio chiamato quando l'interruttore nostro è spento.
-                    logProviderClassOnce(className, methodName, provider);
                     if (!onSupplier.getAsBoolean()) return;
                     if (provider == null || !provider.getClass().getName()
                             .equals("com.oplusos.systemui.common.outline.RoundRectOutlineProvider")) return;
@@ -2018,10 +1946,6 @@ public class QsTilesCustomizeMod extends XposedMods {
                     if (!p.thisObject.getClass().getName().contains("OplusQsVerticalSeekBar")) return;
                     if (p.args.length == 0) return;
                     int color;
-                    // DIAG 2026-09-26: segnalato "prendono entrambi il colore di Luminosità" — la
-                    // catena logga sempre (non solo al fallimento) per confrontarla con quella
-                    // loggata dalle icone e trovare il vero antenato condiviso.
-                    logViewChainOnce("seekbar[isVolume=" + isVolumeSliderView(p.thisObject) + "]", p.thisObject);
                     // "Riquadro cursori" diviso 2026-09-26: Luminosità e Volume sono la STESSA
                     // classe, isVolumeSliderView() risale al contenitore comune (marcato dagli
                     // hook sulle icone) per sapere quale dei due preferenze usare.
@@ -2456,21 +2380,16 @@ public class QsTilesCustomizeMod extends XposedMods {
 
     private void hookTileTransitions(XC_LoadPackage.LoadPackageParam lp) {
         Class<?> pagedTileLayout = tryFindClass(lp, "com.android.systemui.qs.PagedTileLayout");
-        dbg("DIAG hookTileTransitions: class lookup result=" + pagedTileLayout);
         if (pagedTileLayout == null) { dbg("PagedTileLayout not found — transitions unavailable"); return; }
-        dbg("DIAG hookTileTransitions: constructors=" + pagedTileLayout.getDeclaredConstructors().length);
 
         try {
             hookAllConstructors(pagedTileLayout, new XC_MethodHook() {
                 @Override protected void afterHookedMethod(MethodHookParam p) {
                     try {
                         Object listener = getObjectField(p.thisObject, "mOnPageChangeListener");
-                        dbg("DIAG PagedTileLayout constructed, listener class=" + listener.getClass().getName());
                         Object pager = p.thisObject;
                         hookAllMethods(listener.getClass(), "onPageScrolled", new XC_MethodHook() {
                             @Override protected void beforeHookedMethod(MethodHookParam p2) {
-                                dbg("DIAG onPageScrolled fired, mTransitionsOn=" + mTransitionsOn
-                                        + " mTransitionStyle=" + mTransitionStyle);
                                 if (!mTransitionsOn) return;
                                 it.tugaia56.obsidian.xposed.utils.TileTransformers.Transformer transformer =
                                         it.tugaia56.obsidian.xposed.utils.TileTransformers.get(mTransitionStyle);
@@ -2484,7 +2403,6 @@ public class QsTilesCustomizeMod extends XposedMods {
                                         catch (Throwable ignored) {}
                                         int scrollX = (int) callMethod(pager, "getScrollX");
                                         float transformPos = (float) (child.getLeft() - scrollX) / child.getWidth();
-                                        dbg("DIAG transform child#" + i + " pos=" + transformPos);
                                         transformer.transformPage(child, transformPos);
                                     }
                                 } catch (Throwable t) { dbg("transition apply failed: " + t); }
@@ -2493,7 +2411,6 @@ public class QsTilesCustomizeMod extends XposedMods {
                     } catch (Throwable t) { dbg("PagedTileLayout listener hook failed: " + t); }
                 }
             });
-            dbg("DIAG hookTileTransitions: hookAllConstructors call completed without throwing");
         } catch (Throwable t) { dbg("PagedTileLayout constructor hook failed: " + t); }
     }
 
