@@ -383,12 +383,44 @@ public class QsHeaderImage extends XposedMods {
 
     // ── Helpers ───────────────────────────────────────────────────────────────
 
+    // L'immagine si legge e si decodifica una volta sola, fuori dal thread principale: prima ogni refresh (ogni preferenza
+    // cambiata, ogni updateResources) la rileggeva dalla memoria sul thread principale, e la tendina si bloccava ~1 s.
+    private Bitmap mCache;
+    private long mCacheStamp = -1;
+    private long mLastCheck;
+    private boolean mLoading;
+    private final android.os.Handler mMain = new android.os.Handler(android.os.Looper.getMainLooper());
+
     private Bitmap loadBitmap() {
-        File f = new File(Environment.getExternalStorageDirectory(), IMAGE_SUBPATH);
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (mCacheStamp != -1 && now - mLastCheck < 2000) return mCache;
+        mLastCheck = now;
+        final File f = new File(Environment.getExternalStorageDirectory(), IMAGE_SUBPATH);
         if (!f.exists()) {
             XposedBridge.log("[ Obsidian ] QsHeaderImage: image not found at " + f.getAbsolutePath());
+            mCache = null;
+            mCacheStamp = 0;
             return null;
         }
+        final long stamp = f.lastModified() * 31 + f.length();
+        if (stamp == mCacheStamp) return mCache;
+        if (!mLoading) {
+            mLoading = true;
+            new Thread(() -> {
+                Bitmap bmp = decode(f);
+                mMain.post(() -> {
+                    mLoading = false;
+                    mCache = bmp;
+                    mCacheStamp = stamp;
+                    mLastCheck = android.os.SystemClock.elapsedRealtime();
+                    if (bmp != null) refreshHeaderImage();
+                });
+            }, "obs-qsh-decode").start();
+        }
+        return mCache;   // quella vecchia finche' la nuova non e' pronta
+    }
+
+    private Bitmap decode(File f) {
         // decodeStream is more reliable than decodeFile() in a system process context.
         try (java.io.FileInputStream fis = new java.io.FileInputStream(f)) {
             Bitmap bmp = BitmapFactory.decodeStream(fis);
