@@ -1557,5 +1557,5 @@
     <string name="qs_folders_options_title">Tùy chọn</string>
     <string name="qs_folders_list_title">Thư mục</string>
     <string name="qs_folders_guide_title">Thư mục hoạt động thế nào</string>
-    <string name="qs_folders_guide">1. Chạm vào một thư mục rồi chọn tên, biểu tượng và ô.\n2. Thêm vào bảng nhanh bằng nút bút chì.\n3. Chạm vào thư mục trong bảng nhanh để mở.\n4. Trong Tùy chọn, bạn có thể đặt hai thư mục lớn thay cho thẻ nhạc.\n5. Một thư mục hoặc lớn hoặc nhỏ, không thể cả hai.</string>
+    <string name="qs_folders_guide">1. Chạm vào một thư mục rồi chọn tên, biểu tượng và ô.\n\n2. Thêm vào bảng nhanh bằng nút bút chì.\n\n3. Chạm vào thư mục trong bảng nhanh để mở.\n\n4. Trong Tùy chọn, bạn có thể đặt hai thư mục lớn thay cho thẻ nhạc.\n\n5. Một thư mục hoặc lớn hoặc nhỏ, không thể cả hai.</string>
 </resources>

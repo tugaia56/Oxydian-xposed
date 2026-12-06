@@ -1557,5 +1557,5 @@
     <string name="qs_folders_options_title">Optionen</string>
     <string name="qs_folders_list_title">Ordner</string>
     <string name="qs_folders_guide_title">So funktionieren Ordner</string>
-    <string name="qs_folders_guide">1. Tippe auf einen Ordner und wähle Namen, Symbol und Kacheln.\n2. Füge ihn mit dem Stift zu den Schnelleinstellungen hinzu.\n3. Tippe in den Schnelleinstellungen auf den Ordner, um ihn zu öffnen.\n4. In den Optionen kannst du zwei große Ordner anstelle der Musikkarte anzeigen.\n5. Ein Ordner ist entweder groß oder klein, nie beides.</string>
+    <string name="qs_folders_guide">1. Tippe auf einen Ordner und wähle Namen, Symbol und Kacheln.\n\n2. Füge ihn mit dem Stift zu den Schnelleinstellungen hinzu.\n\n3. Tippe in den Schnelleinstellungen auf den Ordner, um ihn zu öffnen.\n\n4. In den Optionen kannst du zwei große Ordner anstelle der Musikkarte anzeigen.\n\n5. Ein Ordner ist entweder groß oder klein, nie beides.</string>
 </resources>

@@ -3,6 +3,7 @@ Added:
 - Which file to download: Oxydian-OxygenOS-release-1.1.16.apk is for OnePlus phones with OxygenOS. Oxydian-Android-release-1.1.16.apk is for pure Android ROMs (RisingOS, crDroid...)
 - Quick settings folders: one tile that opens a small window with the tiles you choose. Four folders with free names, symbol, emoji or mini icons, and the option to hide the grouped tiles. On RisingOS add the folder with the system's panel editor. On pure Android ROMs the grouped tiles also stay in the panel
 - Quick settings folders: search the emoji by name (Unicode CLDR list)
+- Quick settings folders: eight folders, every app tile in the list with a counter, border in the small window, a ? help guide, and two big folders in place of the music card (your choice, side by side or stacked)
 - Vibration in time with your own ringtones and notification sounds (the sound needs a vibration track, made on a PC with docs/tools/make_haptic.py)
 - PIN keypad: key touch animation (the choice is in Oxydian Theme)
 - OTA Pulse: theme colours and Italian translation
