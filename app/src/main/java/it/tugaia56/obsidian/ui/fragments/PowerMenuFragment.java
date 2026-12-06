@@ -352,7 +352,6 @@ public class PowerMenuFragment extends Fragment {
             ObsidianPrefs.putBoolean("show_advanced_reboot", advancedRebootListItem.checked);
             if (advancedRebootListItem.checked) ObsidianPrefs.putBoolean("advanced_reboot_grid_style", false);
             mAdvancedRebootExpanded = advancedRebootListItem.checked;
-            it.tugaia56.obsidian.utils.QsFolders.syncRebootTiles(requireContext());
             AppUtils.showRestartReminder(requireContext());
             rebuild();
         };
@@ -370,7 +369,6 @@ public class PowerMenuFragment extends Fragment {
             ObsidianPrefs.putBoolean("show_advanced_reboot", advancedRebootGridItem.checked);
             if (advancedRebootGridItem.checked) ObsidianPrefs.putBoolean("advanced_reboot_grid_style", true);
             mAdvancedRebootExpanded = advancedRebootGridItem.checked;
-            it.tugaia56.obsidian.utils.QsFolders.syncRebootTiles(requireContext());
             AppUtils.showRestartReminder(requireContext());
             rebuild();
         };

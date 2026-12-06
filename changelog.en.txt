@@ -9,7 +9,6 @@ Added:
 - PIN keypad: key touch animation (the choice is in Oxydian Theme)
 - OTA Pulse: theme colours and Italian translation
 - Advanced reboot: matching icons before the name in List and above the name in Tiles; added apps now also show in List (with their own icon), and there is a Cancel button
-- Advanced reboot: the panel only keeps the tile of the style chosen in the power menu (List or Tiles); with both off, both tiles show
 - Volume page: bar shape in five steps, separate colour and shape for the Settings and Captions buttons
 Changed:
 - The module now runs on the new Xposed API 102
