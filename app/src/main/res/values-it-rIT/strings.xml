@@ -1534,4 +1534,7 @@
     <string name="qs_folders_list_title">Cartelle</string>
     <string name="qs_folders_guide_title">Come funzionano le cartelle</string>
     <string name="qs_folders_guide">1. Tocca una cartella e scegli nome, icona e riquadri.\n\n2. Aggiungila alla tendina con la matita.\n\n3. Tocca la cartella nella tendina per aprirla.\n\n4. Nelle Opzioni puoi mettere due cartelle grandi al posto della musica.\n\n5. Una cartella o è grande o è piccola, mai tutte e due.</string>
+    <string name="qs_tile_slider_brightness">Luminosità</string>
+    <string name="qs_tile_slider_volume">Volume</string>
+    <string name="qs_tile_slider_needs_write">Consenti a Oxydian di modificare le impostazioni di sistema per cambiare la luminosità.</string>
 </resources>

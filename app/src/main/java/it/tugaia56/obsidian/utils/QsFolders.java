@@ -86,6 +86,23 @@ public final class QsFolders {
         }
     }
 
+    /** I riquadri Luminosita' e Volume hanno senso solo nella tendina di OxygenOS: si accendono solo la'. */
+    public static void syncSliderTiles(android.content.Context context, boolean oxygenOs) {
+        android.content.pm.PackageManager pm = context.getPackageManager();
+        for (String name : new String[]{"Brightness", "Volume"}) {
+            android.content.ComponentName component = new android.content.ComponentName(
+                    context.getPackageName(), "it.tugaia56.obsidian.tiles.SliderTileService$" + name);
+            int wanted = oxygenOs ? android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                    : android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
+            try {
+                if (pm.getComponentEnabledSetting(component) != wanted) {
+                    pm.setComponentEnabledSetting(component, wanted, android.content.pm.PackageManager.DONT_KILL_APP);
+                }
+            } catch (RuntimeException ignored) {
+            }
+        }
+    }
+
     /** Davanti all'emoji nella scelta dell'icona ("emoji:..."). */
     public static final String EMOJI = "emoji:";
 

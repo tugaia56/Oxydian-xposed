@@ -23,6 +23,11 @@ public class Obsidian extends Application {
                 new java.io.File("/data/user_de/0/it.tugaia56.oxydian/shared_prefs/it.tugaia56.oxydian_preferences.xml").setReadable(true, false);
             } catch (Throwable ignored) {}
         }).start();
+        new Thread(() -> {
+            try {
+                it.tugaia56.obsidian.utils.QsFolders.syncSliderTiles(this, !it.tugaia56.obsidian.utils.DeviceInfo.isPureAndroid());
+            } catch (Throwable ignored) {}
+        }).start();
         // Aggiorna lo script di avvio del modulo (salta gli overlay gia' attivi)
         new Thread(it.tugaia56.obsidian.utils.overlay.FabricatedUtil::installBootScript).start();
         // Prima dello sblocco (BFU, es. subito dopo un riavvio) WorkManager non è ancora

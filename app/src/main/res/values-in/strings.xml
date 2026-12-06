@@ -1558,4 +1558,7 @@
     <string name="qs_folders_list_title">Folder</string>
     <string name="qs_folders_guide_title">Cara kerja folder</string>
     <string name="qs_folders_guide">1. Ketuk folder, lalu pilih nama, ikon, dan kotak.\n\n2. Tambahkan ke panel dengan tombol pensil.\n\n3. Ketuk folder di panel untuk membukanya.\n\n4. Di Opsi, Anda bisa menaruh dua folder besar menggantikan kartu musik.\n\n5. Folder hanya besar atau kecil, tidak keduanya.</string>
+    <string name="qs_tile_slider_brightness">Kecerahan</string>
+    <string name="qs_tile_slider_volume">Volume</string>
+    <string name="qs_tile_slider_needs_write">Izinkan Oxydian mengubah pengaturan sistem untuk mengatur kecerahan.</string>
 </resources>

@@ -1558,4 +1558,7 @@
     <string name="qs_folders_list_title">文件夹</string>
     <string name="qs_folders_guide_title">文件夹的用法</string>
     <string name="qs_folders_guide">1. 点按一个文件夹，选择名称、图标和图块。\n\n2. 用铅笔按钮把它添加到快捷设置。\n\n3. 在快捷设置中点按该文件夹即可打开。\n\n4. 在选项中，可以用两个大文件夹代替音乐卡片。\n\n5. 文件夹要么是大的，要么是小的，不能同时存在。</string>
+    <string name="qs_tile_slider_brightness">亮度</string>
+    <string name="qs_tile_slider_volume">音量</string>
+    <string name="qs_tile_slider_needs_write">允许 Oxydian 修改系统设置以调节亮度。</string>
 </resources>

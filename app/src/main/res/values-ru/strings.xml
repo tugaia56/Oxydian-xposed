@@ -1558,4 +1558,7 @@
     <string name="qs_folders_list_title">Папки</string>
     <string name="qs_folders_guide_title">Как работают папки</string>
     <string name="qs_folders_guide">1. Нажмите на папку и выберите имя, значок и плитки.\n\n2. Добавьте её в шторку кнопкой с карандашом.\n\n3. Нажмите на папку в шторке, чтобы открыть её.\n\n4. В Параметрах можно поставить две большие папки вместо карточки музыки.\n\n5. Папка бывает либо большой, либо маленькой, но не обеими сразу.</string>
+    <string name="qs_tile_slider_brightness">Яркость</string>
+    <string name="qs_tile_slider_volume">Громкость</string>
+    <string name="qs_tile_slider_needs_write">Разрешите Oxydian изменять системные настройки, чтобы менять яркость.</string>
 </resources>
