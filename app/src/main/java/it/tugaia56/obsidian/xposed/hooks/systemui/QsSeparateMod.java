@@ -137,10 +137,11 @@ public class QsSeparateMod extends XposedMods {
             hookAllMethods(quickEntrance, "onInit", new XC_MethodHook() {
                 @Override protected void afterHookedMethod(MethodHookParam p) {
                     try {
-                        mEditButton = (View) getObjectField(p.thisObject, "editBtn");
-                        mMenuButton = (View) getObjectField(p.thisObject, "moreBtn");
-                        mMenuIconView = (View) getObjectField(p.thisObject, "moreBtnIcon");
-                        mSettingsIconView = (View) getObjectField(p.thisObject, "settingsButtonIcon");
+                        // ColorOS 17: moreBtn/moreBtnIcon non esistono piu' (menu' tolto): ogni campo si legge da solo
+                        mEditButton = (View) fieldOrNull(p.thisObject, "editBtn");
+                        mMenuButton = (View) fieldOrNull(p.thisObject, "moreBtn");
+                        mMenuIconView = (View) fieldOrNull(p.thisObject, "moreBtnIcon");
+                        mSettingsIconView = (View) fieldOrNull(p.thisObject, "settingsButtonIcon");
                         setupButtons();
                     } catch (Throwable t) { dbg("editBtn/moreBtn capture failed: " + t); }
                 }
@@ -277,4 +278,8 @@ public class QsSeparateMod extends XposedMods {
     }
 
     @Override public boolean listensTo(String packageName) { return SYSTEM_UI.equals(packageName); }
+
+    private static Object fieldOrNull(Object o, String name) {
+        try { return getObjectField(o, name); } catch (Throwable t) { return null; }
+    }
 }

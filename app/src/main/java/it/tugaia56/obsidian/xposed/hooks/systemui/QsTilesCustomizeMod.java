@@ -1678,7 +1678,14 @@ public class QsTilesCustomizeMod extends XposedMods {
                     if (provider == null || !provider.getClass().getName()
                             .equals("com.oplusos.systemui.common.outline.RoundRectOutlineProvider")) return;
                     try {
-                        callMethod(provider, "update", (float) dp(dpSupplier.getAsInt()));
+                        float r = (float) dp(dpSupplier.getAsInt());
+                        try {
+                            callMethod(provider, "update", r);
+                        } catch (NoSuchMethodError e) {
+                            // ColorOS 17: update(float, Float cornerWeight) — si tiene il peso attuale
+                            Object w = callMethod(provider, "getCornerWeight");
+                            provider.getClass().getMethod("update", float.class, Float.class).invoke(provider, r, w);
+                        }
                     } catch (Throwable t) { dbg("hookOutlineUpdater " + methodName + " override failed: " + t); }
                 }
             });
@@ -2082,12 +2089,19 @@ public class QsTilesCustomizeMod extends XposedMods {
                     } else {
                         return;
                     }
-                    callMethod(p.thisObject, "setIconColorFilter", color);
+                    try {
+                        callMethod(p.thisObject, "setIconColorFilter", color);
+                    } catch (NoSuchMethodError e) {
+                        // ColorOS 17: setIconColorFilter(int, PorterDuff.Mode)
+                        callMethod(p.thisObject, "setIconColorFilter", color, android.graphics.PorterDuff.Mode.SRC_IN);
+                    }
                 } catch (Throwable t) { dbg("brightness icon color hook failed: " + t); }
             }
         };
         try { hookAllMethods(clipBrightnessView, "updateIconColor", colorHook); } catch (Throwable ignored) {}
         try { hookAllMethods(clipBrightnessView, "setIconDrawable", colorHook); } catch (Throwable ignored) {}
+        // ColorOS 17: l'icona si cambia con setBrightnessIcon (setIconDrawable non c'e' piu')
+        try { hookAllMethods(clipBrightnessView, "setBrightnessIcon", colorHook); } catch (Throwable ignored) {}
     }
 
     // ── Cursore Volume: icona (dentro il riquadro QS, non il popup del Pannello Volume —
@@ -2379,7 +2393,8 @@ public class QsTilesCustomizeMod extends XposedMods {
     // OnPageChangeListener con onPageScrolled reale. Stesso identico aggancio di OC.
 
     private void hookTileTransitions(XC_LoadPackage.LoadPackageParam lp) {
-        Class<?> pagedTileLayout = tryFindClass(lp, "com.android.systemui.qs.PagedTileLayout");
+        Class<?> pagedTileLayout = tryFindClass(lp, "com.android.systemui.qs.PagedTileLayout",
+                "com.android.systemui.qs.deprecated.PagedTileLayout"); // ColorOS 17
         if (pagedTileLayout == null) { dbg("PagedTileLayout not found — transitions unavailable"); return; }
 
         try {
