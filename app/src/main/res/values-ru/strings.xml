@@ -1563,4 +1563,6 @@
     <string name="qs_tile_slider_brightness_h">Яркость</string>
     <string name="qs_tile_slider_volume_h">Громкость</string>
     <string name="qs_tile_slider_needs_write">Разрешите Oxydian изменять системные настройки, чтобы менять яркость.</string>
+    <string name="clear_all_pill">Рамка акцента</string>
+    <string name="clear_all_pill_summary">Фон темы с рамкой акцента</string>
 </resources>

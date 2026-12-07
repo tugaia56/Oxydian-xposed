@@ -1563,4 +1563,6 @@
     <string name="qs_tile_slider_brightness_h">Brillo</string>
     <string name="qs_tile_slider_volume_h">Volumen</string>
     <string name="qs_tile_slider_needs_write">Permite que Oxydian modifique los ajustes del sistema para cambiar el brillo.</string>
+    <string name="clear_all_pill">Borde de acento</string>
+    <string name="clear_all_pill_summary">Fondo del tema con borde de acento</string>
 </resources>

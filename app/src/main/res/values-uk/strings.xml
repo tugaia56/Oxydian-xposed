@@ -1563,4 +1563,6 @@
     <string name="qs_tile_slider_brightness_h">Яскравість</string>
     <string name="qs_tile_slider_volume_h">Гучність</string>
     <string name="qs_tile_slider_needs_write">Дозвольте Oxydian змінювати налаштування системи, щоб міняти яскравість.</string>
+    <string name="clear_all_pill">Рамка акценту</string>
+    <string name="clear_all_pill_summary">Фон теми з рамкою акценту</string>
 </resources>

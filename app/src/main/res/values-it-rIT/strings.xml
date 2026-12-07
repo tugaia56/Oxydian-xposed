@@ -1539,4 +1539,6 @@
     <string name="qs_tile_slider_brightness_h">Luminosità</string>
     <string name="qs_tile_slider_volume_h">Volume</string>
     <string name="qs_tile_slider_needs_write">Consenti a Oxydian di modificare le impostazioni di sistema per cambiare la luminosità.</string>
+    <string name="clear_all_pill">Bordo accento</string>
+    <string name="clear_all_pill_summary">Sfondo del tema con bordo accento</string>
 </resources>

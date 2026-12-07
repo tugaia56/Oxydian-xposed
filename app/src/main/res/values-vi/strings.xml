@@ -1563,4 +1563,6 @@
     <string name="qs_tile_slider_brightness_h">Độ sáng</string>
     <string name="qs_tile_slider_volume_h">Âm lượng</string>
     <string name="qs_tile_slider_needs_write">Cho phép Oxydian sửa đổi cài đặt hệ thống để thay đổi độ sáng.</string>
+    <string name="clear_all_pill">Viền nhấn</string>
+    <string name="clear_all_pill_summary">Nền giao diện với viền nhấn</string>
 </resources>

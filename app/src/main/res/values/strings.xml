@@ -1571,4 +1571,6 @@
     <string name="qs_tile_slider_brightness_h">Brightness</string>
     <string name="qs_tile_slider_volume_h">Volume</string>
     <string name="qs_tile_slider_needs_write">Allow Oxydian to modify system settings to change the brightness.</string>
+    <string name="clear_all_pill">Accent border</string>
+    <string name="clear_all_pill_summary">Theme background with accent border</string>
 </resources>

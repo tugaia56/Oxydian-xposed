@@ -142,6 +142,7 @@ public class StatusbarNotifsFragment extends Fragment {
                     PREF_LINK_BG_ACCENT, PREF_CLEAR_BG_COLOR, DEFAULT_CLEAR_BG_COLOR, CLEAR_BG_DIALOG_ID));
             clearBtnRows.add(colorModeItem(getString(R.string.clear_all_icon_color),
                     PREF_LINK_ICON_ACCENT, PREF_CLEAR_ICON_COLOR, DEFAULT_CLEAR_ICON_COLOR, CLEAR_ICON_DIALOG_ID));
+            clearBtnRows.add(prefSwitch(getString(R.string.clear_all_pill), getString(R.string.clear_all_pill_summary), "clearButtonPill"));
         }
         GroupUtils.addGroup(chain, clearBtnRows);
 

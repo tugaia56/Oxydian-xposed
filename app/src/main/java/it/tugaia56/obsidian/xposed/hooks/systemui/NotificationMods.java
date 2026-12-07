@@ -59,6 +59,8 @@ public class NotificationMods extends XposedMods {
     private int mDefaultExpansion = DEFAULT;
     private boolean mCustomizeClear = false;
     private boolean mHideClearAll = false;
+    /** "Bordo accento": sfondo background_dark e bordo accento al posto del colore scelto. */
+    private boolean mClearBorder = false;
     private boolean mExpandAccent = false;
     private boolean mLinkBgAccent = false;
     private boolean mLinkIconAccent = false;
@@ -93,13 +95,14 @@ public class NotificationMods extends XposedMods {
         mLinkIconAccent  = Xprefs.getBoolean(PREF_LINK_ICON_ACCENT, false);
         mClearBgColor    = Xprefs.getInt(PREF_CLEAR_BG_COLOR, 0xFF8C8C8C);
         mClearIconColor  = Xprefs.getInt(PREF_CLEAR_ICON_COLOR, 0xFFFFFFFF);
+        mClearBorder     = Xprefs.getBoolean("clearButtonPill", false);
         int accent = Xprefs.getInt(PREF_ACCENT1, 0);
         if (accent != 0) mAccent = accent;
 
         if (Key.length > 0) {
             switch (Key[0]) {
                 case PREF_CUSTOMIZE_CLEAR, PREF_LINK_BG_ACCENT, PREF_CLEAR_BG_COLOR,
-                     PREF_LINK_ICON_ACCENT, PREF_CLEAR_ICON_COLOR -> { updateClearButton(); refreshFooter(); }
+                     PREF_LINK_ICON_ACCENT, PREF_CLEAR_ICON_COLOR, "clearButtonPill" -> { updateClearButton(); refreshFooter(); }
             }
         }
     }
@@ -272,7 +275,7 @@ public class NotificationMods extends XposedMods {
                 hookAllMethods(clearAllController, "getPlatformBlurDrawable", new XC_MethodHook() {
                     @Override protected void afterHookedMethod(MethodHookParam param) {
                         if (!mCustomizeClear) return;
-                        param.setResult(new ColorDrawable(mLinkBgAccent ? mAccent : mClearBgColor));
+                        param.setResult(clearPill());
                     }
                 });
             } catch (Throwable ignored) {}
@@ -281,7 +284,7 @@ public class NotificationMods extends XposedMods {
                 hookAllMethods(clearAllController, "getClearAllMaskOverlayColor", new XC_MethodHook() {
                     @Override protected void beforeHookedMethod(MethodHookParam param) {
                         if (!mCustomizeClear) return;
-                        param.setResult(mLinkBgAccent ? mAccent : mClearBgColor);
+                        param.setResult(clearPillFill());
                     }
                 });
             } catch (Throwable ignored) {}
@@ -296,15 +299,33 @@ public class NotificationMods extends XposedMods {
     private void updateClearButton() {
         if (mClearAllButton == null) return;
         if (mCustomizeClear) {
-            int bg = mLinkBgAccent ? mAccent : mClearBgColor;
             int icon = mLinkIconAccent ? mAccent : mClearIconColor;
-            mClearAllButton.setBackground(new ColorDrawable(bg));
+            mClearAllButton.setBackground(clearPill());
             mClearAllButton.setImageTintList(ColorStateList.valueOf(icon));
         } else {
             mClearAllButton.setImageTintList(null);
             if (mDefaultClearIcon != null) mClearAllButton.setImageDrawable(mDefaultClearIcon);
             if (mDefaultClearBg != null) mClearAllButton.setBackground(mDefaultClearBg);
         }
+    }
+
+    /** Sfondo del pulsante "Cancella notifiche": colore scelto, oppure (con "Bordo accento") background_dark del sistema
+     *  (lo cambia il Theme). */
+    private int clearPillFill() {
+        if (!mClearBorder) return mLinkBgAccent ? mAccent : mClearBgColor;
+        android.content.res.Resources r = android.content.res.Resources.getSystem();
+        try { return r.getColor(android.R.color.system_background_dark, null); } catch (Throwable ignored) {}
+        return r.getColor(android.R.color.background_dark, null);
+    }
+
+    /** Pulsante "Cancella notifiche" sempre a pillola; con "Bordo accento" anche il bordo (richiesta 2026-12-07). */
+    private Drawable clearPill() {
+        float d = android.content.res.Resources.getSystem().getDisplayMetrics().density;
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+        g.setCornerRadius(100 * d);
+        g.setColor(clearPillFill());
+        if (mClearBorder) g.setStroke(Math.round(1.5f * d), footerAccent());
+        return g;
     }
 
     // ── Pulsanti in fondo alle notifiche (Android puro, RisingOS) ───────────────────────────────

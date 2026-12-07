@@ -1563,4 +1563,6 @@
     <string name="qs_tile_slider_brightness_h">Kecerahan</string>
     <string name="qs_tile_slider_volume_h">Volume</string>
     <string name="qs_tile_slider_needs_write">Izinkan Oxydian mengubah pengaturan sistem untuk mengatur kecerahan.</string>
+    <string name="clear_all_pill">Tepi aksen</string>
+    <string name="clear_all_pill_summary">Latar tema dengan tepi aksen</string>
 </resources>

@@ -1563,4 +1563,6 @@
     <string name="qs_tile_slider_brightness_h">亮度</string>
     <string name="qs_tile_slider_volume_h">音量</string>
     <string name="qs_tile_slider_needs_write">允许 Oxydian 修改系统设置以调节亮度。</string>
+    <string name="clear_all_pill">强调色边框</string>
+    <string name="clear_all_pill_summary">主题背景加强调色边框</string>
 </resources>

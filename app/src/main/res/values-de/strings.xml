@@ -1563,4 +1563,6 @@
     <string name="qs_tile_slider_brightness_h">Helligkeit</string>
     <string name="qs_tile_slider_volume_h">Lautstärke</string>
     <string name="qs_tile_slider_needs_write">Erlaube Oxydian, Systemeinstellungen zu ändern, um die Helligkeit anzupassen.</string>
+    <string name="clear_all_pill">Akzentrand</string>
+    <string name="clear_all_pill_summary">Designhintergrund mit Akzentrand</string>
 </resources>
