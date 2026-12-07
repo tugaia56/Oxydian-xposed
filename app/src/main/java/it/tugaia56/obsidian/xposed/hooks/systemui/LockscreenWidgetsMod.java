@@ -331,15 +331,22 @@ public class LockscreenWidgetsMod extends XposedMods {
         Class<?> baseClockClass = tryFindClass(lp,
                 "com.oplus.keyguard.OplusKeyguardStyleBaseClock",
                 "com.oplus.keyguard.comm.OplusKeyguardStyleWrapper");
-        if (baseClockClass == null) {
+        if (baseClockClass != null) {
+            hookAllMethods(baseClockClass, "getView", new XC_MethodHook() {
+                @Override protected void afterHookedMethod(MethodHookParam p) {
+                    try { onGetView(p); } catch (Throwable t) { dbg("getView hook failed: " + t); }
+                }
+            });
+        } else if (!KeyguardUiState.hookCos17ClockContainer(lp.classLoader, container -> {
+            // ColorOS 17: contenitore dell'orologio consegnato dal plugin (niente getView)
+            try {
+                mContainer = container;
+                applyForState();
+            } catch (Throwable t) { dbg("COS17 container failed: " + t); }
+        })) {
             dbg("OplusKeyguardStyleBaseClock/Wrapper not found — widget injection unavailable");
             return;
         }
-        hookAllMethods(baseClockClass, "getView", new XC_MethodHook() {
-            @Override protected void afterHookedMethod(MethodHookParam p) {
-                try { onGetView(p); } catch (Throwable t) { dbg("getView hook failed: " + t); }
-            }
-        });
 
         KeyguardUiState.hook(lp.classLoader, st -> { mUiState = st; refreshForCurrentState(); });
         KeyguardUiState.watchScreen(mContext, this::refreshForCurrentState);
@@ -1172,7 +1179,8 @@ public class LockscreenWidgetsMod extends XposedMods {
         // per chi vuole il posizionamento esatto invece del generico "metà schermo".
         Integer calibrated = LockscreenClockMod.getCalibratedWidgetMarginDp(LockscreenClockMod.getCurrentStyle());
         int safeBase = mContext.getResources().getDisplayMetrics().heightPixels / 2 - dp(100);
-        int topMargin = calibrated != null ? dp(calibrated) : safeBase + dp(mTopMargin);
+        int topMargin = (calibrated != null ? dp(calibrated) : safeBase + dp(mTopMargin))
+                + LockscreenClockMod.cos17TopOffsetPx(); // ColorOS 17: il contenitore parte piu' in alto
 
         ViewGroup.LayoutParams lpRaw = mWidgetRow.getLayoutParams();
         if (lpRaw instanceof ViewGroup.MarginLayoutParams mlp) {

@@ -450,6 +450,9 @@ public class LockscreenClockMod extends XposedMods {
     private boolean mCos17 = false;
     private static volatile int sLockBottomPx = 0;
 
+    /** ColorOS 17: di quanto scendono i contenuti iniettati nel contenitore dell'orologio (fondo del lucchetto, px). 0 altrove. */
+    public static int cos17TopOffsetPx() { return sLockBottomPx; }
+
     /** ColorOS 17: legge il fondo dell'icona lucchetto (lockIconViewController di KeyguardStyleClockControllerImpl)
      *  quando il sistema calcola l'altezza dell'orologio; se cambia si ricalcolano i margini. */
     private void hookCos17LockBottom(XC_LoadPackage.LoadPackageParam lp) {

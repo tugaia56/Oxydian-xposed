@@ -198,19 +198,25 @@ public class LockscreenWeather extends XposedMods {
         Class<?> baseClockClass = tryFindClass(lp,
                 "com.oplus.keyguard.OplusKeyguardStyleBaseClock",
                 "com.oplus.keyguard.comm.OplusKeyguardStyleWrapper");
-        if (baseClockClass == null) {
+        if (baseClockClass != null) {
+            hookAllMethods(baseClockClass, "getView", new XC_MethodHook() {
+                @Override
+                protected void afterHookedMethod(MethodHookParam p) {
+                    try { onGetView(p); } catch (Throwable t) {
+                        XposedBridge.log("[ Obsidian ] LockscreenWeather.getView ERROR: " + t);
+                    }
+                }
+            });
+        } else if (!KeyguardUiState.hookCos17ClockContainer(lp.classLoader, container -> {
+            // ColorOS 17: contenitore dell'orologio consegnato dal plugin (niente getView)
+            try {
+                mContainer = container;
+                applyForState(effState());
+            } catch (Throwable t) { XposedBridge.log("[ Obsidian ] LockscreenWeather COS17 ERROR: " + t); }
+        })) {
             XposedBridge.log("[ Obsidian ] LockscreenWeather: OplusKeyguardStyleBaseClock/Wrapper not found");
             return;
         }
-
-        hookAllMethods(baseClockClass, "getView", new XC_MethodHook() {
-            @Override
-            protected void afterHookedMethod(MethodHookParam p) {
-                try { onGetView(p); } catch (Throwable t) {
-                    XposedBridge.log("[ Obsidian ] LockscreenWeather.getView ERROR: " + t);
-                }
-            }
-        });
 
         KeyguardUiState.hook(lp.classLoader, st -> { mUiState = st; refreshForCurrentState(); });
         KeyguardUiState.watchScreen(mContext, this::refreshForCurrentState);
@@ -324,9 +330,10 @@ public class LockscreenWeather extends XposedMods {
                 // tutti e 61, invece del vecchio 150dp fisso indovinato.
                 Integer calibratedTop = LockscreenClockMod.getCalibratedWeatherMarginDp(LockscreenClockMod.getCurrentStyle());
                 int safeBasePx = mContext.getResources().getDisplayMetrics().heightPixels / 2 - 200 * density;
-                int topPx = calibratedTop != null
+                int topPx = (calibratedTop != null
                         ? calibratedTop * density
-                        : safeBasePx + (marginsOn ? marginTop * density : 0);
+                        : safeBasePx + (marginsOn ? marginTop * density : 0))
+                        + LockscreenClockMod.cos17TopOffsetPx(); // ColorOS 17: il contenitore parte piu' in alto
                 int leftPx = marginsOn ? marginLeft * density : 20 * density;
                 // niente setLayoutParams se i margini sono gia' questi: ogni assegnazione rilancia un layout, e questo
                 // metodo gira a ogni getView del blocco schermo (era un ciclo di layout continuo)
