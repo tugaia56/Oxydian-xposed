@@ -83,6 +83,64 @@ public final class KeyguardUiState {
                 XposedBridge.log("[ Obsidian ] KeyguardUiState: hook " + name + " failed: " + t);
             }
         }
+        // ColorOS 17: lo stato arriva come enum SmoothTransitionUiState (UNKNOW_STATE, UNLOCK, KEYGUARD,
+        // WORKSHOP_AOD, NORMAL_AOD, PANORAMIC_AOD, AOD_OFF, OCCLUDED): si traduce per nome in 1/2/3
+        try {
+            Class<?> c = XposedHelpers.findClassIfExists(
+                    "com.oplus.systemui.keyguard.clockstyle.KeyguardStyleClockControllerImpl$keyguardStyleServiceCallback$1", cl);
+            if (c != null) {
+                int n = XposedBridge.hookAllMethods(c, "onUiStateChanged", new XC_MethodHook() {
+                    @Override protected void afterHookedMethod(MethodHookParam p) {
+                        if (p.args.length == 0 || !(p.args[0] instanceof Enum<?> e)) return;
+                        String s = e.name();
+                        if ("KEYGUARD".equals(s)) onState.accept(2);
+                        else if ("UNLOCK".equals(s)) onState.accept(1);
+                        else if (s.endsWith("_AOD")) onState.accept(AOD);
+                    }
+                }).size();
+                XposedBridge.log("[ Obsidian ] KeyguardUiState: COS17 keyguardStyleServiceCallback.onUiStateChanged hooks=" + n);
+            }
+        } catch (Throwable t) {
+            XposedBridge.log("[ Obsidian ] KeyguardUiState: COS17 hook failed: " + t);
+        }
+    }
+
+    /**
+     * ColorOS 17: non c'e' piu' OplusKeyguardStyleBaseClock.getView(); il contenitore dell'orologio e'
+     * CustomOplusKeyguardStyleClock, il pluginContainer di KeyguardPlugin (stesso punto usato da
+     * Oxygen Customizer). Lo si consegna a {@code onContainer} quando il plugin viene preparato e quando
+     * il contenitore cambia (setAlpha arriva anche a ogni animazione: si avvisa solo se e' un altro).
+     * Restituisce false se la classe non esiste (OxygenOS 16 e precedenti).
+     */
+    public static boolean hookCos17ClockContainer(ClassLoader cl, java.util.function.Consumer<android.view.ViewGroup> onContainer) {
+        Class<?> custom = XposedHelpers.findClassIfExists("com.oplus.systemui.keyguard.view.CustomOplusKeyguardStyleClock", cl);
+        if (custom == null) return false;
+        final java.lang.ref.WeakReference<?>[] last = {null};
+        java.util.function.Consumer<Object> deliver = o -> {
+            if (!(o instanceof android.view.ViewGroup g) || !custom.isInstance(g)) return;
+            if (last[0] != null && last[0].get() == g) return;
+            last[0] = new java.lang.ref.WeakReference<>(g);
+            onContainer.accept(g);
+        };
+        try {
+            Class<?> plugin = XposedHelpers.findClassIfExists("com.oplus.keyguard.plugin.KeyguardPlugin", cl);
+            if (plugin != null) {
+                XposedBridge.hookAllMethods(plugin, "setUp", new XC_MethodHook() {
+                    @Override protected void afterHookedMethod(MethodHookParam p) {
+                        try { deliver.accept(XposedHelpers.getObjectField(p.thisObject, "pluginContainer")); } catch (Throwable ignored) {}
+                    }
+                });
+            }
+            XposedBridge.hookAllMethods(custom, "setAlpha", new XC_MethodHook() {
+                @Override protected void afterHookedMethod(MethodHookParam p) {
+                    if (p.thisObject instanceof android.view.ViewGroup g && g.getChildCount() > 0) deliver.accept(g);
+                }
+            });
+            XposedBridge.log("[ Obsidian ] KeyguardUiState: COS17 clock container hooked");
+        } catch (Throwable t) {
+            XposedBridge.log("[ Obsidian ] KeyguardUiState: COS17 clock container hook failed: " + t);
+        }
+        return true;
     }
 
     /** Schermo non interattivo = spento o AOD: lì i contenuti della lockscreen non vanno mostrati. */

@@ -224,16 +224,22 @@ public class LockscreenClockMod extends XposedMods {
         Class<?> baseClockClass = tryFindClass(lp,
                 "com.oplus.keyguard.OplusKeyguardStyleBaseClock",
                 "com.oplus.keyguard.comm.OplusKeyguardStyleWrapper");
-        if (baseClockClass == null) {
+        if (baseClockClass != null) {
+            hookAllMethods(baseClockClass, "getView", new XC_MethodHook() {
+                @Override protected void afterHookedMethod(MethodHookParam p) {
+                    try { onGetView(p); } catch (Throwable t) { dbg("getView hook failed: " + t); }
+                }
+            });
+        } else if (!KeyguardUiState.hookCos17ClockContainer(lp.classLoader, container -> {
+            // ColorOS 17: contenitore dell'orologio consegnato dal plugin (niente getView)
+            try {
+                mContainer = container;
+                applyForState(container, effState());
+            } catch (Throwable t) { dbg("COS17 container failed: " + t); }
+        })) {
             dbg("OplusKeyguardStyleBaseClock/Wrapper not found — clock injection unavailable on this build");
             return;
         }
-
-        hookAllMethods(baseClockClass, "getView", new XC_MethodHook() {
-            @Override protected void afterHookedMethod(MethodHookParam p) {
-                try { onGetView(p); } catch (Throwable t) { dbg("getView hook failed: " + t); }
-            }
-        });
         // No setTime hook needed: the injected TextClock views tick themselves via Android's
         // own TIME_TICK-driven ticker, same as any other TextClock on screen.
 
