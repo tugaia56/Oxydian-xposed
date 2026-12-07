@@ -239,6 +239,9 @@ public class LockscreenClockMod extends XposedMods {
         })) {
             dbg("OplusKeyguardStyleBaseClock/Wrapper not found — clock injection unavailable on this build");
             return;
+        } else {
+            mCos17 = true;
+            hookCos17LockBottom(lp);
         }
         // No setTime hook needed: the injected TextClock views tick themselves via Android's
         // own TIME_TICK-driven ticker, same as any other TextClock on screen.
@@ -435,7 +438,37 @@ public class LockscreenClockMod extends XposedMods {
     private void applyMargins(View clockView, int state) {
         boolean isAod = state == UI_STATE_AOD;
         int bottom = isAod ? mBottomMarginAodDp : mBottomMarginDp;
-        ViewHelper.setMargins(clockView, mContext, 0, mTopMarginDp, 0, bottom);
+        int top = mTopMarginDp;
+        // ColorOS 17: il contenitore parte dall'alto dello schermo, l'orologio va messo sotto il lucchetto
+        // (come Oxygen Customizer su SDK 37: margine = fondo dell'icona lucchetto)
+        if (mCos17 && sLockBottomPx > 0) {
+            top += Math.round(sLockBottomPx / mContext.getResources().getDisplayMetrics().density);
+        }
+        ViewHelper.setMargins(clockView, mContext, 0, top, 0, bottom);
+    }
+
+    private boolean mCos17 = false;
+    private static volatile int sLockBottomPx = 0;
+
+    /** ColorOS 17: legge il fondo dell'icona lucchetto (lockIconViewController di KeyguardStyleClockControllerImpl)
+     *  quando il sistema calcola l'altezza dell'orologio; se cambia si ricalcolano i margini. */
+    private void hookCos17LockBottom(XC_LoadPackage.LoadPackageParam lp) {
+        Class<?> ctrl = tryFindClass(lp, "com.oplus.systemui.keyguard.clockstyle.KeyguardStyleClockControllerImpl");
+        if (ctrl == null) return;
+        hookAllMethods(ctrl, "getKeyguardStyleClockHeight", new XC_MethodHook() {
+            @Override protected void beforeHookedMethod(MethodHookParam p) {
+                try {
+                    Object lazy = it.tugaia56.obsidian.xposed.bridge.XposedHelpers.getObjectField(p.thisObject, "lockIconViewController");
+                    Object v = it.tugaia56.obsidian.xposed.bridge.XposedHelpers.callMethod(lazy, "get");
+                    int b = ((Number) it.tugaia56.obsidian.xposed.bridge.XposedHelpers.callMethod(v, "getBottom")).intValue();
+                    if (b > 0 && b != sLockBottomPx) {
+                        sLockBottomPx = b;
+                        View c = mInjectedClock;
+                        if (c != null) c.post(() -> { try { applyMargins(c, effState()); } catch (Throwable ignored) {} });
+                    }
+                } catch (Throwable t) { dbg("COS17 lock bottom failed: " + t); }
+            }
+        });
     }
 
     /** Risolve "lockscreen_clock_&lt;stile&gt;" per nome invece di un R.layout.* fisso — con
