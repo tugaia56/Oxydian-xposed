@@ -90,6 +90,9 @@ jobs:
         run: |
           TG_TOKEN=$(printf %s "$TG_TOKEN" | grep -oE '[0-9]+:[A-Za-z0-9_-]{30,}' | head -1)
           TG_CHAT=$(printf %s "$TG_CHAT" | grep -oE '[-]?[0-9]+' | head -1)
+          # link alla pagina della release: chi riceve solo il file inoltrato legge le note complete
+          LINK="${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ env.VTag }}"
+          NL=$'\n'
           for f in $(ls telegram_*.msg | sort -V); do
             curl -s -X POST \
               -F "chat_id=$TG_CHAT" \
@@ -99,11 +102,11 @@ jobs:
           done
           curl -s -X POST \
             -F "chat_id=$TG_CHAT" \
-            -F "caption=${{ env.VName }}" \
+            -F "caption=${{ env.VName }}${NL}Note complete e download:${NL}$LINK" \
             -F "document=@app/build/outputs/apk/oos/release/${{ env.ApkName }}" \
             "https://api.telegram.org/bot$TG_TOKEN/sendDocument"
           curl -s -X POST \
             -F "chat_id=$TG_CHAT" \
-            -F "caption=${{ env.VName }} (Android)" \
+            -F "caption=${{ env.VName }} (Android)${NL}Note complete e download:${NL}$LINK" \
             -F "document=@app/build/outputs/apk/aosp/release/${{ env.ApkNameAndroid }}" \
             "https://api.telegram.org/bot$TG_TOKEN/sendDocument"
