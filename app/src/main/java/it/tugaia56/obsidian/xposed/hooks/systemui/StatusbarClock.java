@@ -724,18 +724,9 @@ public class StatusbarClock extends XposedMods {
                     int desired = (int) (textWidth + 0.5f)
                             + mClockView.getPaddingLeft() + mClockView.getPaddingRight();
                     int l = mClockView.getLeft(), t = mClockView.getTop(), b = mClockView.getBottom();
-                    // Con il chip: alto quanto il testo (+2 dp sopra e sotto + spazio scelto),
-                    // centrato nella barra, invece di tutta l'altezza della barra di stato.
-                    if (mChipOn && mClockView.getBackground() != null) {
-                        android.graphics.Paint.FontMetricsInt fm = mClockView.getPaint().getFontMetricsInt();
-                        int h = (fm.descent - fm.ascent) + mClockView.getPaddingTop()
-                                + mClockView.getPaddingBottom() + 2 * dp2px(2);
-                        int H = ((View) p.thisObject).getHeight();
-                        if (H > 0 && h < H) { t = (H - h) / 2; b = t + h; }
-                    }
                     int oldRight = mClockView.getRight();
                     int newRight = l + desired;
-                    if (newRight == oldRight && t == mClockView.getTop() && b == mClockView.getBottom()) return;
+                    if (newRight == oldRight) return;
                     mClockView.layout(l, t, newRight, b);
                     // 2026-09-26: allargare l'orologio qui sposta il SUO bordo destro ma non tocca i
                     // fratelli nello stesso contenitore (es. l'area icone notifiche, subito dopo
@@ -1134,8 +1125,49 @@ public class StatusbarClock extends XposedMods {
                 break;
         }
         float corner = mChipRoundCorners ? dp2px(mChipCorner) : 0f;
-        mClockView.setBackground(tintBlockedChip(fill, strokeColor, strokeWidth, corner));
+        mClockView.setBackground(new TextHugChip(tintBlockedChip(fill, strokeColor, strokeWidth, corner),
+                mClockView, dp2px(2) + dp2px(mChipPadTop), dp2px(2) + dp2px(mChipPadBottom)));
         placeClock();
+    }
+
+    /** Il chip disegnato solo attorno al testo (piu' lo spazio sopra/sotto), non per tutta
+     *  l'altezza della barra di stato: l'orologio resta alto come la barra (il testo e' centrato
+     *  da OxygenOS), cambia solo dove si disegna lo sfondo. */
+    private static final class TextHugChip extends android.graphics.drawable.DrawableWrapper {
+        private final java.lang.ref.WeakReference<TextView> mText;
+        private final int mPadTop, mPadBottom;
+        private final android.graphics.Rect mTmp = new android.graphics.Rect();
+
+        TextHugChip(android.graphics.drawable.Drawable chip, TextView text, int padTop, int padBottom) {
+            super(chip);
+            mText = new java.lang.ref.WeakReference<>(text);
+            mPadTop = padTop;
+            mPadBottom = padBottom;
+        }
+
+        @Override public void draw(android.graphics.Canvas canvas) {
+            android.graphics.drawable.Drawable d = getDrawable();
+            if (d == null) return;
+            android.graphics.Rect b = getBounds();
+            TextView tv = mText.get();
+            android.text.Layout layout = tv != null ? tv.getLayout() : null;
+            if (layout == null || layout.getLineCount() == 0) { d.setBounds(b); d.draw(canvas); return; }
+            int base = tv.getExtendedPaddingTop();
+            int vOff = 0;
+            int gravity = tv.getGravity() & Gravity.VERTICAL_GRAVITY_MASK;
+            if (gravity != Gravity.TOP) {
+                int avail = tv.getHeight() - tv.getExtendedPaddingTop() - tv.getExtendedPaddingBottom();
+                int textH = layout.getHeight();
+                if (textH < avail) vOff = gravity == Gravity.BOTTOM ? avail - textH : (avail - textH) / 2;
+            }
+            int top = b.top + base + vOff + layout.getLineTop(0) - mPadTop;
+            int bottom = b.top + base + vOff + layout.getLineBottom(layout.getLineCount() - 1) + mPadBottom;
+            mTmp.set(b.left, Math.max(b.top, top), b.right, Math.min(b.bottom, bottom));
+            d.setBounds(mTmp);
+            d.draw(canvas);
+        }
+
+        @Override protected void onBoundsChange(android.graphics.Rect bounds) { /* bounds decise in draw() */ }
     }
 
     private int systemAccentColor() {

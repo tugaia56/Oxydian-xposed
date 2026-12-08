@@ -50,6 +50,7 @@ public class ClockStyleFragment extends Fragment {
     private static final String PREF_STYLE_ON = "status_bar_clock_style_enabled";
 
     private RecyclerView mRv;
+    private boolean mScrollToEnd;
     private boolean mChipExpanded = false;
 
     @Override
@@ -126,9 +127,10 @@ public class ClockStyleFragment extends Fragment {
         chipSwitch.onChanged = () -> {
             ObsidianPrefs.putBoolean(PREF_BG_CHIP_ON, chipSwitch.checked);
             mChipExpanded = chipSwitch.checked;
+            mScrollToEnd = mChipExpanded;
             rebuild();
         };
-        chipSwitch.onRowClick = () -> { mChipExpanded = !mChipExpanded; rebuild(); };
+        chipSwitch.onRowClick = () -> { mChipExpanded = !mChipExpanded; mScrollToEnd = mChipExpanded; rebuild(); };
         chain.add(new SwitchWidgetAdapter(List.of(chipSwitch)));
         if (mChipExpanded) {
             chain.add(new ListWidgetAdapter(List.of(
@@ -144,6 +146,14 @@ public class ClockStyleFragment extends Fragment {
         mRv.setAdapter(new ConcatAdapter(chain.toArray(new RecyclerView.Adapter<?>[0])));
         if (scrollState != null && mRv.getLayoutManager() != null) {
             mRv.getLayoutManager().onRestoreInstanceState(scrollState);
+        }
+        // Chip appena aperto: la riga "Stile Chip" e' l'ultima, si scorre fin li' da soli
+        if (mScrollToEnd) {
+            mScrollToEnd = false;
+            mRv.post(() -> {
+                RecyclerView.Adapter<?> a = mRv.getAdapter();
+                if (a != null && a.getItemCount() > 0) mRv.smoothScrollToPosition(a.getItemCount() - 1);
+            });
         }
     }
 
