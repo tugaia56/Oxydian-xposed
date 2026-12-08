@@ -1270,8 +1270,11 @@ public class SettingsCardBackgroundMod extends XposedMods {
                 "couiColorBackgroundWithCard", "attr", lp.packageName);
 
         try {
-            Class<?> couiContextUtilCls = findClass("com.coui.appcompat.contextutil.COUIContextUtil", lp.classLoader);
-            if (attrId != 0 || attrIdCard != 0 || attrIdCardPressed != 0 || attrIdBgWithCard != 0) {
+            // assente nelle app con la libreria COUI ridotta (ColorOS 17: Gestione telefono, Pagamento sicuro...):
+            // normale, le loro card prendono il colore dal Theme
+            Class<?> couiContextUtilCls = it.tugaia56.obsidian.xposed.bridge.XposedHelpers.findClassIfExists(
+                    "com.coui.appcompat.contextutil.COUIContextUtil", lp.classLoader);
+            if (couiContextUtilCls != null && (attrId != 0 || attrIdCard != 0 || attrIdCardPressed != 0 || attrIdBgWithCard != 0)) {
                 hookAllMethods(couiContextUtilCls, "getAttrColor", new XC_MethodHook() {
                     @Override protected void beforeHookedMethod(MethodHookParam p) {
                         if (!mThemeApplied || !isNight()) return;
