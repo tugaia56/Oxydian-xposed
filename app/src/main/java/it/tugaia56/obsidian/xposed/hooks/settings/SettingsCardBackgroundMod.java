@@ -817,9 +817,19 @@ public class SettingsCardBackgroundMod extends XposedMods {
         }
     }
 
+    /** Raggio degli angoli del menu: quello dell'app stessa (ColorOS 17 = 28dp, angoli morbidi); 20dp se manca.
+     *  Con un raggio diverso il ritaglio del menu tagliava il bordo agli angoli e lasciava uscire lo sfondo. */
+    private float popupRadius(View v) {
+        try {
+            android.content.res.Resources r = v.getResources();
+            int id = r.getIdentifier("coui_popup_round_frame_layout_corner_radius", "dimen", v.getContext().getPackageName());
+            if (id != 0) return r.getDimension(id);
+        } catch (Throwable ignored) {}
+        return TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 20, mContext.getResources().getDisplayMetrics());
+    }
+
     private void applyPopupWrapperBg(View v) {
-        float radius = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 20,
-                mContext.getResources().getDisplayMetrics());
+        float radius = popupRadius(v);
         float stroke = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 1.5f,
                 mContext.getResources().getDisplayMetrics());
         android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
@@ -1043,8 +1053,7 @@ public class SettingsCardBackgroundMod extends XposedMods {
             Object wrapper = it.tugaia56.obsidian.xposed.bridge.XposedHelpers.getObjectField(popupWindowInstance, fieldName);
             if (!(wrapper instanceof View)) return;
             View v = (View) wrapper;
-            float radius = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 20,
-                    mContext.getResources().getDisplayMetrics());
+            float radius = popupRadius(v);
             float stroke = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 1.5f,
                     mContext.getResources().getDisplayMetrics());
             android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
