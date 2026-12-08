@@ -1160,7 +1160,7 @@
     <string name="status_bar_clock_date_style_on_summary">Ausschalten, um schnell mit Standard-Sekunden/AM-PM/Text davor-danach/Datum zu testen, ohne das ganze Modul zu deaktivieren</string>
     <string name="status_bar_clock_tap_category">Tippen auf die Uhr</string>
     <string name="status_bar_clock_tap_timer_title">Timer öffnen</string>
-    <string name="status_bar_clock_tap_timer_summary">Ein Tippen auf die Statusleistenuhr öffnet den Timer</string>
+    <string name="status_bar_clock_tap_timer_summary">Doppeltippen auf die Statusleistenuhr öffnet den Timer</string>
     <string name="status_bar_clock_tap_stopwatch_title">Stoppuhr öffnen</string>
     <string name="status_bar_clock_tap_stopwatch_summary">Ein Tippen auf die Statusleistenuhr öffnet die Stoppuhr</string>
     <string name="status_bar_clock_background_chip_title_summary">Fügt einen farbigen Hintergrund hinter der Statusleistenuhr hinzu</string>

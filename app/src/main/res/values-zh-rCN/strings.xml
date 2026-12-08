@@ -1160,7 +1160,7 @@
     <string name="status_bar_clock_date_style_on_summary">关闭后可快速使用原生秒数/上午下午/前后文字/日期进行测试，而无需停用整个模块</string>
     <string name="status_bar_clock_tap_category">点按时钟</string>
     <string name="status_bar_clock_tap_timer_title">打开计时器</string>
-    <string name="status_bar_clock_tap_timer_summary">点按状态栏时钟将打开计时器</string>
+    <string name="status_bar_clock_tap_timer_summary">双击状态栏时钟将打开计时器</string>
     <string name="status_bar_clock_tap_stopwatch_title">打开秒表</string>
     <string name="status_bar_clock_tap_stopwatch_summary">点按状态栏时钟将打开秒表</string>
     <string name="status_bar_clock_background_chip_title_summary">在状态栏时钟后添加彩色背景</string>

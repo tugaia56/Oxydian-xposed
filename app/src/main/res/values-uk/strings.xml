@@ -1160,7 +1160,7 @@
     <string name="status_bar_clock_date_style_on_summary">Вимкніть для швидкої перевірки зі стандартними секундами/AM-PM/текстом до й після/датою, не вимикаючи весь модуль</string>
     <string name="status_bar_clock_tap_category">Дотик до годинника</string>
     <string name="status_bar_clock_tap_timer_title">Відкрити таймер</string>
-    <string name="status_bar_clock_tap_timer_summary">Дотик до годинника в рядку стану відкриває таймер</string>
+    <string name="status_bar_clock_tap_timer_summary">Подвійний дотик до годинника в рядку стану відкриває таймер</string>
     <string name="status_bar_clock_tap_stopwatch_title">Відкрити секундомір</string>
     <string name="status_bar_clock_tap_stopwatch_summary">Дотик до годинника в рядку стану відкриває секундомір</string>
     <string name="status_bar_clock_background_chip_title_summary">Додає кольорове тло за годинником у рядку стану</string>

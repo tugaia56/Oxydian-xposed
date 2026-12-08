@@ -1160,7 +1160,7 @@
     <string name="status_bar_clock_date_style_on_summary">Tüm modülü devre dışı bırakmadan, yerel saniye/ÖÖ-ÖS/önce-sonra metni/tarih ile hızlıca denemek için kapatın</string>
     <string name="status_bar_clock_tap_category">Saate dokunma</string>
     <string name="status_bar_clock_tap_timer_title">Zamanlayıcıyı aç</string>
-    <string name="status_bar_clock_tap_timer_summary">Durum çubuğu saatine dokunmak Zamanlayıcı\'yı açar</string>
+    <string name="status_bar_clock_tap_timer_summary">Durum çubuğu saatine çift dokunmak Zamanlayıcı\'yı açar</string>
     <string name="status_bar_clock_tap_stopwatch_title">Kronometreyi aç</string>
     <string name="status_bar_clock_tap_stopwatch_summary">Durum çubuğu saatine dokunmak Kronometre\'yi açar</string>
     <string name="status_bar_clock_background_chip_title_summary">Durum çubuğu saatinin arkasına renkli bir arka plan ekler</string>

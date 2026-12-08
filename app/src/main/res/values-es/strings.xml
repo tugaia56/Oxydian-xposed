@@ -1160,7 +1160,7 @@
     <string name="status_bar_clock_date_style_on_summary">Desactívalo para probar rápido con segundos/AM-PM/texto antes-después/fecha originales, sin desactivar todo el módulo</string>
     <string name="status_bar_clock_tap_category">Toque en el reloj</string>
     <string name="status_bar_clock_tap_timer_title">Abrir temporizador</string>
-    <string name="status_bar_clock_tap_timer_summary">Tocar el reloj de la barra de estado abre el temporizador</string>
+    <string name="status_bar_clock_tap_timer_summary">Tocar dos veces el reloj de la barra de estado abre el temporizador</string>
     <string name="status_bar_clock_tap_stopwatch_title">Abrir cronómetro</string>
     <string name="status_bar_clock_tap_stopwatch_summary">Tocar el reloj de la barra de estado abre el cronómetro</string>
     <string name="status_bar_clock_background_chip_title_summary">Añade un fondo de color detrás del reloj de la barra de estado</string>

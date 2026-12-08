@@ -1160,7 +1160,7 @@
     <string name="status_bar_clock_date_style_on_summary">Desative para testar rapidamente com segundos/AM-PM/texto antes-depois/data originais, sem desativar o módulo inteiro</string>
     <string name="status_bar_clock_tap_category">Toque no relógio</string>
     <string name="status_bar_clock_tap_timer_title">Abrir timer</string>
-    <string name="status_bar_clock_tap_timer_summary">Tocar no relógio da barra de status abre o Timer</string>
+    <string name="status_bar_clock_tap_timer_summary">Tocar duas vezes no relógio da barra de status abre o Timer</string>
     <string name="status_bar_clock_tap_stopwatch_title">Abrir cronômetro</string>
     <string name="status_bar_clock_tap_stopwatch_summary">Tocar no relógio da barra de status abre o Cronômetro</string>
     <string name="status_bar_clock_background_chip_title_summary">Adiciona um fundo colorido atrás do relógio da barra de status</string>

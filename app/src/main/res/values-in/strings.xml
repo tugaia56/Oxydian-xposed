@@ -1160,7 +1160,7 @@
     <string name="status_bar_clock_date_style_on_summary">Matikan untuk menguji cepat dengan detik/AM-PM/teks sebelum-sesudah/tanggal bawaan, tanpa menonaktifkan seluruh modul</string>
     <string name="status_bar_clock_tap_category">Ketuk jam</string>
     <string name="status_bar_clock_tap_timer_title">Buka timer</string>
-    <string name="status_bar_clock_tap_timer_summary">Mengetuk jam bilah status membuka Timer</string>
+    <string name="status_bar_clock_tap_timer_summary">Ketuk dua kali jam bilah status untuk membuka Timer</string>
     <string name="status_bar_clock_tap_stopwatch_title">Buka stopwatch</string>
     <string name="status_bar_clock_tap_stopwatch_summary">Mengetuk jam bilah status membuka Stopwatch</string>
     <string name="status_bar_clock_background_chip_title_summary">Menambahkan latar berwarna di belakang jam bilah status</string>

@@ -1160,7 +1160,7 @@
     <string name="status_bar_clock_date_style_on_summary">Выключите для быстрой проверки со стандартными секундами/AM-PM/текстом до и после/датой, не отключая весь модуль</string>
     <string name="status_bar_clock_tap_category">Нажатие на часы</string>
     <string name="status_bar_clock_tap_timer_title">Открыть таймер</string>
-    <string name="status_bar_clock_tap_timer_summary">Нажатие на часы в строке состояния открывает таймер</string>
+    <string name="status_bar_clock_tap_timer_summary">Двойное нажатие на часы в строке состояния открывает таймер</string>
     <string name="status_bar_clock_tap_stopwatch_title">Открыть секундомер</string>
     <string name="status_bar_clock_tap_stopwatch_summary">Нажатие на часы в строке состояния открывает секундомер</string>
     <string name="status_bar_clock_background_chip_title_summary">Добавляет цветной фон за часами в строке состояния</string>

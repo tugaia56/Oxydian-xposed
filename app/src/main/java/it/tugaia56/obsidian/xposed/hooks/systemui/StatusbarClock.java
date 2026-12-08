@@ -1015,23 +1015,47 @@ public class StatusbarClock extends XposedMods {
         if (mClockView == null) return;
         if ("none".equals(mClockTapAction)) {
             mClockView.setOnClickListener(null);
+            mClockView.setOnTouchListener(null);
             mClockView.setClickable(false);
             return;
         }
-        final int tabIndex = "timer".equals(mClockTapAction) ? 3 : 2;
-        mClockView.setOnClickListener(v -> {
-            try {
-                Intent intent = new Intent();
-                intent.setComponent(new ComponentName(
-                        "com.oneplus.deskclock", "com.oplus.alarmclock.AlarmClock"));
-                intent.setAction("com.oplus.alarmclock.alarmclock.enter_and_open_timer");
-                intent.putExtra("clock_tab_index", tabIndex);
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                mContext.startActivity(intent);
-            } catch (Throwable t) {
-                log("[ Obsidian ] StatusbarClock: clock tap action failed: " + t);
-            }
-        });
+        // un tocco = Cronometro, doppio tocco = Timer; "both" = tutti e due
+        final boolean stopwatch = "stopwatch".equals(mClockTapAction) || "both".equals(mClockTapAction);
+        final boolean timer = "timer".equals(mClockTapAction) || "both".equals(mClockTapAction);
+        mClockView.setOnClickListener(null);
+        if (!timer) {
+            mClockView.setOnTouchListener(null);
+            mClockView.setOnClickListener(v -> openClockTab(2));
+            return;
+        }
+        final android.view.GestureDetector detector = new android.view.GestureDetector(mClockView.getContext(),
+                new android.view.GestureDetector.SimpleOnGestureListener() {
+                    @Override public boolean onDown(android.view.MotionEvent e) { return true; }
+                    @Override public boolean onSingleTapConfirmed(android.view.MotionEvent e) {
+                        if (stopwatch) openClockTab(2);
+                        return stopwatch;
+                    }
+                    @Override public boolean onDoubleTap(android.view.MotionEvent e) {
+                        openClockTab(3);
+                        return true;
+                    }
+                });
+        mClockView.setClickable(true);
+        mClockView.setOnTouchListener((v, ev) -> detector.onTouchEvent(ev));
+    }
+
+    private void openClockTab(int tabIndex) {
+        try {
+            Intent intent = new Intent();
+            intent.setComponent(new ComponentName(
+                    "com.oneplus.deskclock", "com.oplus.alarmclock.AlarmClock"));
+            intent.setAction("com.oplus.alarmclock.alarmclock.enter_and_open_timer");
+            intent.putExtra("clock_tab_index", tabIndex);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            mContext.startActivity(intent);
+        } catch (Throwable t) {
+            log("[ Obsidian ] StatusbarClock: clock tap action failed: " + t);
+        }
     }
 
     /** Applica/rimuove il chip di sfondo dietro l'orologio (reale OC

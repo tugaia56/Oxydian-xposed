@@ -1160,7 +1160,7 @@
     <string name="status_bar_clock_date_style_on_summary">Tắt để thử nhanh với giây/SA-CH/chữ trước-sau/ngày gốc, không cần tắt cả mô-đun</string>
     <string name="status_bar_clock_tap_category">Chạm vào đồng hồ</string>
     <string name="status_bar_clock_tap_timer_title">Mở hẹn giờ</string>
-    <string name="status_bar_clock_tap_timer_summary">Chạm vào đồng hồ thanh trạng thái sẽ mở Hẹn giờ</string>
+    <string name="status_bar_clock_tap_timer_summary">Nhấn đúp vào đồng hồ thanh trạng thái để mở Hẹn giờ</string>
     <string name="status_bar_clock_tap_stopwatch_title">Mở đồng hồ bấm giờ</string>
     <string name="status_bar_clock_tap_stopwatch_summary">Chạm vào đồng hồ thanh trạng thái sẽ mở Đồng hồ bấm giờ</string>
     <string name="status_bar_clock_background_chip_title_summary">Thêm nền màu phía sau đồng hồ thanh trạng thái</string>

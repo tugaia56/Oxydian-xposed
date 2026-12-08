@@ -97,25 +97,23 @@ public class ClockStyleFragment extends Fragment {
                         paddingLabel(),
                         this::showPaddingDialog)));
 
-        // ── Tocco orologio: Timer / Cronometro, mutuamente esclusivi ────────────
+        // ── Tocco orologio: Cronometro (un tocco) e Timer (doppio tocco), anche insieme ──
         String tapAction = ObsidianPrefs.getString(PREF_TAP_ACTION, "none");
         chain.add(new SectionTitleAdapter(List.of(getString(R.string.status_bar_clock_tap_category))));
         SwitchWidgetAdapter.SwitchItem timerTapItem = new SwitchWidgetAdapter.SwitchItem(
                 getString(R.string.status_bar_clock_tap_timer_title),
                 getString(R.string.status_bar_clock_tap_timer_summary),
-                "timer".equals(tapAction), null);
+                "timer".equals(tapAction) || "both".equals(tapAction), null);
         SwitchWidgetAdapter.SwitchItem stopwatchTapItem = new SwitchWidgetAdapter.SwitchItem(
                 getString(R.string.status_bar_clock_tap_stopwatch_title),
                 getString(R.string.status_bar_clock_tap_stopwatch_summary),
-                "stopwatch".equals(tapAction), null);
-        timerTapItem.onChanged = () -> {
-            ObsidianPrefs.putString(PREF_TAP_ACTION, timerTapItem.checked ? "timer" : "none");
-            rebuild();
-        };
-        stopwatchTapItem.onChanged = () -> {
-            ObsidianPrefs.putString(PREF_TAP_ACTION, stopwatchTapItem.checked ? "stopwatch" : "none");
-            rebuild();
-        };
+                "stopwatch".equals(tapAction) || "both".equals(tapAction), null);
+        Runnable saveTap = () -> ObsidianPrefs.putString(PREF_TAP_ACTION,
+                timerTapItem.checked && stopwatchTapItem.checked ? "both"
+                        : timerTapItem.checked ? "timer"
+                        : stopwatchTapItem.checked ? "stopwatch" : "none");
+        timerTapItem.onChanged = saveTap;
+        stopwatchTapItem.onChanged = saveTap;
         GroupUtils.addGroup(chain, List.of(timerTapItem, stopwatchTapItem));
 
         // ── Chip di sfondo (reale OC status_bar_clock_background_chip) ──────────
