@@ -411,27 +411,45 @@ public class LauncherMod extends XposedMods {
     }
 
     // ── Apri Dettagli App (tieni premuto un'icona in Recenti/Dock) ──────────
+    // ColorOS 17 (come OC f979ccf7/88295213): TaskKey e' offuscato (niente getPackageName/userId);
+    // si usano Task.getPackageName()/getUserId() e, se mancano, l'Intent dentro la chiave. Le schede
+    // dei Recenti si agganciano a OplusTaskHeaderView.setTitle(Task) quando esiste.
+    private final java.util.Set<String> mDetailsLogged = new java.util.HashSet<>();
+
     private void hookOpenAppDetails(XC_LoadPackage.LoadPackageParam lpparam) {
-        try {
-            Class<?> oplusTaskViewImpl = findClass("com.android.quickstep.views.OplusTaskViewImpl", lpparam.classLoader);
+        ClassLoader cl = lpparam.classLoader;
+        Class<?> header = it.tugaia56.obsidian.xposed.bridge.XposedHelpers.findClassIfExists(
+                "com.oplus.quickstep.views.OplusTaskHeaderView", cl);
+        boolean headerHooked = false;
+        if (header != null && hasDeclaredMethod(header, "setTitle")) {
+            hookAllMethods(header, "setTitle", new XC_MethodHook() {
+                @Override
+                protected void afterHookedMethod(MethodHookParam param) {
+                    if (param.args.length == 0) return;
+                    try {
+                        bindAppDetails(param.args[0],
+                                (View) callMethod(param.thisObject, "getTaskIcon"),
+                                (View) callMethod(param.thisObject, "getTitleTv"));
+                    } catch (Throwable t) {
+                        logOnce("recents card", t);
+                    }
+                }
+            });
+            headerHooked = true;
+        }
+        if (!headerHooked) try {
+            Class<?> oplusTaskViewImpl = findClass("com.android.quickstep.views.OplusTaskViewImpl", cl);
             hookAllMethods(oplusTaskViewImpl, "setIcon", new XC_MethodHook() {
                 @Override
                 protected void afterHookedMethod(MethodHookParam param) {
                     try {
-                        View headerView = (View) callMethod(param.thisObject, "getHeaderView");
-                        View iconView = (View) callMethod(headerView, "getTaskIcon");
-                        View titleView = (View) callMethod(headerView, "getTitleTv");
-                        Object task = callMethod(param.thisObject, "getTask");
-                        if (task == null) return;
-                        Object key = getObjectField(task, "key");
-                        if (key == null) return;
-                        String pkgName = (String) callMethod(key, "getPackageName");
-                        int userId = getIntField(key, "userId");
-                        AppDetailsClickListener listener = new AppDetailsClickListener(pkgName, userId);
-                        iconView.setOnLongClickListener(listener);
-                        titleView.setOnLongClickListener(listener);
+                        Object headerView = callMethod(param.thisObject, "getHeaderView");
+                        if (headerView == null) return;
+                        bindAppDetails(callMethod(param.thisObject, "getTask"),
+                                (View) callMethod(headerView, "getTaskIcon"),
+                                (View) callMethod(headerView, "getTitleTv"));
                     } catch (Throwable t) {
-                        log("hookOpenAppDetails (recents card) failed: " + t);
+                        logOnce("recents card", t);
                     }
                 }
             });
@@ -440,27 +458,68 @@ public class LauncherMod extends XposedMods {
         }
 
         try {
-            Class<?> dockIconView = findClass("com.oplus.quickstep.dock.DockIconView", lpparam.classLoader);
+            Class<?> dockIconView = findClass("com.oplus.quickstep.dock.DockIconView", cl);
             hookAllMethods(dockIconView, "setIcon", new XC_MethodHook() {
                 @Override
                 protected void afterHookedMethod(MethodHookParam param) {
                     try {
-                        Object task = callMethod(param.thisObject, "getTask");
-                        if (task == null) return;
-                        Object key = getObjectField(task, "key");
-                        if (key == null) return;
-                        String pkgName = (String) callMethod(key, "getPackageName");
-                        int userId = getIntField(key, "userId");
-                        View iconView = (View) param.thisObject;
-                        iconView.setOnLongClickListener(new AppDetailsClickListener(pkgName, userId));
+                        bindAppDetails(callMethod(param.thisObject, "getTask"), (View) param.thisObject);
                     } catch (Throwable t) {
-                        log("hookOpenAppDetails (dock icon) failed: " + t);
+                        logOnce("dock icon", t);
                     }
                 }
             });
         } catch (Throwable t) {
             log("DockIconView not found: " + t);
         }
+    }
+
+    private void logOnce(String where, Throwable t) {
+        if (mDetailsLogged.add(where)) log("hookOpenAppDetails (" + where + ") failed: " + t);
+    }
+
+    private static boolean hasDeclaredMethod(Class<?> c, String name) {
+        for (java.lang.reflect.Method m : c.getDeclaredMethods()) if (m.getName().equals(name)) return true;
+        return false;
+    }
+
+    private void bindAppDetails(Object task, View... views) {
+        if (task == null) return;
+        Object key = null;
+        try { key = getObjectField(task, "key"); } catch (Throwable ignored) {}
+        String pkgName = null;
+        try { pkgName = (String) callMethod(task, "getPackageName"); } catch (Throwable ignored) {}
+        if ((pkgName == null || pkgName.trim().isEmpty()) && key != null) {
+            try { pkgName = (String) callMethod(key, "getPackageName"); } catch (Throwable ignored) {}
+            if (pkgName == null || pkgName.isEmpty()) {
+                Intent intent = findIntentField(key);
+                if (intent != null) pkgName = intent.getComponent() != null
+                        ? intent.getComponent().getPackageName() : intent.getPackage();
+            }
+        }
+        if (pkgName == null || pkgName.isEmpty()) return;
+        int userId = 0;
+        try {
+            userId = (int) callMethod(task, "getUserId");
+        } catch (Throwable ignored) {
+            if (key != null) try { userId = getIntField(key, "userId"); } catch (Throwable ignored2) {}
+        }
+        AppDetailsClickListener listener = new AppDetailsClickListener(pkgName, userId);
+        for (View v : views) if (v != null) v.setOnLongClickListener(listener);
+    }
+
+    private static Intent findIntentField(Object obj) {
+        for (Class<?> c = obj.getClass(); c != null; c = c.getSuperclass()) {
+            for (java.lang.reflect.Field f : c.getDeclaredFields()) {
+                if (f.getType() == Intent.class) {
+                    try {
+                        f.setAccessible(true);
+                        return (Intent) f.get(obj);
+                    } catch (Throwable ignored) {}
+                }
+            }
+        }
+        return null;
     }
 
     private class AppDetailsClickListener implements View.OnLongClickListener {
@@ -562,14 +621,66 @@ public class LauncherMod extends XposedMods {
             log("OplusTaskViewTouchControllerImpl not found: " + t);
         }
 
+        // ColorOS 17 (come OC 1003e330): OplusTaskViewTouchControllerImpl non c'e' piu'; onDragEnd(float)
+        // sta in una classe (anche offuscata) sopra TaskViewTouchController: la si cerca alla prima istanza.
+        try {
+            Class<?> tvtc = it.tugaia56.obsidian.xposed.bridge.XposedHelpers.findClassIfExists(
+                    "com.android.launcher3.uioverrides.touchcontrollers.TaskViewTouchController", cl);
+            if (tvtc != null) hookAllConstructors(tvtc, new XC_MethodHook() {
+                @Override
+                protected void afterHookedMethod(MethodHookParam param) {
+                    if (mDragEndHooked) return;
+                    java.lang.reflect.Method onDragEnd = findDragEnd(param.thisObject.getClass());
+                    if (onDragEnd == null) {
+                        log("TaskViewTouchController: onDragEnd(float) not found");
+                        return;
+                    }
+                    mDragEndHooked = true;
+                    XposedBridge.hookMethod(onDragEnd, new XC_MethodHook() {
+                        @Override
+                        protected void beforeHookedMethod(MethodHookParam mp) {
+                            if (!mReplaceLock) return;
+                            try {
+                                Object tv = getObjectField(mp.thisObject, "mTaskBeingDragged");
+                                if (tv != null) setAdditionalInstanceField(tv, "mShouldKill", true);
+                            } catch (Throwable ignored) {}
+                        }
+
+                        @Override
+                        protected void afterHookedMethod(MethodHookParam mp) {
+                            try {
+                                Object tv = getObjectField(mp.thisObject, "mTaskBeingDragged");
+                                if (tv != null) it.tugaia56.obsidian.xposed.bridge.XposedHelpers
+                                        .removeAdditionalInstanceField(tv, "mShouldKill");
+                            } catch (Throwable ignored) {}
+                        }
+                    });
+                    log("TaskViewTouchController: hooked " + onDragEnd);
+                }
+            });
+        } catch (Throwable t) {
+            log("TaskViewTouchController hook failed: " + t);
+        }
+        // ColorOS 17.0.1 (OC dfacce0b): lo swipe passa da SlideController.onDragEnd
+        try {
+            Class<?> slide = it.tugaia56.obsidian.xposed.bridge.XposedHelpers.findClassIfExists(
+                    "com.android.quickstep.uioverrides.touchcontrollers.controller.SlideController", cl);
+            if (slide != null) hookAllMethods(slide, "onDragEnd", new XC_MethodHook() {
+                @Override protected void beforeHookedMethod(MethodHookParam p) { mSlideDragEnd = mReplaceLock; }
+                @Override protected void afterHookedMethod(MethodHookParam p) { mSlideDragEnd = false; }
+            });
+        } catch (Throwable t) {
+            log("SlideController hook failed: " + t);
+        }
+
         XC_MethodHook killHook = new XC_MethodHook() {
             @Override
             protected void beforeHookedMethod(MethodHookParam param) {
                 if (!mReplaceLock) return;
                 try {
                     Object taskView = param.args[0];
-                    boolean shouldKill;
-                    try {
+                    boolean shouldKill = mSlideDragEnd;
+                    if (!shouldKill) try {
                         shouldKill = (boolean) getAdditionalInstanceField(taskView, "mShouldKill");
                     } catch (Throwable ignored) {
                         shouldKill = false;
@@ -591,6 +702,18 @@ public class LauncherMod extends XposedMods {
         } catch (Throwable t) {
             log("OplusLockManager not found: " + t);
         }
+    }
+
+    private volatile boolean mDragEndHooked = false;
+    private volatile boolean mSlideDragEnd = false;
+
+    private static java.lang.reflect.Method findDragEnd(Class<?> cls) {
+        for (Class<?> c = cls; c != null && c != Object.class; c = c.getSuperclass()) {
+            try {
+                return c.getDeclaredMethod("onDragEnd", float.class);
+            } catch (NoSuchMethodException ignored) {}
+        }
+        return null;
     }
 
     private void killTaskPackage(Object taskView, Object task) {

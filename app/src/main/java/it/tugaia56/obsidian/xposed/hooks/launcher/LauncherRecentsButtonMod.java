@@ -39,12 +39,71 @@ public class LauncherRecentsButtonMod extends XposedMods {
             java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
     private static final String HANDLER_CLASS = "com.android.launcher.togglebar.animation.PressFeedbackHandler";
 
+    /** ColorOS 17: launcher offuscato, il gestore non si chiama piu' mPressFeedbackHandler/drawPressedColor
+     *  (oggi x5.v, metodo d(Canvas)). Lo si cerca una volta sola fra i campi del pulsante: e' il tipo
+     *  con costruttore (int, float, View) e un solo metodo void (Canvas). */
+    private static volatile boolean sNoHandlerField;
+    private static volatile java.lang.reflect.Field sHandlerField;
+    private static volatile boolean sResolved;
+    private static final android.graphics.Paint CLEAR_PAINT = new android.graphics.Paint();
+    static { CLEAR_PAINT.setColor(0); }
+
+    private static synchronized void resolveHandler(View button) {
+        if (sResolved) return;
+        sResolved = true;
+        for (Class<?> c = button.getClass(); c != null && c != View.class; c = c.getSuperclass()) {
+            for (java.lang.reflect.Field f : c.getDeclaredFields()) {
+                Class<?> t = f.getType();
+                if (t.isPrimitive() || t.getName().startsWith("android.") || t.getName().startsWith("java.")) continue;
+                try { t.getDeclaredConstructor(int.class, float.class, View.class); } catch (Throwable e) { continue; }
+                java.lang.reflect.Method draw = null;
+                int n = 0;
+                for (java.lang.reflect.Method m : t.getDeclaredMethods()) {
+                    Class<?>[] p = m.getParameterTypes();
+                    if (p.length == 1 && p[0] == android.graphics.Canvas.class && m.getReturnType() == void.class) { draw = m; n++; }
+                }
+                if (n != 1) continue;
+                f.setAccessible(true);
+                sHandlerField = f;
+                XposedBridge.hookMethod(draw, new XC_MethodHook() {
+                    @Override protected void beforeHookedMethod(MethodHookParam param) {
+                        if (sNoHighlight.contains(param.thisObject)) param.setResult(null);
+                    }
+                });
+                // ColorOS 17: onDraw del pulsante disegna il velo da solo, col pennello del gestore
+                // (unico metodo senza argomenti che restituisce un Paint): per i nostri pulsanti
+                // gli si da' un pennello trasparente.
+                for (java.lang.reflect.Method m : t.getDeclaredMethods()) {
+                    if (m.getParameterTypes().length == 0 && m.getReturnType() == android.graphics.Paint.class) {
+                        XposedBridge.hookMethod(m, new XC_MethodHook() {
+                            @Override protected void beforeHookedMethod(MethodHookParam param) {
+                                if (sNoHighlight.contains(param.thisObject)) param.setResult(CLEAR_PAINT);
+                            }
+                        });
+                    }
+                }
+                XposedBridge.log("[ Obsidian ] LauncherRecentsButtonMod: velo = " + t.getName() + "." + draw.getName());
+                return;
+            }
+        }
+        XposedBridge.log("[ Obsidian ] LauncherRecentsButtonMod: gestore del velo non trovato");
+    }
+
     private static void setHighlight(View button, boolean on) {
+        if (sNoHandlerField && sHandlerField == null) {
+            resolveHandler(button);
+            if (sHandlerField == null) return;
+        }
         try {
-            Object handler = XposedHelpers.getObjectField(button, "mPressFeedbackHandler");
+            Object handler = sHandlerField != null ? sHandlerField.get(button)
+                    : XposedHelpers.getObjectField(button, "mPressFeedbackHandler");
             if (on) sNoHighlight.remove(handler);
             else sNoHighlight.add(handler);
             button.invalidate();
+        } catch (NoSuchFieldError e) {
+            sNoHandlerField = true;
+            resolveHandler(button);
+            if (sHandlerField != null) setHighlight(button, on);
         } catch (Throwable t) {
             XposedBridge.log("[ Obsidian ] LauncherRecentsButtonMod riflesso: " + t);
         }
