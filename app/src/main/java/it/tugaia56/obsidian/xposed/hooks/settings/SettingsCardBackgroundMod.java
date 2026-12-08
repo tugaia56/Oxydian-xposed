@@ -1145,7 +1145,12 @@ public class SettingsCardBackgroundMod extends XposedMods {
             View sv = (id != 0) ? activity.findViewById(id) : null;
             if (!(sv instanceof android.view.ViewGroup)) return;
             android.view.ViewGroup g = (android.view.ViewGroup) sv;
-            View pill = g.getChildCount() > 0 && g.getChildAt(0).getClass() == View.class ? g.getChildAt(0) : null;
+            View first = g.getChildCount() > 0 ? g.getChildAt(0) : null;
+            if (first != null && first.getClass().getName().endsWith(".SearchBarBackgroundView")) {
+                applySearchBorderCos17(first);
+                return;
+            }
+            View pill = first != null && first.getClass() == View.class ? first : null;
             Object current = sv.getTag(TAG_SEARCH_BORDER);
             if (!mSearchBorder) {
                 if (current != null) {
@@ -1181,6 +1186,46 @@ public class SettingsCardBackgroundMod extends XposedMods {
             }
             sv.setTag(TAG_SEARCH_BORDER, key);
         } catch (Throwable ignored) {}
+    }
+
+    /** ColorOS 17: la pillola e' una SearchBarBackgroundView (COUI) che si disegna da se' lo sfondo grigio sopra
+     *  quello della vista: il colore va nella sua superficie semplice (mNoBlurSolidColor), il bordo e' un primo piano solo contorno
+     *  (dentro ci sono l'icona e il testo). Originale salvato nel tag e rimesso se l'opzione si spegne. */
+    private void applySearchBorderCos17(View bar) {
+        Object current = bar.getTag(TAG_SEARCH_BORDER);
+        if (!mSearchBorder) {
+            if (current != null) {
+                Object orig = bar.getTag(TAG_SEARCH_BORDER + 1);
+                if (orig instanceof int[]) {
+                    int[] o = (int[]) orig;
+                    it.tugaia56.obsidian.xposed.bridge.XposedHelpers.setIntField(bar, "mNoBlurSolidColor", o[0]);
+                    it.tugaia56.obsidian.xposed.bridge.XposedHelpers.setBooleanField(bar, "mIsDrawableMaterialEffect", o[1] == 1);
+                    callMethod(bar, "refreshMaterialSurfaceEffects");
+                }
+                bar.setForeground(null);
+                bar.setTag(TAG_SEARCH_BORDER, null);
+                bar.setTag(TAG_SEARCH_BORDER + 1, null);
+            }
+            return;
+        }
+        int accent = themeAccent(), fill = cardColor();
+        int key = accent * 31 + fill;
+        if (current instanceof Integer && (Integer) current == key) return;
+        // lo sfondo grigio e' la superficie "materiale" di ColorOS (disegnata dal sistema): si passa a quella semplice
+        // della barra, a tinta unita, col colore della pagina
+        if (bar.getTag(TAG_SEARCH_BORDER + 1) == null) bar.setTag(TAG_SEARCH_BORDER + 1, new int[]{
+                it.tugaia56.obsidian.xposed.bridge.XposedHelpers.getIntField(bar, "mNoBlurSolidColor"),
+                it.tugaia56.obsidian.xposed.bridge.XposedHelpers.getBooleanField(bar, "mIsDrawableMaterialEffect") ? 1 : 0});
+        float d = bar.getResources().getDisplayMetrics().density;
+        android.graphics.drawable.GradientDrawable ring = new android.graphics.drawable.GradientDrawable();
+        ring.setCornerRadius(100 * d);
+        ring.setColor(android.graphics.Color.TRANSPARENT);
+        ring.setStroke(Math.round(1.5f * d), accent);
+        bar.setForeground(ring);
+        it.tugaia56.obsidian.xposed.bridge.XposedHelpers.setIntField(bar, "mNoBlurSolidColor", fill);
+        it.tugaia56.obsidian.xposed.bridge.XposedHelpers.setBooleanField(bar, "mIsDrawableMaterialEffect", true);
+        callMethod(bar, "refreshMaterialSurfaceEffects");
+        bar.setTag(TAG_SEARCH_BORDER, key);
     }
 
     private void applyHeaderTheme(Activity activity) {
