@@ -44,7 +44,10 @@ public class PinEffectsMod extends XposedMods {
         }
     }
 
+    private static final String COS17_KEY = "com.coui.appcompat.passworddial.key.PasswordDialKeyView";
+
     private final Map<View, State> mStates = new WeakHashMap<>();
+    private final Map<View, Key> mCos17Keys = new WeakHashMap<>();
     /** Scala del tasto premuto: 0 = nessuna animazione. */
     private float mPressed;
     private long mReadAt;
@@ -94,7 +97,10 @@ public class PinEffectsMod extends XposedMods {
     public void handleLoadPackage(XC_LoadPackage.LoadPackageParam lp) throws Throwable {
         if (!listensTo(lp.packageName)) return;
         Class<?> keyboard = XposedHelpers.findClassIfExists(KEYBOARD, lp.classLoader);
+        Class<?> cos17Key = XposedHelpers.findClassIfExists(COS17_KEY, lp.classLoader);
+        if (cos17Key != null) hookCos17(cos17Key);
         if (keyboard == null) {
+            if (cos17Key != null) return;
             log("keyboard class not found");
             return;
         }
@@ -158,6 +164,62 @@ public class PinEffectsMod extends XposedMods {
             }
         }).size();
         XposedBridge.log("[ Obsidian ] PinEffectsMod: " + ok + " hooks installed");
+    }
+
+    /**
+     * ColorOS 17: ogni tasto e' una vista a se' (PasswordDialKeyView) con un suo leggero schiacciamento al tocco.
+     * Con un effetto scelto nel Theme quello di ColorOS si spegne (si litigherebbero la scala della vista) e il tasto
+     * si ingrandisce o si stringe come sul tastierino di OxygenOS; senza scelta torna quello di ColorOS.
+     */
+    private void hookCos17(Class<?> keyView) {
+        XposedBridge.hookAllMethods(keyView, "dispatchTouchEvent", new XC_MethodHook() {
+            @Override protected void beforeHookedMethod(MethodHookParam p) {
+                try {
+                    read();
+                    View view = (View) p.thisObject;
+                    Key key = mCos17Keys.get(view);
+                    if (mPressed == 0f) {
+                        if (key != null) {   // effetto tolto nel Theme: torna quello di ColorOS
+                            mCos17Keys.remove(view);
+                            if (key.animator != null) key.animator.cancel();
+                            view.setScaleX(1f);
+                            view.setScaleY(1f);
+                            XposedHelpers.callMethod(view, "setTouchDeformEnabled", true);
+                        }
+                        return;
+                    }
+                    if (key == null) {
+                        key = new Key();
+                        mCos17Keys.put(view, key);
+                        XposedHelpers.callMethod(view, "setTouchDeformEnabled", false);
+                    }
+                    int action = ((MotionEvent) p.args[0]).getActionMasked();
+                    if (action == MotionEvent.ACTION_DOWN) {
+                        if (view.isEnabled()) animateView(view, key, mPressed, true);
+                    } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                        animateView(view, key, 1f, false);
+                    }
+                } catch (Throwable t) {
+                    log("cos17 touch: " + t);
+                }
+            }
+        });
+        XposedBridge.log("[ Obsidian ] PinEffectsMod: ColorOS 17 keys hooked");
+    }
+
+    private static void animateView(View view, Key key, float to, boolean press) {
+        if (key.animator != null) key.animator.cancel();
+        key.scale = view.getScaleX();
+        ValueAnimator a = ValueAnimator.ofFloat(key.scale, to);
+        a.setDuration(press ? 90 : 450);
+        a.setInterpolator(press ? new DecelerateInterpolator() : new OvershootInterpolator(key.scale < 1f ? 2.5f : 5f));
+        a.addUpdateListener(x -> {
+            key.scale = (Float) x.getAnimatedValue();
+            view.setScaleX(key.scale);
+            view.setScaleY(key.scale);
+        });
+        key.animator = a;
+        a.start();
     }
 
     private static void animate(View view, Key key, float to, boolean press) {
