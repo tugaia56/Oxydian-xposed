@@ -115,9 +115,24 @@ public class BatteryBar extends XposedMods {
         Class<?> collapsedStatusBarFragmentClass = findClassIfExists(
                 "com.android.systemui.statusbar.phone.fragment.CollapsedStatusBarFragment",
                 lp.classLoader);
-        if (collapsedStatusBarFragmentClass == null) return;
         Class<?> phoneStatusBarViewClass = findClass(
                 "com.android.systemui.statusbar.phone.PhoneStatusBarView", lp.classLoader);
+        if (collapsedStatusBarFragmentClass == null) {
+            // ColorOS 17 (OC 1b6898bf): niente fragment; la barra va dentro PhoneStatusBarView
+            Class<?> ctrl = findClassIfExists("com.android.systemui.statusbar.phone.PhoneStatusBarViewController", lp.classLoader);
+            if (ctrl == null) return;
+            hookAllConstructors(phoneStatusBarViewClass, new XC_MethodHook() {
+                @Override protected void afterHookedMethod(MethodHookParam param) {
+                    mFullStatusbar = (FrameLayout) param.thisObject;
+                }
+            });
+            hookAllMethods(ctrl, "onViewAttached", new XC_MethodHook() {
+                @Override protected void afterHookedMethod(MethodHookParam param) {
+                    try { if (mEnabled) placeBatteryBar(); } catch (Throwable ignored) {}
+                }
+            });
+            return;
+        }
 
         hookAllConstructors(collapsedStatusBarFragmentClass, new XC_MethodHook() {
             @Override protected void afterHookedMethod(MethodHookParam param) {

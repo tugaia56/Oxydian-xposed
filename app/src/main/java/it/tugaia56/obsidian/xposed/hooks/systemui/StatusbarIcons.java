@@ -161,11 +161,68 @@ public class StatusbarIcons extends XposedMods {
                     }
                 }, new Handler(Looper.getMainLooper()));
 
+        if (Build.VERSION.SDK_INT >= 37) {
+            try { hookActivityDrawables(); } catch (Throwable t) { log("[ Obsidian ] SBIcons activity drawables: " + t); }
+        }
         try { hookWifiActivity(lp);   } catch (Throwable t) { log("[ Obsidian ] SBIcons WiFi: "   + t); }
         try { hookMobileActivity(lp); } catch (Throwable t) { log("[ Obsidian ] SBIcons Mobile: " + t); }
         try { hookBluetooth(lp);      } catch (Throwable t) { log("[ Obsidian ] SBIcons BT: "     + t); }
         try { hookBrightnessCtrl(lp); } catch (Throwable t) { log("[ Obsidian ] SBIcons Bright: " + t); }
         try { hookStatusBarTouch(lp); } catch (Throwable t) { log("[ Obsidian ] SBIcons Touch: "  + t); }
+    }
+
+    // ── ColorOS 17 (come OC 8d02c80c): frecce in/out sostituite con un disegno vuoto ──────────
+    private final java.util.Set<Integer> mWifiActivityIds = new java.util.HashSet<>();
+    private final java.util.Set<Integer> mMobileActivityIds = new java.util.HashSet<>();
+
+    private void hookActivityDrawables() throws NoSuchMethodException {
+        android.content.res.Resources res = mContext.getResources();
+        for (String name : new String[]{"wifi_in", "wifi_out", "wifi_inout", "wifi_none"}) {
+            addDrawableId(res, mWifiActivityIds, "stat_signal_activity_" + name);
+            addDrawableId(res, mWifiActivityIds, "stat_signal_activity_" + name + "_os17");
+        }
+        for (String state : new String[]{"default", "in", "out", "inout"}) {
+            for (String style : new String[]{"activity_", "activity_soft_", "stacked_activity_", "soft_stacked_activity_"}) {
+                addDrawableId(res, mMobileActivityIds, "stat_signal_" + style + state + "_public");
+                addDrawableId(res, mMobileActivityIds, "stat_signal_" + style + state + "_public_os17");
+            }
+        }
+        // Se qui gli id non si trovano (contesto non ancora pronto) si riconoscono dal nome alla
+        // prima richiesta, e il risultato resta in memoria: 1 = Wi-Fi, 2 = rete mobile, 0 = altro.
+        final android.util.SparseIntArray kind = new android.util.SparseIntArray();
+        XC_MethodHook hide = new XC_MethodHook() {
+            @Override protected void beforeHookedMethod(MethodHookParam p) {
+                if (!mHideWifiActivity && !mHideMobileActivity) return;
+                int id = (int) p.args[0];
+                int k;
+                synchronized (kind) { k = kind.get(id, -1); }
+                if (k < 0) {
+                    k = 0;
+                    if (mWifiActivityIds.contains(id)) k = 1;
+                    else if (mMobileActivityIds.contains(id)) k = 2;
+                    else try {
+                        String n = ((android.content.res.Resources) p.thisObject).getResourceName(id);
+                        if (n.startsWith(SYSTEM_UI + ":drawable/stat_signal_")) {
+                            String e = n.substring(n.indexOf('/') + 1);
+                            if (e.startsWith("stat_signal_activity_wifi_")) k = 1;
+                            else if (e.contains("activity_") && e.contains("_public")) k = 2;
+                        }
+                    } catch (Throwable ignored) {}
+                    synchronized (kind) { kind.put(id, k); }
+                }
+                if ((k == 1 && mHideWifiActivity) || (k == 2 && mHideMobileActivity))
+                    p.setResult(new ColorDrawable(Color.TRANSPARENT));
+            }
+        };
+        Class<?> R = android.content.res.Resources.class;
+        hookMethod(R.getDeclaredMethod("getDrawable", int.class, android.content.res.Resources.Theme.class), hide);
+        hookMethod(R.getDeclaredMethod("getDrawableForDensity", int.class, int.class, android.content.res.Resources.Theme.class), hide);
+        log("[ Obsidian ] SBIcons COS17 activity ids wifi=" + mWifiActivityIds.size() + " mobile=" + mMobileActivityIds.size());
+    }
+
+    private static void addDrawableId(android.content.res.Resources res, java.util.Set<Integer> ids, String name) {
+        int id = res.getIdentifier(name, "drawable", SYSTEM_UI);
+        if (id != 0) ids.add(id);
     }
 
     // ── Bluetooth ──────────────────────────────────────────────────────────────
@@ -175,6 +232,28 @@ public class StatusbarIcons extends XposedMods {
                 "com.oplus.systemui.statusbar.phone.OplusPhoneStatusBarPolicyExImpl", // OOS 15-14
                 "com.oplusos.systemui.statusbar.phone.PhoneStatusBarPolicyEx");        // OOS 13
         if (cls == null) return;
+
+        // ColorOS 17: updateBluetoothIcon(...) non c'e' piu', c'e' updateBluetooth$1() che alla fine
+        // chiama statusBarIconController.setIconVisibility(slotBluetooth, enabled): la si ripete con false.
+        hookAllMethods(cls, "updateBluetooth$1", new XC_MethodHook() {
+            @Override protected void afterHookedMethod(MethodHookParam p) {
+                if (!mHideBluetooth) return;
+                try {
+                    boolean connected;
+                    try {
+                        Object btCtrl = getObjectField(p.thisObject, "bluetoothController");
+                        connected = it.tugaia56.obsidian.xposed.bridge.XposedHelpers.getIntField(btCtrl, "mConnectionState") == 2;
+                    } catch (Throwable e) {
+                        connected = it.tugaia56.obsidian.xposed.bridge.XposedHelpers.getBooleanField(p.thisObject, "bluetoothConnected");
+                    }
+                    if (connected) return;
+                    callMethod(getObjectField(p.thisObject, "statusBarIconController"), "setIconVisibility",
+                            getObjectField(p.thisObject, "slotBluetooth"), false);
+                } catch (Throwable t) {
+                    log("[ Obsidian ] SBIcons BT COS17: " + t);
+                }
+            }
+        });
 
         hookAllMethods(cls, "updateBluetoothIcon", new XC_MethodHook() {
             @Override protected void beforeHookedMethod(MethodHookParam p) {

@@ -262,15 +262,19 @@ public class MiscMods extends XposedMods {
 
         try {
             Class<?> cls = tryFindClass(lp, "com.android.systemui.shared.rotation.FloatingRotationButton");
-            if (cls == null) return;
-            hookAllConstructors(cls, new XC_MethodHook() {
-                @Override protected void afterHookedMethod(MethodHookParam p) {
-                    try {
-                        mRotationButton = (View) getObjectField(p.thisObject, "mKeyButtonView");
-                        applyButtonVisibility();
-                    } catch (Throwable ignored) {}
-                }
-            });
+            if (cls != null) {
+                XC_MethodHook grab = new XC_MethodHook() {
+                    @Override protected void afterHookedMethod(MethodHookParam p) {
+                        try {
+                            mRotationButton = (View) getObjectField(p.thisObject, "mKeyButtonView");
+                            applyButtonVisibility();
+                        } catch (Throwable ignored) {}
+                    }
+                };
+                hookAllConstructors(cls, grab);
+                // ColorOS 17 (OC fc647e67): il pulsante viene ricreato in updateDimensionResources
+                hookAllMethods(cls, "updateDimensionResources", grab);
+            }
         } catch (Throwable t) {
             XposedBridge.log("[ Obsidian ] MiscMods rotation button: " + t);
         }

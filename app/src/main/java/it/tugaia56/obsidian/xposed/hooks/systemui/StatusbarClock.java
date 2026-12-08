@@ -411,8 +411,9 @@ public class StatusbarClock extends XposedMods {
                 protected void afterHookedMethod(MethodHookParam p) {
                     mSbFragment = p.thisObject;
 
+                    TextView clock;
                     try {
-                        mClockView = (TextView) getObjectField(p.thisObject, "mClockView");
+                        clock = (TextView) getObjectField(p.thisObject, "mClockView");
                     } catch (Throwable t) {
                         log("[ Obsidian ] StatusbarClock: mClockView not found: " + t);
                         return;
@@ -423,6 +424,52 @@ public class StatusbarClock extends XposedMods {
                         mStatusBar = (ViewGroup) getObjectField(mSbFragment, "mStatusBar");
                     } catch (Throwable ignored) {}
 
+                    View centered = null;
+                    try {
+                        centered = (View) ((View) getObjectField(p.thisObject, "mCenteredIconArea")).getParent();
+                    } catch (Throwable ignored) {}
+                    setupViews(mStatusBar, clock, centered);
+                }
+            });
+        } catch (Throwable t) {
+            log("[ Obsidian ] StatusbarClock: CollapsedStatusBarFragment hook failed: " + t);
+        }
+
+        // ColorOS 17 (come OC acfc79dc): CollapsedStatusBarFragment non esiste piu'; le viste si
+        // prendono da PhoneStatusBarView quando il suo controller viene attaccato.
+        try {
+            Class<?> ctrl = it.tugaia56.obsidian.xposed.bridge.XposedHelpers.findClassIfExists(
+                    "com.android.systemui.statusbar.phone.PhoneStatusBarViewController", lp.classLoader);
+            if (ctrl != null && it.tugaia56.obsidian.xposed.bridge.XposedHelpers.findClassIfExists(
+                    "com.android.systemui.statusbar.phone.fragment.CollapsedStatusBarFragment", lp.classLoader) == null) {
+                hookAllMethods(ctrl, "onViewAttached", new XC_MethodHook() {
+                    @Override
+                    protected void afterHookedMethod(MethodHookParam p) {
+                        try {
+                            ViewGroup sb = (ViewGroup) getObjectField(p.thisObject, "mView");
+                            int clockId = mContext.getResources().getIdentifier("clock", "id", mContext.getPackageName());
+                            View clock = clockId != 0 ? sb.findViewById(clockId) : null;
+                            if (!(clock instanceof TextView)) {
+                                log("[ Obsidian ] StatusbarClock: COS17 clock view not found");
+                                return;
+                            }
+                            setupViews(sb, (TextView) clock, null);
+                        } catch (Throwable t) {
+                            log("[ Obsidian ] StatusbarClock: COS17 onViewAttached failed: " + t);
+                        }
+                    }
+                });
+            }
+        } catch (Throwable t) {
+            log("[ Obsidian ] StatusbarClock: PhoneStatusBarViewController hook failed: " + t);
+        }
+
+        // ── 2. Clock.updateClockVisibility: apply custom text color ───────────
+        hookClockClass(lp);
+    }
+
+    private void setupViews(ViewGroup mStatusBar, TextView clock, View centered) {
+                    mClockView = clock;
                     if (mStatusBar != null) {
                         int sideId = mContext.getResources().getIdentifier(
                                 "status_bar_start_side_except_heads_up", "id",
@@ -440,12 +487,15 @@ public class StatusbarClock extends XposedMods {
                             mSystemIconArea = mStatusBar.findViewById(iconId);
                     }
 
-                    try {
-                        mCenteredArea = (View) ((View) getObjectField(
-                                p.thisObject, "mCenteredIconArea")).getParent();
-                    } catch (Throwable ignored) {
-                        if (mStatusBar != null) {
+                    if (centered != null) {
+                        mCenteredArea = centered;
+                    } else if (mStatusBar != null) {
+                        View old = mStatusBar.findViewWithTag("oxy_centered_area");
+                        if (old != null) {
+                            mCenteredArea = old;
+                        } else {
                             LinearLayout center = new LinearLayout(mContext);
+                            center.setTag("oxy_centered_area");
                             FrameLayout.LayoutParams lp2 = new FrameLayout.LayoutParams(
                                     ViewGroup.LayoutParams.WRAP_CONTENT,
                                     ViewGroup.LayoutParams.MATCH_PARENT);
@@ -462,14 +512,9 @@ public class StatusbarClock extends XposedMods {
                     updateAutoHide();
                     updateChip();
                     applyClockTapAction();
-                }
-            });
-        } catch (Throwable t) {
-            log("[ Obsidian ] StatusbarClock: CollapsedStatusBarFragment hook failed: " + t);
-        }
+    }
 
-        // ── 2. Clock.updateClockVisibility: apply custom text color ───────────
-
+    private void hookClockClass(XC_LoadPackage.LoadPackageParam lp) {
         try {
             Class<?> ClockClass = findClass(
                     "com.android.systemui.statusbar.policy.Clock", lp.classLoader);
