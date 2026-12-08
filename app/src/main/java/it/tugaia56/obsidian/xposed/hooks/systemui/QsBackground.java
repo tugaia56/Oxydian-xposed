@@ -66,6 +66,12 @@ public class QsBackground extends XposedMods {
     private int     mBgColor = 0xFF1B2029;
     private int     mBgAlpha = 100;
 
+    // COS17: scrim di fondo e ScrimController visti nell'hook updateScrimColor
+    private volatile java.lang.ref.WeakReference<View>   mBehindRef;
+    private volatile java.lang.ref.WeakReference<Object> mCtrlRef;
+    private boolean mDrawErrLogged = false;
+    private int mDrawLogs = 0;
+
     // Tertiary FrameLayout overlay views
     private final List<FrameLayout> mTintViews  = new ArrayList<>();
     // ScrimViewExImp instances tracked so we can force-zero blur on pref change
@@ -233,6 +239,14 @@ public class QsBackground extends XposedMods {
 
                     // Identify the scrim: only modify mScrimBehind and mNotificationsScrim
                     ensureFields();
+                    try {
+                        mCtrlRef = new java.lang.ref.WeakReference<>(p.thisObject);
+                        if (fBehind != null) {
+                            Object b = fBehind.get(p.thisObject);
+                            if (b instanceof View && (mBehindRef == null || mBehindRef.get() != b))
+                                mBehindRef = new java.lang.ref.WeakReference<>((View) b);
+                        }
+                    } catch (Throwable ignored) {}
                     boolean isTarget = false;
                     try {
                         if (fBehind != null && p.args[0].equals(fBehind.get(p.thisObject)))
@@ -263,6 +277,52 @@ public class QsBackground extends XposedMods {
                     }
                 }
             });
+        }
+
+        // ── ColorOS 17: colore disegnato da noi nella ScrimView di fondo ──────
+        // Su COS17 la ScrimView disegna il colore tramite il livello di sfocatura di ColorOS
+        // (ViewBlurProxy + PlatformBlurDrawable). Dopo alcuni riavvii della UI quel livello non
+        // disegna nulla e dietro le notifiche si vede l'app sotto, anche se alpha e tinta della
+        // scrim sono giusti. Qui il colore pieno si disegna direttamente, con l'alpha della scrim.
+        try {
+            Class<?> scrimView = it.tugaia56.obsidian.xposed.bridge.XposedHelpers.findClassIfExists(
+                    "com.android.systemui.scrim.ScrimView", lp.classLoader);
+            if (scrimView != null) {
+                hookAllMethods(scrimView, "onDraw", new XC_MethodHook() {
+                    @Override protected void afterHookedMethod(MethodHookParam p) {
+                        if (!mEnabled || mBehindRef == null || p.args.length < 1) return;
+                        if (mBehindRef.get() != p.thisObject) return;
+                        if (!(p.args[0] instanceof android.graphics.Canvas)) return;
+                        try {
+                            Object ctrl = mCtrlRef != null ? mCtrlRef.get() : null;
+                            if (ctrl == null) return;
+                            String state = String.valueOf(getObjectField(ctrl, "mState"));
+                            if (!state.equals("UNLOCKED") && !state.equals("SHADE_LOCKED")) return;
+                            float a = (float) it.tugaia56.obsidian.xposed.bridge.XposedHelpers
+                                    .callMethod(p.thisObject, "getViewAlpha");
+                            if (a < 0.01f) return;
+                            int alpha = Math.round(Math.min(1f, a) * 255);
+                            ((android.graphics.Canvas) p.args[0]).drawColor(Color.argb(alpha,
+                                    Color.red(mBgColor), Color.green(mBgColor), Color.blue(mBgColor)));
+                            if (mDrawLogs < 3) { mDrawLogs++; dbg("scrim colour drawn alpha=" + alpha + " state=" + state); }
+                        } catch (Throwable t) {
+                            if (!mDrawErrLogged) { mDrawErrLogged = true; dbg("scrim onDraw error: " + t); }
+                        }
+                    }
+                });
+                // ColorOS cambia solo il colore del suo livello di sfocatura e non ridisegna la
+                // vista: senza invalidate() il nostro onDraw non ripartirebbe (ne' all'apertura,
+                // ne' alla chiusura del pannello).
+                hookAllMethods(scrimView, "setViewAlpha", new XC_MethodHook() {
+                    @Override protected void afterHookedMethod(MethodHookParam p) {
+                        if (mEnabled && mBehindRef != null && mBehindRef.get() == p.thisObject)
+                            ((View) p.thisObject).invalidate();
+                    }
+                });
+                log("[ Obsidian ] QsBackground: ScrimView.onDraw hook installed");
+            }
+        } catch (Throwable t) {
+            log("[ Obsidian ] QsBackground: ScrimView.onDraw hook failed: " + t);
         }
 
         // ── SECONDARY: disable blur on ScrimViewExImp ─────────────────────────
