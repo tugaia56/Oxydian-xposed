@@ -195,7 +195,9 @@ public class PinEffectsMod extends XposedMods {
                     }
                     int action = ((MotionEvent) p.args[0]).getActionMasked();
                     if (action == MotionEvent.ACTION_DOWN) {
-                        if (view.isEnabled()) animateView(view, key, mPressed, true);
+                        // ingrandimento piu' forte che su OxygenOS: ColorOS ingrandisce gia' un po' il tasto da se'
+                        float to = mPressed > 1f ? 1.5f : mPressed;
+                        if (view.isEnabled()) animateView(view, key, to, true);
                     } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
                         animateView(view, key, 1f, false);
                     }
