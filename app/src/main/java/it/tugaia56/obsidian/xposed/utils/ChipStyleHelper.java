@@ -39,7 +39,7 @@ public class ChipStyleHelper {
         int fillColorPref     = Xprefs.getInt(prefix + "_color", Color.WHITE);
         boolean strokeAccent  = Xprefs.getBoolean(prefix + "_stroke_accent", true);
         int strokeColorPref   = Xprefs.getInt(prefix + "_stroke_color", Color.WHITE);
-        int strokeWidthDp     = Xprefs.getInt(prefix + "_stroke_width", 2);
+        int strokeHalves      = strokeHalves(prefix);
         boolean roundCorners  = Xprefs.getBoolean(prefix + "_round_corners", false);
         int cornerDp          = Xprefs.getInt(prefix + "_corner", 14);
         int marginTop         = Xprefs.getInt(prefix + "_margin_top", 0);
@@ -58,8 +58,8 @@ public class ChipStyleHelper {
         int fill = Color.TRANSPARENT;
         int strokeWidthPx = 0;
         switch (style) {
-            case 1 -> strokeWidthPx = dp2px(context, strokeWidthDp); // contorno
-            case 2 -> { fill = fillColor; strokeWidthPx = dp2px(context, strokeWidthDp); } // misto
+            case 1 -> strokeWidthPx = halfDpPx(context, strokeHalves); // contorno
+            case 2 -> { fill = fillColor; strokeWidthPx = halfDpPx(context, strokeHalves); } // misto
             default -> fill = fillColor; // pieno
         }
         float corner = roundCorners ? dp2px(context, cornerDp) : 0f;
@@ -106,5 +106,19 @@ public class ChipStyleHelper {
 
     private static int parseIntSafe(String s, int def) {
         try { return Integer.parseInt(s); } catch (Throwable t) { return def; }
+    }
+
+    /** Spessore bordo in mezzi dp (prefisso + "_stroke_width_half", 0..8); se manca si usa il
+     *  vecchio valore intero in dp. Predefinito 1 dp. */
+    public static int strokeHalves(String prefix) {
+        int h = Xprefs.getInt(prefix + "_stroke_width_half", -1);
+        if (h >= 0) return Math.min(8, h);
+        int old = Xprefs.getInt(prefix + "_stroke_width", -1);
+        return old >= 0 ? Math.min(8, old * 2) : 2;
+    }
+
+    public static int halfDpPx(Context context, int halves) {
+        if (halves <= 0) return 0;
+        return Math.max(1, Math.round(halves * 0.5f * context.getResources().getDisplayMetrics().density));
     }
 }

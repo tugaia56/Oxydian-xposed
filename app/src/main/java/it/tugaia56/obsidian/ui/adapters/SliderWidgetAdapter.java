@@ -49,6 +49,10 @@ public class SliderWidgetAdapter extends RecyclerView.Adapter<SliderWidgetAdapte
         /** Lighter/bordered background instead of the normal card colour — for options
          *  revealed by tapping a row above them. */
         public boolean nested = false;
+        /** Facoltativo: testo mostrato per un valore (es. mezzi dp: 3 -> "1,5 dp"). Null = valore + suffix. */
+        public java.util.function.IntFunction<String> label;
+
+        String text(int v) { return label != null ? label.apply(v) : v + suffix; }
 
         /** Costruttore senza pulsante ripristino (retrocompatibile). */
         public SliderItem(String title, int value, int min, int max, String suffix,
@@ -108,7 +112,7 @@ public class SliderWidgetAdapter extends RecyclerView.Adapter<SliderWidgetAdapte
             h.slider.setValue(clamped);
         }
         h.slider.setTickVisible(false);
-        h.value.setText(item.value + item.suffix);
+        h.value.setText(item.text(item.value));
 
         // ── DST-based colours + rounded card background ──────────────────────
         int accent = ObsidianTheme.accentColor();
@@ -145,7 +149,7 @@ public class SliderWidgetAdapter extends RecyclerView.Adapter<SliderWidgetAdapte
                 item.value = def;
                 h.slider.setValue(item.stops != null && item.stops.length > 0
                         ? nearestStopIndex(item.stops, def) : def);
-                h.value.setText(def + item.suffix);
+                h.value.setText(item.text(def));
                 updateResetBtnAppearance(h.resetBtn, true);
                 if (item.onChanged != null) item.onChanged.accept(def);
             });
@@ -163,7 +167,7 @@ public class SliderWidgetAdapter extends RecyclerView.Adapter<SliderWidgetAdapte
                 int mapped = item.stops != null && item.stops.length > 0
                         ? item.stops[(int) value] : (int) value;
                 item.value = mapped;
-                h.value.setText(mapped + item.suffix);
+                h.value.setText(item.text(mapped));
                 updateResetBtnAppearance(h.resetBtn, item.value == item.defaultValue);
                 if (item.onLivePreview != null) item.onLivePreview.accept(mapped);
             }

@@ -121,7 +121,7 @@ public class StatusbarClock extends XposedMods {
     private int     mChipFillColor    = Color.WHITE;
     private boolean mChipStrokeAccent = true;
     private int     mChipStrokeColor  = Color.WHITE;
-    private int     mChipStrokeWidth  = 2;  // dp
+    private int     mChipStrokeWidth  = 2;  // MEZZI dp (2 = 1 dp)
     private boolean mChipRoundCorners = false;
     private int     mChipCorner       = 14; // dp
     private int     mChipMarginTop    = 0, mChipMarginLeft = 0, mChipMarginRight = 0, mChipMarginBottom = 0;
@@ -241,7 +241,7 @@ public class StatusbarClock extends XposedMods {
         mChipFillColor    = Xprefs.getInt("status_bar_clock_background_chip_color", Color.WHITE);
         mChipStrokeAccent = Xprefs.getBoolean("status_bar_clock_background_chip_stroke_accent", true);
         mChipStrokeColor  = Xprefs.getInt("status_bar_clock_background_chip_stroke_color", Color.WHITE);
-        mChipStrokeWidth  = Xprefs.getInt("status_bar_clock_background_chip_stroke_width", 2);
+        mChipStrokeWidth  = it.tugaia56.obsidian.xposed.utils.ChipStyleHelper.strokeHalves("status_bar_clock_background_chip");
         mChipRoundCorners = Xprefs.getBoolean("status_bar_clock_background_chip_round_corners", false);
         mChipCorner       = Xprefs.getInt("status_bar_clock_background_chip_corner", 14);
         mChipMarginTop    = Xprefs.getInt("status_bar_clock_background_chip_margin_top", 0);
@@ -309,6 +309,7 @@ public class StatusbarClock extends XposedMods {
                 case "status_bar_clock_background_chip_stroke_accent":
                 case "status_bar_clock_background_chip_stroke_color":
                 case "status_bar_clock_background_chip_stroke_width":
+                case "status_bar_clock_background_chip_stroke_width_half":
                 case "status_bar_clock_background_chip_round_corners":
                 case "status_bar_clock_background_chip_corner":
                 case "status_bar_clock_background_chip_margin_top":
@@ -794,27 +795,66 @@ public class StatusbarClock extends XposedMods {
      *  quello risolve davvero. Questo metodo resta comunque corretto/necessario: gli serve un
      *  numero preciso da passare a quell'hook. */
     private float measureExpectedClockWidth(int sizeSp) {
+        // Testo vero gia' impostato (con le sue parti piccole): la misura esatta e' quella del
+        // TextView stesso, con il suo pennello e i suoi span.
+        try {
+            CharSequence cur = mClockView.getText();
+            if (cur != null && cur.length() > 0
+                    && Math.abs(mClockView.getTextSize() - TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sizeSp,
+                    mContext.getResources().getDisplayMetrics())) < 0.5f) {
+                float w = 0f;
+                for (CharSequence l : splitLines(cur))
+                    w = Math.max(w, android.text.Layout.getDesiredWidth(l, mClockView.getPaint()));
+                if (w > 0f) return w;
+            }
+        } catch (Throwable ignored) {}
+        return measureFromPrefs(sizeSp);
+    }
+
+    private static java.util.List<CharSequence> splitLines(CharSequence s) {
+        java.util.List<CharSequence> out = new java.util.ArrayList<>();
+        int start = 0;
+        for (int i = 0; i < s.length(); i++) {
+            if (s.charAt(i) == '\n') { out.add(s.subSequence(start, i)); start = i + 1; }
+        }
+        out.add(s.subSequence(start, s.length()));
+        return out;
+    }
+
+    private float measureFromPrefs(int sizeSp) {
         android.text.TextPaint textPaint = new android.text.TextPaint();
         float textSizePx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sizeSp,
                 mContext.getResources().getDisplayMetrics());
         textPaint.setTextSize(textSizePx);
         textPaint.setTypeface(mClockView.getTypeface());
 
-        StringBuilder sb = new StringBuilder();
+        // Si misura pezzo per pezzo: data/testi "piccoli" e AM/PM sono disegnati al 75%
+        // (RelativeSizeSpan in getSmallTime). Misurarli a grandezza piena lasciava spazio
+        // vuoto dopo la data, e il chip sembrava fuori centro.
         boolean hasBefore = mDateStyleOn && !mComputedBefore.isEmpty();
         boolean hasAfter  = mDateStyleOn && !mComputedAfter.isEmpty();
         boolean hasAmPm   = mDateStyleOn && (mAmPmStyle != AM_PM_GONE);
-        if (hasBefore) { sb.append(formatText(mComputedBefore)); sb.append(" "); }
+        java.util.List<Object[]> parts = new java.util.ArrayList<>();   // {testo, scala}
+        if (hasBefore) parts.add(new Object[]{formatText(mComputedBefore), mComputedBeforeSmall ? 0.75f : 1f});
+        if (hasBefore) parts.add(new Object[]{" ", 1f});
         String pattern = mShowSeconds ? "HH:mm:ss" : "HH:mm";
-        sb.append(new SimpleDateFormat(pattern, Locale.getDefault()).format(new Date()));
-        if (hasAmPm) sb.append(new SimpleDateFormat("a", Locale.getDefault()).format(new Date()));
-        if (hasAfter) { sb.append(" "); sb.append(formatText(mComputedAfter)); }
+        parts.add(new Object[]{new SimpleDateFormat(pattern, Locale.getDefault()).format(new Date()), 1f});
+        if (hasAmPm) parts.add(new Object[]{new SimpleDateFormat("a", Locale.getDefault()).format(new Date()),
+                mAmPmStyle == AM_PM_SMALL ? 0.75f : 1f});
+        if (hasAfter) parts.add(new Object[]{" ", 1f});
+        if (hasAfter) parts.add(new Object[]{formatText(mComputedAfter), mComputedAfterSmall ? 0.75f : 1f});
 
-        float maxWidth = 0f;
-        for (String line : sb.toString().split("\n")) {
-            maxWidth = Math.max(maxWidth, textPaint.measureText(line));
+        float maxWidth = 0f, line = 0f;
+        for (Object[] part : parts) {
+            String s = (String) part[0];
+            textPaint.setTextSize(textSizePx * (float) part[1]);
+            String[] lines = s.split("\n", -1);
+            for (int i = 0; i < lines.length; i++) {
+                if (i > 0) { maxWidth = Math.max(maxWidth, line); line = 0f; }
+                line += textPaint.measureText(lines[i]);
+            }
         }
-        return maxWidth;
+        return Math.max(maxWidth, line);
     }
 
     // ── Helpers ────────────────────────────────────────────────────────────────
@@ -1074,11 +1114,11 @@ public class StatusbarClock extends XposedMods {
         int strokeWidth = 0;
         switch (mChipStyle) {
             case 1: // contorno
-                strokeWidth = dp2px(mChipStrokeWidth);
+                strokeWidth = it.tugaia56.obsidian.xposed.utils.ChipStyleHelper.halfDpPx(mContext, mChipStrokeWidth);
                 break;
             case 2: // misto
                 fill = fillColor;
-                strokeWidth = dp2px(mChipStrokeWidth);
+                strokeWidth = it.tugaia56.obsidian.xposed.utils.ChipStyleHelper.halfDpPx(mContext, mChipStrokeWidth);
                 break;
             default: // pieno
                 fill = fillColor;

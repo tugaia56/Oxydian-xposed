@@ -68,6 +68,18 @@ public class ClockChipStyleFragment extends Fragment {
     private String prefStrokeAccent() { return mPrefix + "_stroke_accent"; }
     private String prefStrokeColor()  { return mPrefix + "_stroke_color"; }
     private String prefStrokeWidth()  { return mPrefix + "_stroke_width"; }
+    /** Spessore bordo in MEZZI dp (0..8 = 0..4 dp, scatti da 0,5). Il vecchio valore intero
+     *  in dp (_stroke_width, fino a 8) viene convertito la prima volta. */
+    private String prefStrokeHalf()   { return mPrefix + "_stroke_width_half"; }
+    private int strokeHalves() {
+        int h = ObsidianPrefs.getInt(prefStrokeHalf(), -1);
+        if (h >= 0) return Math.min(8, h);
+        int old = ObsidianPrefs.getInt(prefStrokeWidth(), -1);
+        return old >= 0 ? Math.min(8, old * 2) : 2;
+    }
+    private static String halfDpLabel(int halves) {
+        return (halves % 2 == 0 ? String.valueOf(halves / 2) : (halves / 2) + ",5") + " dp";
+    }
     private String prefRound()        { return mPrefix + "_round_corners"; }
     private String prefCorner()       { return mPrefix + "_corner"; }
     private String prefMarginTop()    { return mPrefix + "_margin_top"; }
@@ -197,7 +209,14 @@ public class ClockChipStyleFragment extends Fragment {
             chain.add(new SectionTitleAdapter(List.of(getString(R.string.clock_chip_stroke_section))));
             List<Object> strokeRows = new ArrayList<>();
             strokeRows.add(colorModeItem(getString(R.string.clock_chip_color_title), prefStrokeAccent(), prefStrokeColor(), DIALOG_STROKE_COLOR));
-            strokeRows.add(sliderItem(getString(R.string.clock_chip_stroke_width_title), prefStrokeWidth(), 0, 8, 2, "dp"));
+            SliderWidgetAdapter.SliderItem strokeItem = new SliderWidgetAdapter.SliderItem(
+                    getString(R.string.clock_chip_stroke_width_title), strokeHalves(), 0, 8, "", 2,
+                    value -> {
+                        ObsidianPrefs.putInt(prefStrokeHalf(), value);
+                        updatePreview();
+                    });
+            strokeItem.label = ClockChipStyleFragment::halfDpLabel;
+            strokeRows.add(strokeItem);
             it.tugaia56.obsidian.ui.adapters.GroupUtils.addGroup(chain, strokeRows);
         }
 
@@ -251,15 +270,15 @@ public class ClockChipStyleFragment extends Fragment {
         int fillColor = fillAccent ? accent : ObsidianPrefs.getInt(prefFillColor(), Color.WHITE);
         boolean strokeAccent = ObsidianPrefs.getBoolean(prefStrokeAccent(), true);
         int strokeColor = strokeAccent ? accent : ObsidianPrefs.getInt(prefStrokeColor(), Color.WHITE);
-        int strokeWidthDp = ObsidianPrefs.getInt(prefStrokeWidth(), 2);
+        int strokeHalves = strokeHalves();
         boolean round = ObsidianPrefs.getBoolean(prefRound(), false);
         int cornerDp = ObsidianPrefs.getInt(prefCorner(), 14);
 
         int fill = Color.TRANSPARENT;
         int strokeW = 0;
         switch (style) {
-            case 1: strokeW = dp(strokeWidthDp); break;
-            case 2: fill = fillColor; strokeW = dp(strokeWidthDp); break;
+            case 1: strokeW = halfDpPx(strokeHalves); break;
+            case 2: fill = fillColor; strokeW = halfDpPx(strokeHalves); break;
             default: fill = fillColor; break;
         }
         GradientDrawable d = new GradientDrawable();
@@ -315,6 +334,11 @@ public class ClockChipStyleFragment extends Fragment {
             rebuild();
         };
         return item;
+    }
+
+    private int halfDpPx(int halves) {
+        if (halves <= 0) return 0;
+        return Math.max(1, Math.round(halves * 0.5f * getResources().getDisplayMetrics().density));
     }
 
     private SliderWidgetAdapter.SliderItem sliderItem(String title, String key, int min, int max, int def, String unit) {
