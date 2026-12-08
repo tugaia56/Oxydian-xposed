@@ -431,6 +431,9 @@ public class AodClockMod extends XposedMods {
             lottie.setLayoutParams(new ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             lottie.setAnimation(animRes);
+            // ridisegna solo ai fotogrammi dell'animazione (24 al secondo), non a ogni aggiornamento dello schermo (120):
+            // a 120 Hz teneva occupata la UI di continuo, e dopo un riavvio della UI il blocco schermo si bloccava a lungo
+            lottie.setUseCompositionFrameRate(true);
             lottie.setRepeatCount(com.airbnb.lottie.LottieDrawable.INFINITE);
             lottie.playAnimation();
             lottieSlot.addView(lottie);
