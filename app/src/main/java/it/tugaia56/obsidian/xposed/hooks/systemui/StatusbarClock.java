@@ -724,9 +724,18 @@ public class StatusbarClock extends XposedMods {
                     int desired = (int) (textWidth + 0.5f)
                             + mClockView.getPaddingLeft() + mClockView.getPaddingRight();
                     int l = mClockView.getLeft(), t = mClockView.getTop(), b = mClockView.getBottom();
+                    // Con il chip: alto quanto il testo (+2 dp sopra e sotto + spazio scelto),
+                    // centrato nella barra, invece di tutta l'altezza della barra di stato.
+                    if (mChipOn && mClockView.getBackground() != null) {
+                        android.graphics.Paint.FontMetricsInt fm = mClockView.getPaint().getFontMetricsInt();
+                        int h = (fm.descent - fm.ascent) + mClockView.getPaddingTop()
+                                + mClockView.getPaddingBottom() + 2 * dp2px(2);
+                        int H = ((View) p.thisObject).getHeight();
+                        if (H > 0 && h < H) { t = (H - h) / 2; b = t + h; }
+                    }
                     int oldRight = mClockView.getRight();
                     int newRight = l + desired;
-                    if (newRight == oldRight) return;
+                    if (newRight == oldRight && t == mClockView.getTop() && b == mClockView.getBottom()) return;
                     mClockView.layout(l, t, newRight, b);
                     // 2026-09-26: allargare l'orologio qui sposta il SUO bordo destro ma non tocca i
                     // fratelli nello stesso contenitore (es. l'area icone notifiche, subito dopo

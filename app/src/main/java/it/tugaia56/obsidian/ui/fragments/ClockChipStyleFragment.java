@@ -284,13 +284,24 @@ public class ClockChipStyleFragment extends Fragment {
         GradientDrawable d = new GradientDrawable();
         d.setShape(GradientDrawable.RECTANGLE);
         d.setColor(fill);
-        d.setCornerRadius(round ? dp(cornerDp) : 0);
         if (strokeW > 0) d.setStroke(strokeW, strokeColor);
+        d.setCornerRadius(round ? dp(cornerDp) : 0);
         mPreview.setBackground(d);
+        // Stessa grandezza del testo dell'orologio nella barra: cosi' altezza, spazi e angoli
+        // dell'anteprima sono quelli veri.
+        if ("status_bar_clock_background_chip".equals(mPrefix)) {
+            mPreview.setTextSize(Math.max(10, ObsidianPrefs.getInt("status_bar_clock_size", 14)));
+        }
+        mPreview.setIncludeFontPadding(false);
 
+        mPreview.setText(previewText());
+
+        // Spazio di base come nella barra di stato (lì l'orologio ha il suo margine e tutta
+        // l'altezza della barra): senza, il bordo e gli angoli tondi coprivano l'ora.
+        int baseH = dp(4), baseV = dp(2);
         mPreview.setPadding(
-                dp(ObsidianPrefs.getInt(prefPadLeft(), 0)), dp(ObsidianPrefs.getInt(prefPadTop(), 0)),
-                dp(ObsidianPrefs.getInt(prefPadRight(), 0)), dp(ObsidianPrefs.getInt(prefPadBottom(), 0)));
+                baseH + dp(ObsidianPrefs.getInt(prefPadLeft(), 0)), baseV + dp(ObsidianPrefs.getInt(prefPadTop(), 0)),
+                baseH + dp(ObsidianPrefs.getInt(prefPadRight(), 0)), baseV + dp(ObsidianPrefs.getInt(prefPadBottom(), 0)));
 
         ViewGroup.LayoutParams lp = mPreview.getLayoutParams();
         if (lp instanceof ViewGroup.MarginLayoutParams mlp) {
@@ -301,6 +312,51 @@ public class ClockChipStyleFragment extends Fragment {
         }
 
         updateStyleButtons(style);
+    }
+
+    /** Ora attuale e, per l'orologio della barra di stato, la data/i testi come li mostra il
+     *  modulo (stesse preferenze di StatusbarClock.buildComputedTexts; parti "piccole" al 75%). */
+    private CharSequence previewText() {
+        java.util.Date now = new java.util.Date();
+        String time = new java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(now);
+        if (!"status_bar_clock_background_chip".equals(mPrefix)
+                || !ObsidianPrefs.getBoolean("status_bar_clock_date_style_enabled", true)) return time;
+        String before = "", after = "";
+        boolean beforeSmall = false, afterSmall = false;
+        String customBefore = ObsidianPrefs.getString("sbc_before_clock_format", "");
+        String customAfter = ObsidianPrefs.getString("sbc_after_clock_format", "");
+        if (!customBefore.isEmpty() || !customAfter.isEmpty()) {
+            before = customBefore; beforeSmall = ObsidianPrefs.getBoolean("sbc_before_small", false);
+            after = customAfter;   afterSmall = ObsidianPrefs.getBoolean("sbc_after_small", false);
+        } else {
+            int display = parseIntSafe(ObsidianPrefs.getString("status_bar_clock_date_display", "0"), 0);
+            if (display != 0) {
+                String fmt = ObsidianPrefs.getString("status_bar_clock_date_format", "EEE, d MMM");
+                if (fmt.isEmpty()) fmt = "EEE, d MMM";
+                if (parseIntSafe(ObsidianPrefs.getString("status_bar_clock_date_position", "0"), 0) == 0) {
+                    before = fmt; beforeSmall = display == 1;
+                } else {
+                    after = fmt; afterSmall = display == 1;
+                }
+            }
+        }
+        android.text.SpannableStringBuilder sb = new android.text.SpannableStringBuilder();
+        if (!before.isEmpty()) { appendPart(sb, formatDate(before, now), beforeSmall); sb.append(" "); }
+        sb.append(time);
+        if (!after.isEmpty()) { sb.append(" "); appendPart(sb, formatDate(after, now), afterSmall); }
+        return sb;
+    }
+
+    private static String formatDate(String pattern, java.util.Date now) {
+        try { return new java.text.SimpleDateFormat(pattern, java.util.Locale.getDefault()).format(now); }
+        catch (Throwable t) { return pattern; }
+    }
+
+    private static void appendPart(android.text.SpannableStringBuilder sb, String text, boolean small) {
+        int start = sb.length();
+        sb.append(text);
+        if (small) sb.setSpan(new android.text.style.RelativeSizeSpan(0.75f), start, sb.length(),
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
     }
 
     private void updateStyleButtons(int style) {
