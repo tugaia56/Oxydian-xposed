@@ -435,6 +435,20 @@ public class MessagesBubbleMod extends XposedMods {
                     } else if (a.length >= 5 && a[0] instanceof Float) {
                         w = (Float) a[2] - (Float) a[0]; h = (Float) a[3] - (Float) a[1];
                     } else return;
+                    // pagina "Tema della chat": e' una finestra (dialog) larga ~90% e i suoi fondi coprono tutto, bordo compreso.
+                    // Dopo ogni fondo largo quanto la finestra si ridisegnano le linee dei lati (e sopra/sotto per il fondo intero).
+                    {
+                        android.util.DisplayMetrics dm = Resources.getSystem().getDisplayMetrics();
+                        if (p.getStyle() == Paint.Style.FILL && w >= dm.widthPixels * 0.85f && w < dm.widthPixels - 4
+                                && h >= dm.heightPixels * 0.04f && (isChatSurface(p, w, h) || p.getColor() == backgroundDark())) {
+                            RectF bx = new RectF();
+                            if (a[0] instanceof Path) ((Path) a[0]).computeBounds(bx, true);
+                            else if (a[0] instanceof RectF) bx.set((RectF) a[0]);
+                            else if (a[0] instanceof android.graphics.Rect) bx.set((android.graphics.Rect) a[0]);
+                            else bx.set((Float) a[0], (Float) a[1], (Float) a[2], (Float) a[3]);
+                            param.setObjectExtra("edge", new float[]{bx.left, bx.top, bx.right, bx.bottom, h >= dm.heightPixels * 0.85f ? 1f : 0f});
+                        }
+                    }
                     // barra di scrittura: pillola piena (angoli = meta' altezza), larga, scura
                     if (name.equals("drawRoundRect") && p.getStyle() == Paint.Style.FILL && p.getShader() == null
                             && Color.alpha(p.getColor()) == 255 && (p.getColor() & 0xFFFFFF) != 0 && luma(p.getColor()) < 0.25f) {
@@ -478,6 +492,26 @@ public class MessagesBubbleMod extends XposedMods {
             @Override
             protected void afterHookedMethod(MethodHookParam param) {
                 try {
+                    Object edge = param.getObjectExtra("edge");
+                    if (edge != null && mBorderHalfDp > 0) {
+                        float[] e = (float[]) edge;
+                        Paint st = stroke(false);
+                        float sw = st.getStrokeWidth();
+                        Paint fill = new Paint(st);
+                        fill.setStyle(Paint.Style.FILL);
+                        Canvas cv = (Canvas) param.thisObject;
+                        mBusy.set(Boolean.TRUE);
+                        try {
+                            cv.drawRect(e[0], e[1], e[0] + sw, e[3], fill);
+                            cv.drawRect(e[2] - sw, e[1], e[2], e[3], fill);
+                            if (e[4] > 0f) {
+                                cv.drawRect(e[0], e[1], e[2], e[1] + sw, fill);
+                                cv.drawRect(e[0], e[3] - sw, e[2], e[3], fill);
+                            }
+                        } finally {
+                            mBusy.remove();
+                        }
+                    }
                     Object sc = param.getObjectExtra("sc");
                     if (sc == null) return;
                     ((Paint) param.args[param.args.length - 1]).setColor((Integer) sc);
