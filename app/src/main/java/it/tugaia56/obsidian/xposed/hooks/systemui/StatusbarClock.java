@@ -175,6 +175,33 @@ public class StatusbarClock extends XposedMods {
     private boolean       mScreenOn        = true;
     private boolean       mLauncherVisible = false;
 
+    // ColorOS 17 (come OC 0875dbb3): la visibilita' dell'orologio la rimette HomeStatusBarViewBinderImpl.animate a ogni
+    // aggiornamento, quindi nascondere con setVisibility non regge: si cambia il modello passato ad animate (GONE).
+    private Object  mHomeBinder, mHomeModel;
+    private boolean mCos17IntervalHidden = false, mCos17LauncherHidden = false;
+
+    private boolean cos17Active() { return mHomeBinder != null && mHomeModel != null && mClockView != null; }
+
+    private void cos17Reapply() {
+        if (!cos17Active()) return;
+        final TextView clock = mClockView;
+        autoHideHandler.post(() -> {
+            try { callMethod(mHomeBinder, "animate", clock, mHomeModel); }
+            catch (Throwable t) { log("[ Obsidian ] StatusbarClock: COS17 reapply failed: " + t); }
+        });
+    }
+
+    /** Nasconde/mostra l'orologio nel modo giusto per la versione. */
+    private void setClockHidden(boolean interval, boolean launcher) {
+        if (cos17Active()) {
+            mCos17IntervalHidden = interval;
+            mCos17LauncherHidden = launcher;
+            cos17Reapply();
+        } else if (mClockView != null) {
+            mClockView.setVisibility(interval || launcher ? View.INVISIBLE : View.VISIBLE);
+        }
+    }
+
     // Initialised in constructor to avoid illegal forward reference
     private Runnable mHideRunnable;
     private Runnable mShowRunnable;
@@ -203,11 +230,11 @@ public class StatusbarClock extends XposedMods {
         // Runnables must be assigned here (not as field initializers) to avoid
         // illegal forward references between mHideRunnable and mShowRunnable.
         mHideRunnable = () -> {
-            if (mClockView != null) mClockView.setVisibility(View.INVISIBLE);
+            setClockHidden(true, mCos17LauncherHidden);
             autoHideHandler.postDelayed(mShowRunnable, mHideDuration * 1000L);
         };
         mShowRunnable = () -> {
-            if (mClockView != null) mClockView.setVisibility(View.VISIBLE);
+            setClockHidden(false, mCos17LauncherHidden);
             if (mAutoHide) autoHideHandler.postDelayed(mHideRunnable, mShowDuration * 1000L);
         };
 
@@ -463,6 +490,34 @@ public class StatusbarClock extends XposedMods {
             }
         } catch (Throwable t) {
             log("[ Obsidian ] StatusbarClock: PhoneStatusBarViewController hook failed: " + t);
+        }
+
+        // ColorOS 17: il binder della barra di stato decide la visibilita' dell'orologio (animate(vista, modello))
+        try {
+            Class<?> binder = it.tugaia56.obsidian.xposed.bridge.XposedHelpers.findClassIfExists(
+                    "com.android.systemui.statusbar.pipeline.shared.ui.binder.HomeStatusBarViewBinderImpl", lp.classLoader);
+            if (binder != null) {
+                final int clockId = mContext.getResources().getIdentifier("clock", "id", mContext.getPackageName());
+                hookAllMethods(binder, "animate", new XC_MethodHook() {
+                    @Override
+                    protected void beforeHookedMethod(MethodHookParam p) {
+                        try {
+                            if (p.args.length < 2 || !(p.args[0] instanceof TextView v) || v.getId() != clockId) return;
+                            mHomeBinder = p.thisObject;
+                            mHomeModel = p.args[1];
+                            boolean stockVisible = it.tugaia56.obsidian.xposed.bridge.XposedHelpers.getIntField(p.args[1], "visibility") == View.VISIBLE;
+                            if (stockVisible && (mCos17IntervalHidden || mCos17LauncherHidden)) {
+                                p.args[1] = it.tugaia56.obsidian.xposed.bridge.XposedHelpers.newInstance(p.args[1].getClass(), View.GONE,
+                                        it.tugaia56.obsidian.xposed.bridge.XposedHelpers.getBooleanField(p.args[1], "shouldAnimateChange"));
+                            }
+                        } catch (Throwable t) {
+                            log("[ Obsidian ] StatusbarClock: COS17 animate hook failed: " + t);
+                        }
+                    }
+                });
+            }
+        } catch (Throwable t) {
+            log("[ Obsidian ] StatusbarClock: HomeStatusBarViewBinderImpl hook failed: " + t);
         }
 
         // ── 2. Clock.updateClockVisibility: apply custom text color ───────────
@@ -777,8 +832,12 @@ public class StatusbarClock extends XposedMods {
 
                         final boolean launcher = isLauncherPackage(pkg);
                         mLauncherVisible = launcher;
-                        final int vis = launcher ? View.INVISIBLE : View.VISIBLE;
-                        mClockView.post(() -> mClockView.setVisibility(vis));
+                        if (cos17Active()) {
+                            setClockHidden(mCos17IntervalHidden, launcher);
+                        } else {
+                            final int vis = launcher ? View.INVISIBLE : View.VISIBLE;
+                            mClockView.post(() -> mClockView.setVisibility(vis));
+                        }
                     } catch (Throwable ignored) {}
                 }
             });
@@ -938,7 +997,7 @@ public class StatusbarClock extends XposedMods {
         if (mAutoHide && mScreenOn) {
             autoHideHandler.postDelayed(mHideRunnable, mShowDuration * 1000L);
         } else if (!mAutoHide && !mAutoHideLauncher) {
-            mClockView.setVisibility(View.VISIBLE);
+            setClockHidden(false, false);
         }
     }
 
