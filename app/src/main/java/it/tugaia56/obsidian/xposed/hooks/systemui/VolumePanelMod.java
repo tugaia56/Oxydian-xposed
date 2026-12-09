@@ -10,6 +10,7 @@ import static it.tugaia56.obsidian.xposed.XPrefs.Xprefs;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.view.View;
 import android.widget.ImageView;
 
 import java.util.List;
@@ -699,6 +700,72 @@ public class VolumePanelMod extends XposedMods {
             XposedBridge.log("[ Obsidian ] VolumePanelMod: color skip OplusVolumeRow: " + t);
         }
 
+        // ColorOS 17: il riempimento e' un livello di sfocatura (mProgressBlurDrawable) creato quando la barra si
+        // attacca alla finestra, che azzera anche i colori. Con un colore/riga scelti si toglie quel livello e si
+        // rimette il colore (e subito anche il fondo, senza aspettare il primo onPreDraw).
+        try {
+            Class<?> seekBar = findClass("com.oplus.systemui.volume.OplusVolumeSeekBar", cl);
+            hookAllMethods(seekBar, "ensureProgressPlatformBlur", new XC_MethodHook() {
+                @Override protected void afterHookedMethod(MethodHookParam p) {
+                    try {
+                        if (mProgressLineOn || mCustomProgress) {
+                            if (getObjectField(p.thisObject, "mProgressBlurDrawable") != null) {
+                                callMethod(p.thisObject, "releaseProgressPlatformBlur");
+                            }
+                            callMethod(p.thisObject, "setProgressColor",
+                                    ColorStateList.valueOf(mProgressLineOn ? 0x00000000 : mProgressColor));
+                        }
+                        if (mCustomBg) {
+                            applyBg(p.thisObject);   // ColorOS ha appena azzerato il fondo: resterebbe il vetro
+                            Object blur = callMethod(p.thisObject, "getBackgroundBlurDrawable");
+                            if (blur != null) callMethod(blur, "setColor", mBgColor);
+                        }
+                    } catch (Throwable t) {
+                        XposedBridge.log("[ Obsidian ] VolumePanelMod: ensureProgressPlatformBlur: " + t);
+                    }
+                }
+            });
+            XposedBridge.log("[ Obsidian ] VolumePanelMod: ColorOS 17 progress blur hooked");
+        } catch (Throwable t) {
+            XposedBridge.log("[ Obsidian ] VolumePanelMod: progress blur skip: " + t);
+        }
+
+        // ColorOS 17: il pulsante Impostazioni rimette il suo sfondo in applySettingsButtonDrawable
+        try {
+            Class<?> dlgView = findClass("com.oplus.systemui.volume.view.OplusVolumeDialogView", cl);
+            hookAllMethods(dlgView, "applySettingsButtonDrawable", new XC_MethodHook() {
+                @Override protected void afterHookedMethod(MethodHookParam p) {
+                    try {
+                        Object b = getObjectField(p.thisObject, "mSettingsButton");
+                        if (b instanceof View) styleRoundButton((View) b);
+                    } catch (Throwable t) {
+                        XposedBridge.log("[ Obsidian ] VolumePanelMod: settings button: " + t);
+                    }
+                }
+            });
+        } catch (Throwable t) {
+            XposedBridge.log("[ Obsidian ] VolumePanelMod: settings button skip: " + t);
+        }
+
+        // ColorOS 17: sfondo dei pulsanti tondi (Impostazioni; Sottotitoli, "..." e volume app)
+        try {
+            Class<?> blurMgr = findClass("com.oplus.systemui.volume.utils.material.VolumeBlurManager", cl);
+            XC_MethodHook bgHook = new XC_MethodHook() {
+                @Override protected void afterHookedMethod(MethodHookParam p) {
+                    try {
+                        android.graphics.drawable.Drawable d = buttonDrawable((android.content.Context) p.args[0]);
+                        if (d != null) p.setResult(d);
+                    } catch (Throwable t) {
+                        XposedBridge.log("[ Obsidian ] VolumePanelMod: button bg: " + t);
+                    }
+                }
+            };
+            hookAllMethods(blurMgr, "getVolumeSettingsButtonBackground", bgHook);
+            hookAllMethods(blurMgr, "getVolumeSideAccessoryBackground", bgHook);
+        } catch (Throwable t) {
+            XposedBridge.log("[ Obsidian ] VolumePanelMod: button bg skip: " + t);
+        }
+
         // Background blur color via onPreDraw
         try {
             Class<?> seekBar = findClass("com.oplus.systemui.volume.OplusVolumeSeekBar", cl);
@@ -736,6 +803,16 @@ public class VolumePanelMod extends XposedMods {
                     XposedBridge.log("[ Obsidian ] VolumePanelMod: DIAG setProgressColor FAILED: " + t);
                 }
             }
+            applyBg(slider);
+            applyIconColor(volumeRow);
+            if (slider instanceof View) applyRoundButtons(((View) slider).getRootView());
+        } catch (Throwable t) {
+            XposedBridge.log("[ Obsidian ] VolumePanelMod: applyRow error: " + t);
+        }
+    }
+
+    /** Sfondo scelto della barra (colore, immagine o sfumatura). */
+    private void applyBg(Object slider) {
             if (mCustomBg && "image".equals(mBgMode)) {
                 try {
                     if (mBgImageBitmap == null) refreshBgImageBitmap(); // retry sincrono
@@ -770,9 +847,48 @@ public class VolumePanelMod extends XposedMods {
                     XposedBridge.log("[ Obsidian ] VolumePanelMod: DIAG setSeekBarBackgroundColor FAILED: " + t);
                 }
             }
-            applyIconColor(volumeRow);
-        } catch (Throwable t) {
-            XposedBridge.log("[ Obsidian ] VolumePanelMod: applyRow error: " + t);
+    }
+
+    /** ColorOS 17: i pulsanti tondi sotto le barre (Impostazioni, Sottotitoli) seguono sfondo, bordo e icona delle barre. */
+    private void applyRoundButtons(View root) {
+        if (root == null) return;
+        for (String name : new String[]{"ic_multi_volume_setting", "odi_captions_icon"}) {
+            try {
+                int id = root.getResources().getIdentifier(name, "id", LISTEN);
+                View b = id == 0 ? null : root.findViewById(id);
+                if (b != null) styleRoundButton(b);
+            } catch (Throwable t) {
+                XposedBridge.log("[ Obsidian ] VolumePanelMod: round button " + name + ": " + t);
+            }
+        }
+    }
+
+    /** Sfondo scelto per i pulsanti tondi (null = lasciare quello di ColorOS). */
+    private android.graphics.drawable.Drawable buttonDrawable(android.content.Context c) {
+        if (!mCustomBg && !mBorderOn) return null;
+        android.graphics.drawable.GradientDrawable d = new android.graphics.drawable.GradientDrawable();
+        d.setShape(android.graphics.drawable.GradientDrawable.RECTANGLE);
+        d.setCornerRadius(10000f);   // tondo / a pillola: si limita da solo a mezza altezza
+        d.setColor(mCustomBg ? (mBgColor | 0xFF000000) : 0x33FFFFFF);
+        if (mBorderOn) {
+            float density = c.getResources().getDisplayMetrics().density;
+            d.setStroke(Math.max(1, Math.round(BAR_STROKE_DP * density)),
+                    mBorderUseAccent ? appAccentColor() : mBorderCustomColor);
+        }
+        return d;
+    }
+
+    private void styleRoundButton(View b) {
+        android.graphics.drawable.Drawable bg = buttonDrawable(b.getContext());
+        if (bg != null) b.setBackground(bg);
+        if (mIconMode != 0 && b instanceof ImageView) {
+            int color = switch (mIconMode) {
+                case 4 -> mIconColor;
+                case 3 -> appAccentColor();
+                case 2 -> 0xFFFFFFFF;
+                default -> 0xFF404040;
+            };
+            ((ImageView) b).setColorFilter(color, android.graphics.PorterDuff.Mode.SRC_IN);
         }
     }
 
