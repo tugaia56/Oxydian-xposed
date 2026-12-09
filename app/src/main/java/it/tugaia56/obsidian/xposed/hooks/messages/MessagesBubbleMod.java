@@ -380,6 +380,11 @@ public class MessagesBubbleMod extends XposedMods {
                     Paint p = (Paint) last;
                     int c = p.getColor();
                     if (Color.alpha(c) != 255) return;
+                    if (isOnAccent(p)) {
+                        param.setObjectExtra("tc", c);
+                        p.setColor(0xFFFFFFFF);
+                        return;
+                    }
                     if (mLastIn && !mInOut && luma(c) > 0.85f) {
                         mInText = c;                       // colore del testo delle bolle ricevute
                         // bolla ricevuta con un colore scelto e chiaro: il testo chiaro diventa scuro
@@ -407,10 +412,110 @@ public class MessagesBubbleMod extends XposedMods {
                 } catch (Throwable ignored) {}
             }
         };
+        // Fondo della chat e pannelli del "Tema della chat" (senza immagine): colori calcolati dall'app, tinta viola/blu.
+        // Grandi forme piene e scure diventano il background_dark del Theme.
+        XC_MethodHook surface = new XC_MethodHook() {
+            @Override
+            protected void beforeHookedMethod(MethodHookParam param) {
+                try {
+                    if (mBusy.get() != null) return;
+                    Object[] a = param.args;
+                    if (a.length == 0 || !(a[a.length - 1] instanceof Paint)) return;
+                    Paint p = (Paint) a[a.length - 1];
+                    float w, h;
+                    String name = param.method.getName();
+                    if (a[0] instanceof Path) {
+                        RectF b = new RectF();
+                        ((Path) a[0]).computeBounds(b, true);
+                        w = b.width(); h = b.height();
+                    } else if (a[0] instanceof RectF) {
+                        w = ((RectF) a[0]).width(); h = ((RectF) a[0]).height();
+                    } else if (a[0] instanceof android.graphics.Rect) {
+                        w = ((android.graphics.Rect) a[0]).width(); h = ((android.graphics.Rect) a[0]).height();
+                    } else if (a.length >= 5 && a[0] instanceof Float) {
+                        w = (Float) a[2] - (Float) a[0]; h = (Float) a[3] - (Float) a[1];
+                    } else return;
+                    if (!isChatSurface(p, w, h)) {
+                        // testo e icone scuri sui pulsanti d'accento (es. "Scegli una foto"): bianchi
+                        if (isOnAccent(p)) {
+                            param.setObjectExtra("sc", p.getColor());
+                            p.setColor(0xFFFFFFFF);
+                        }
+                        return;
+                    }
+                    // le bolle (anche grandi) non sono fondi: le gestiscono gli altri hook
+                    if (a[0] instanceof Path && isBubblePath(p, (Path) a[0], new RectF())) return;
+                    if (name.equals("drawRoundRect")) {
+                        float rx = a.length == 7 ? (Float) a[4] : (Float) a[1], ry = a.length == 7 ? (Float) a[5] : (Float) a[2];
+                        if (isBubbleRR(p, w, h, rx, ry)) return;
+                    }
+                    int bg = backgroundDark();
+                    if (bg == 0) return;
+                    param.setObjectExtra("sc", p.getColor());
+                    p.setColor((p.getColor() & 0xFF000000) | (bg & 0xFFFFFF));
+                    logSurface(name, (Integer) param.getObjectExtra("sc"), w, h);
+                } catch (Throwable ignored) {}
+            }
+
+            @Override
+            protected void afterHookedMethod(MethodHookParam param) {
+                try {
+                    Object sc = param.getObjectExtra("sc");
+                    if (sc == null) return;
+                    ((Paint) param.args[param.args.length - 1]).setColor((Integer) sc);
+                } catch (Throwable ignored) {}
+            }
+        };
+        // Icone (bitmap con filtro colore): quelle scure sui pulsanti d'accento diventano bianche
+        XC_MethodHook bitmapTint = new XC_MethodHook() {
+            @Override
+            protected void beforeHookedMethod(MethodHookParam param) {
+                try {
+                    if (param.args.length == 0 || !(param.args[param.args.length - 1] instanceof Paint)) return;
+                    Paint p = (Paint) param.args[param.args.length - 1];
+                    android.graphics.ColorFilter f = p.getColorFilter();
+                    if (f == null) return;
+                    int c = ((Number) XposedHelpers.callMethod(f, "getColor")).intValue();
+                    Paint t = new Paint();
+                    t.setColor(c);
+                    if (!isOnAccent(t)) return;
+                    param.setObjectExtra("cf", f);
+                    p.setColorFilter(new android.graphics.PorterDuffColorFilter(0xFFFFFFFF, android.graphics.PorterDuff.Mode.SRC_IN));
+                } catch (Throwable ignored) {}
+            }
+
+            @Override
+            protected void afterHookedMethod(MethodHookParam param) {
+                try {
+                    Object f = param.getObjectExtra("cf");
+                    if (f != null) ((Paint) param.args[param.args.length - 1]).setColorFilter((android.graphics.ColorFilter) f);
+                } catch (Throwable ignored) {}
+            }
+        };
+        XC_MethodHook colorFill = new XC_MethodHook() {
+            @Override
+            protected void beforeHookedMethod(MethodHookParam param) {
+                try {
+                    if (mBusy.get() != null || param.args.length == 0 || !(param.args[0] instanceof Integer)) return;
+                    int c = (Integer) param.args[0];
+                    Paint t = new Paint();
+                    t.setColor(c);
+                    android.util.DisplayMetrics dm = Resources.getSystem().getDisplayMetrics();
+                    if (!isChatSurface(t, dm.widthPixels, dm.heightPixels)) return;
+                    int bg = backgroundDark();
+                    if (bg != 0) param.args[0] = bg;
+                } catch (Throwable ignored) {}
+            }
+        };
         for (String cls : new String[]{"android.graphics.Canvas", "android.graphics.BaseRecordingCanvas",
                 "android.graphics.RecordingCanvas"}) {
             try {
                 Class<?> c = Class.forName(cls, false, lpparam.classLoader);
+                XposedBridge.hookAllMethods(c, "drawColor", colorFill);
+                XposedBridge.hookAllMethods(c, "drawBitmap", bitmapTint);
+                XposedBridge.hookAllMethods(c, "drawRect", surface);
+                XposedBridge.hookAllMethods(c, "drawRoundRect", surface);
+                XposedBridge.hookAllMethods(c, "drawPath", surface);
                 XposedBridge.hookAllMethods(c, "drawRoundRect", roundRect);
                 XposedBridge.hookAllMethods(c, "drawPath", drawPath);
                 XposedBridge.hookAllMethods(c, "drawText", text);
@@ -420,6 +525,71 @@ public class MessagesBubbleMod extends XposedMods {
             }
         }
         XposedBridge.log("[ Obsidian ] MessagesBubbleMod: hooks installed in " + PKG);
+    }
+
+    private volatile int mBgDark = 0;
+    private long mBgAt = 0;
+    private final java.util.Set<Integer> mLogged = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /** system_background_dark: il colore di sfondo scelto nel Theme (letto dal sistema, mai fisso). */
+    private int backgroundDark() {
+        long now = SystemClock.elapsedRealtime();
+        if (mBgDark != 0 && now - mBgAt < 5000) return mBgDark;
+        mBgAt = now;
+        try {
+            int id = Resources.getSystem().getIdentifier("system_background_dark", "color", "android");
+            // le risorse dell'app (con gli overlay del Theme), non quelle nude del sistema
+            Object app = XposedHelpers.callStaticMethod(Class.forName("android.app.ActivityThread"), "currentApplication");
+            Resources r = app instanceof Context ? ((Context) app).getResources() : Resources.getSystem();
+            if (id != 0) mBgDark = r.getColor(id, null);
+        } catch (Throwable ignored) {}
+        return mBgDark;
+    }
+
+    /** Grande forma piena, opaca, scura (o blu saturo come il pannello Colori/Sfondi), che non e' una bolla. */
+    private boolean isChatSurface(Paint p, float w, float h) {
+        try {
+            if (p.getStyle() != Paint.Style.FILL || p.getShader() != null) return false;
+            int c = p.getColor();
+            if (Color.alpha(c) < 0xE0) return false;           // la barra in basso e' al 96%
+            int rgb = c & 0xFFFFFF;
+            if (rgb == 0) return false;                       // nero puro: video, immagini
+            android.util.DisplayMetrics dm = Resources.getSystem().getDisplayMetrics();
+            boolean big = w >= dm.widthPixels * 0.5f && h >= dm.heightPixels * 0.15f;
+            boolean band = w >= dm.widthPixels * 0.85f && h >= dm.heightPixels * 0.04f;   // testata, barra in basso
+            if (!big && !band) return false;
+            int max = Math.max(Color.red(c), Math.max(Color.green(c), Color.blue(c)));
+            int min = Math.min(Color.red(c), Math.min(Color.green(c), Color.blue(c)));
+            float l = (max + min) / 510f;
+            float s = max == min ? 0f : (max - min) / (float) (l > 0.5f ? 510 - max - min : max + min);
+            if (!(l <= 0.2f || (s >= 0.9f && l <= 0.35f))) return false;
+            return c != backgroundDark();
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** Blu/viola saturo e scuro (il colore "sopra l'accento" dell'app, #1d00a5): non e' un fondo ne' una bolla. */
+    private static boolean isOnAccent(Paint p) {
+        try {
+            int c = p.getColor();
+            if (Color.alpha(c) != 255 || p.getShader() != null) return false;
+            int max = Math.max(Color.red(c), Math.max(Color.green(c), Color.blue(c)));
+            int min = Math.min(Color.red(c), Math.min(Color.green(c), Color.blue(c)));
+            if (max == min) return false;
+            float l = (max + min) / 510f;
+            float s = (max - min) / (float) (l > 0.5f ? 510 - max - min : max + min);
+            return s >= 0.9f && l <= 0.35f && Color.blue(c) == max;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private void logSurface(String method, int color, float w, float h) {
+        if (mLogged.add(color)) {
+            XposedBridge.log("[ Obsidian ] MessagesBubbleMod: surface " + method + " #" + Integer.toHexString(color)
+                    + " " + (int) w + "x" + (int) h + " -> background_dark");
+        }
     }
 
     /** Percorso riempito, opaco, di dimensioni da bolla (le icone sono bianche pure e quadrate). */
