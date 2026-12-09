@@ -88,8 +88,11 @@ public class VolumeButtonsFragment extends Fragment {
                     ObsidianPrefs.putString(PREF_SVD, "DSTSVD" + COLORS[which]);
                     ObsidianPrefs.remove(PREF_RVD);
                 })));
-        rows.add(new ListWidgetAdapter.ListItem(getString(R.string.vol_btn_shape), shapes[shape],
-                () -> choose(R.string.vol_btn_shape, shapes, shape, which -> {
+        // nessuna scelta (dopo "Originale"): la riga dice "Originale", non la forma di ripiego
+        boolean shapeOriginal = ObsidianPrefs.getInt(PREF_SHAPE, -1) < 0 && preset().isEmpty();
+        rows.add(new ListWidgetAdapter.ListItem(getString(R.string.vol_btn_shape),
+                shapeOriginal ? getString(R.string.vol_btn_original) : shapes[shape],
+                () -> choose(R.string.vol_btn_shape, shapes, shapeOriginal ? -1 : shape, which -> {
                     ObsidianPrefs.putInt(PREF_SHAPE, which);
                     // la forma la disegna il modulo: senza un colore scelto si parte dall'accento
                     if (preset().isEmpty()) ObsidianPrefs.putString(PREF_SVD, "DSTSVDAccent");

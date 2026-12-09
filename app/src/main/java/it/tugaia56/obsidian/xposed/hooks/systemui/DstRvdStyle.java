@@ -183,6 +183,23 @@ public class DstRvdStyle {
 
     // ── Fondo dei pulsanti ──────────────────────────────────────────────────
 
+    private static boolean sLazyLoaded;
+
+    /**
+     * ColorOS 17: sfondo del pulsante secondo la scelta fatta in "Pulsanti volume" (colore + forma), o null se non c'e'
+     * una scelta. Il colore d'accento arriva dal chiamante (quello vero del momento).
+     */
+    public static Drawable chosenButton(float density, int accent) {
+        if (sSvdPreset == null && sRvdPreset == null && !sLazyLoaded) {
+            sLazyLoaded = true;
+            preloadFromFile();
+        }
+        String preset = sSvdPreset != null ? sSvdPreset : sRvdPreset;
+        if (preset == null || preset.length() <= 6) return null;
+        int shape = sBtnShape >= 0 ? sBtnShape : (preset.startsWith("DSTRVD") ? 0 : 3);
+        return buildButton(preset.substring(6), shape, accent, sBg, density <= 0f ? 3f : density);
+    }
+
     /** Raggio in dp per le forme 1..4 (la 0 e' il cerchio). */
     private static final float[] SHAPE_RADIUS = {0f, 16f, 12f, 8f, 3f};
 
