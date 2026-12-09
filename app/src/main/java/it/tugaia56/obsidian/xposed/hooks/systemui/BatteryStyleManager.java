@@ -368,6 +368,13 @@ public class BatteryStyleManager extends XposedMods {
                 };
                 hookAllMethods(BatteryViewBinder, "bind",                        syncHook);
                 hookAllMethods(BatteryViewBinder, "bind$updateBatteryContentView", syncHook);
+                // ColorOS 17: la vista rimette l'icona di serie quando cambia lo stile (args: icona, vista, ...)
+                hookAllMethods(BatteryViewBinder, "bind$updateBatteryIconStyle", new XC_MethodHook() {
+                    @Override protected void afterHookedMethod(MethodHookParam param) {
+                        if (param.args.length > 1 && param.args[1] instanceof View v
+                                && sBMV.isInstance(v)) updateView(v);
+                    }
+                });
 
                 // battery_charge_icon ImageView — real native slot for the charging bolt,
                 // reused here instead of injecting a new view (mirrors OC's approach).
@@ -545,6 +552,8 @@ public class BatteryStyleManager extends XposedMods {
         d.invalidateSelf();
 
         batteryIcon.setImageDrawable(d);
+        // ColorOS 17 (come OC b9d3f8f4): la vista nativa tiene una sua copia dello stile, va aggiornata anche quella
+        try { callMethod(view, "setBatteryStyleDrawable", d); } catch (Throwable ignored) {}
         batteryIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
         batteryIcon.setVisibility(mHideBattery ? View.GONE : View.VISIBLE);
         scaleIcon(batteryIcon);
