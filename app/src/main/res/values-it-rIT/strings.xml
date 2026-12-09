@@ -1445,6 +1445,9 @@
     <string name="vol_btn_color">Colore</string>
     <string name="vol_btn_shape">Forma</string>
     <string name="vol_btn_original">Originale</string>
+    <string name="vol_btn_gear">Ingranaggio</string>
+    <string name="vol_btn_gear_stock">Di serie</string>
+    <string name="vol_btn_gear_like">Come i pulsanti</string>
     <string name="vol_bar_shape">Forma barra</string>
     <string-array name="vol_btn_color_names">
         <item>Accento</item>

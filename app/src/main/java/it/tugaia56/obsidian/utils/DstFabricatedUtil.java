@@ -301,6 +301,7 @@ public class DstFabricatedUtil {
                 "setprop persist.obsidian.dst.rvd_preset   \"" + (rvdPreset == null ? "" : rvdPreset) + "\"",
                 "setprop persist.obsidian.dst.svd_preset   \"" + (svdPreset   == null ? "" : svdPreset)   + "\"",
                 "setprop persist.obsidian.dst.vol_btn_shape " + ObsidianPrefs.getInt("DST_VOL_BTN_SHAPE", -1),
+                "setprop persist.obsidian.dst.vol_gear " + (ObsidianPrefs.getBoolean("DST_VOL_GEAR_COLOR", false) ? "1" : "0"),
                 "setprop persist.obsidian.dst.vol_bar_shape " + ObsidianPrefs.getInt("DST_VOL_BAR_SHAPE", 0),
                 "setprop persist.obsidian.dst.toast_preset  \"" + (toastPreset == null ? "" : toastPreset) + "\"",
                 "setprop persist.obsidian.dst.notif_preset  \"" + (notifPreset == null ? "" : notifPreset) + "\"",

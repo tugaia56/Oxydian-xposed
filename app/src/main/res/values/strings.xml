@@ -1473,6 +1473,9 @@
     <string name="vol_btn_color">Colour</string>
     <string name="vol_btn_shape">Shape</string>
     <string name="vol_btn_original">Original</string>
+    <string name="vol_btn_gear">Gear button</string>
+    <string name="vol_btn_gear_stock">Stock</string>
+    <string name="vol_btn_gear_like">Like the buttons</string>
     <string name="vol_bar_shape">Bar shape</string>
     <string-array name="vol_btn_color_names">
         <item>Accent</item>

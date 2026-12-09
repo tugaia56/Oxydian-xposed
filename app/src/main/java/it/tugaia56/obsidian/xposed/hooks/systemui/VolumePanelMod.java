@@ -730,7 +730,7 @@ public class VolumePanelMod extends XposedMods {
             XposedBridge.log("[ Obsidian ] VolumePanelMod: progress blur skip: " + t);
         }
 
-        // ColorOS 17: sfondo dei pulsanti tondi (Impostazioni; Sottotitoli, "..." e volume app)
+        // ColorOS 17: sfondo dei due pulsanti a pillola ("..." e Sottotitoli, piu' volume app); l'ingranaggio resta di serie
         try {
             Class<?> blurMgr = findClass("com.oplus.systemui.volume.utils.material.VolumeBlurManager", cl);
             XC_MethodHook bgHook = new XC_MethodHook() {
@@ -743,8 +743,19 @@ public class VolumePanelMod extends XposedMods {
                     }
                 }
             };
-            hookAllMethods(blurMgr, "getVolumeSettingsButtonBackground", bgHook);
             hookAllMethods(blurMgr, "getVolumeSideAccessoryBackground", bgHook);
+            hookAllMethods(blurMgr, "getVolumeSettingsButtonBackground", new XC_MethodHook() {
+                @Override protected void afterHookedMethod(MethodHookParam p) {
+                    try {
+                        android.content.Context c = (android.content.Context) p.args[0];
+                        android.graphics.drawable.Drawable d = DstRvdStyle.chosenGear(
+                                c.getResources().getDisplayMetrics().density, appAccentColor());
+                        if (d != null) p.setResult(d);
+                    } catch (Throwable t) {
+                        XposedBridge.log("[ Obsidian ] VolumePanelMod: gear bg: " + t);
+                    }
+                }
+            });
         } catch (Throwable t) {
             XposedBridge.log("[ Obsidian ] VolumePanelMod: button bg skip: " + t);
         }

@@ -39,6 +39,7 @@ public class VolumeButtonsFragment extends Fragment {
     private static final String PREF_RVD = "DST_PRESET_RVD";   // vecchio "Tondo": si legge ancora
     private static final String PREF_SVD = "DST_PRESET_SVD";   // il colore scelto si salva qui
     private static final String PREF_SHAPE = "DST_VOL_BTN_SHAPE";
+    private static final String PREF_GEAR = "DST_VOL_GEAR_COLOR";
     private static final String[] COLORS = {"Accent", "AccentShade", "DarkGray", "LightGray",
             "White", "Outlined", "SemiTrasp", "OutlinedTrasp"};
 
@@ -92,19 +93,21 @@ public class VolumeButtonsFragment extends Fragment {
         rows.add(new ListWidgetAdapter.ListItem(getString(R.string.vol_btn_color),
                 color < 0 ? getString(R.string.vol_btn_original) : colors[color],
                 () -> choose(R.string.vol_btn_color, colors, color, which -> {
-                    ObsidianPrefs.putInt(PREF_SHAPE, shape);   // la forma resta quella che si vedeva
                     ObsidianPrefs.putString(PREF_SVD, "DSTSVD" + COLORS[which]);
                     ObsidianPrefs.remove(PREF_RVD);
                 })));
         // nessuna scelta (dopo "Originale"): la riga dice "Originale", non la forma di ripiego
-        boolean shapeOriginal = ObsidianPrefs.getInt(PREF_SHAPE, -1) < 0 && preset().isEmpty();
+        boolean shapeOriginal = ObsidianPrefs.getInt(PREF_SHAPE, -1) < 0;
         rows.add(new ListWidgetAdapter.ListItem(getString(R.string.vol_btn_shape),
                 shapeOriginal ? getString(R.string.vol_btn_original) : shapes[shape],
                 () -> chooseShape(shapes, shapeOriginal ? -1 : shape, which -> {
                     ObsidianPrefs.putInt(PREF_SHAPE, which);
-                    // la forma la disegna il modulo: senza un colore scelto si parte dall'accento
-                    if (preset().isEmpty()) ObsidianPrefs.putString(PREF_SVD, "DSTSVDAccent");
                 })));
+
+        boolean gearLike = ObsidianPrefs.getBoolean(PREF_GEAR, false);
+        String[] gearNames = {getString(R.string.vol_btn_gear_stock), getString(R.string.vol_btn_gear_like)};
+        rows.add(new ListWidgetAdapter.ListItem(getString(R.string.vol_btn_gear), gearNames[gearLike ? 1 : 0],
+                () -> chooseGear(gearNames, gearLike ? 1 : 0)));
 
         List<RecyclerView.Adapter<?>> chain = new ArrayList<>();
         GroupUtils.addGroup(chain, rows);
@@ -126,7 +129,6 @@ public class VolumeButtonsFragment extends Fragment {
                 .setNeutralButton(R.string.vol_btn_original, (d, w) -> {
                     ObsidianPrefs.remove(PREF_SVD);
                     ObsidianPrefs.remove(PREF_RVD);
-                    ObsidianPrefs.remove(PREF_SHAPE);
                     saved();
                 })
                 .setNegativeButton(R.string.close, null)
@@ -205,9 +207,20 @@ public class VolumeButtonsFragment extends Fragment {
                     saved();
                 })
                 .setNeutralButton(R.string.vol_btn_original, (d, w) -> {
-                    ObsidianPrefs.remove(PREF_SVD);
-                    ObsidianPrefs.remove(PREF_RVD);
                     ObsidianPrefs.remove(PREF_SHAPE);
+                    saved();
+                })
+                .setNegativeButton(R.string.close, null)
+                .show());
+    }
+
+    private void chooseGear(String[] names, int current) {
+        final int[] selected = {current};
+        ObsidianTheme.themeDialog(new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.vol_btn_gear)
+                .setSingleChoiceItems(names, current, (d, which) -> selected[0] = which)
+                .setPositiveButton(R.string.apply, (d, w) -> {
+                    ObsidianPrefs.putBoolean(PREF_GEAR, selected[0] == 1);
                     saved();
                 })
                 .setNegativeButton(R.string.close, null)

@@ -49,6 +49,7 @@ public class DstRvdStyle {
 
     private static volatile String  sRvdPreset = null;
     private static volatile String  sSvdPreset = null;
+    private static volatile boolean sGearColor = false;   // ingranaggio (ColorOS 17) con il colore dei due pulsanti
     private static volatile int     sBtnShape  = -1;   // 0 tonda ... 4 squadrata; -1 = dalla vecchia scelta
     private static volatile int     sBarShape  = 0;    // 0 = originale (tonda, raggio 23) ... 4 squadrata
     private static final float[] BAR_RADIUS = {0f, 18f, 13f, 8f, 3f};
@@ -82,6 +83,7 @@ public class DstRvdStyle {
             sRvdPreset = parseStringContent(xml, PREF_RVD);
             sSvdPreset = parseStringContent(xml, PREF_SVD);
             sBtnShape  = parseInt(parseAttr(xml, "DST_VOL_BTN_SHAPE", "value"), -1);
+            sGearColor = "true".equals(parseAttr(xml, "DST_VOL_GEAR_COLOR", "value"));
             sBarShape  = parseInt(parseAttr(xml, "DST_VOL_BAR_SHAPE", "value"), 0);
             sAccent    = parseInt(parseAttr(xml, PREF_ACCENT1, "value"), 0xFF9C27B0);
             sBg        = parseInt(parseAttr(xml, PREF_BG,      "value"), 0xFF1B2029);
@@ -106,6 +108,7 @@ public class DstRvdStyle {
             String bgStr = (String) XposedHelpers.callStaticMethod(sp, "get", "persist.obsidian.dst.bg",           "");
             XposedBridge.log("[ Obsidian ] DstRvdStyle.preloadFromProps: rvd='" + rvd + "' svd='" + svd + "'");
             sBtnShape  = parseInt((String) XposedHelpers.callStaticMethod(sp, "get", "persist.obsidian.dst.vol_btn_shape", ""), -1);
+            sGearColor = "1".equals(XposedHelpers.callStaticMethod(sp, "get", "persist.obsidian.dst.vol_gear", ""));
             sBarShape  = parseInt((String) XposedHelpers.callStaticMethod(sp, "get", "persist.obsidian.dst.vol_bar_shape", ""), 0);
             if (rvd.isEmpty() && svd.isEmpty()) return;
             if (!rvd.isEmpty()) sRvdPreset = rvd;
@@ -133,7 +136,7 @@ public class DstRvdStyle {
         if (sBarShape > 0 && sBarShape < BAR_RADIUS.length) {
             it.tugaia56.obsidian.xposed.utils.DimenReplacer.replace(PKG_SYSTEMUI, "volume_vertical_row_radius", BAR_RADIUS[sBarShape]);
         }
-        if (sRvdPreset == null && sSvdPreset == null) return;
+        if (sRvdPreset == null && sSvdPreset == null && sBtnShape < 0) return;
 
         String modulePath = ResourceManager.modulePath;
         if (modulePath == null) return;
@@ -164,7 +167,7 @@ public class DstRvdStyle {
         }
 
         // 2. fondo dei due pulsanti (Impostazioni e Sottotitoli): colore dalla scelta salvata, forma a parte
-        final String preset = sSvdPreset != null ? sSvdPreset : sRvdPreset;
+        final String preset = sSvdPreset != null ? sSvdPreset : sRvdPreset != null ? sRvdPreset : "DSTSVDSemiTrasp";
         final int shape = sBtnShape >= 0 ? sBtnShape : (preset.startsWith("DSTRVD") ? 0 : 3);
         it.tugaia56.obsidian.xposed.utils.DrawableReplacer.Loader loader = new it.tugaia56.obsidian.xposed.utils.DrawableReplacer.Loader() {
             @Override public Drawable newDrawable(android.content.res.Resources res, int id) {
@@ -195,9 +198,25 @@ public class DstRvdStyle {
             preloadFromFile();
         }
         String preset = sSvdPreset != null ? sSvdPreset : sRvdPreset;
-        if (preset == null || preset.length() <= 6) return null;
-        int shape = sBtnShape >= 0 ? sBtnShape : (preset.startsWith("DSTRVD") ? 0 : 3);
-        return buildButton(preset.substring(6), shape, accent, sBg, density <= 0f ? 3f : density, true);
+        boolean hasColor = preset != null && preset.length() > 6;
+        if (!hasColor && sBtnShape < 0) return null;   // ne' colore ne' forma scelti: pulsante di serie
+        // colore e forma sono scelte separate: solo forma = fondo scuro semitrasparente, solo colore = la forma
+        // di serie di ColorOS (ovale a pillola, -1)
+        String color = hasColor ? preset.substring(6) : "SemiTrasp";
+        int shape = sBtnShape >= 0 ? sBtnShape : -1;
+        return buildButton(color, shape, accent, sBg, density <= 0f ? 3f : density, true);
+    }
+
+    /** ColorOS 17: sfondo dell'ingranaggio con il colore dei due pulsanti (resta un cerchio), o null = di serie. */
+    public static Drawable chosenGear(float density, int accent) {
+        if (sSvdPreset == null && sRvdPreset == null && !sLazyLoaded) {
+            sLazyLoaded = true;
+            preloadFromFile();
+        }
+        if (!sGearColor) return null;
+        String preset = sSvdPreset != null ? sSvdPreset : sRvdPreset;
+        if (preset == null || preset.length() <= 6) return null;   // nessun colore scelto
+        return buildButton(preset.substring(6), -1, accent, sBg, density <= 0f ? 3f : density, true);
     }
 
     /** Raggio in dp per le forme 1..4 (la 0 e' il cerchio). */
@@ -226,7 +245,10 @@ public class DstRvdStyle {
     /** circle = prima forma come cerchio vero anche sui pulsanti non quadrati (ColorOS 17). */
     private static Drawable buildButton(String color, int shape, int accent, int bg, float density, boolean circle) {
         GradientDrawable d = new GradientDrawable();
-        if (shape <= 0 || shape >= SHAPE_RADIUS.length) {
+        if (shape < 0 && circle) {   // forma di serie di ColorOS 17: ovale a pillola
+            d.setShape(GradientDrawable.RECTANGLE);
+            d.setCornerRadius(10000f);
+        } else if (shape <= 0 || shape >= SHAPE_RADIUS.length) {
             d.setShape(GradientDrawable.OVAL);
         } else {
             d.setShape(GradientDrawable.RECTANGLE);
@@ -262,7 +284,7 @@ public class DstRvdStyle {
             default:
                 return null;
         }
-        return circle && (shape <= 0 || shape >= SHAPE_RADIUS.length) ? new CircleDrawable(d) : d;
+        return circle && (shape == 0 || shape >= SHAPE_RADIUS.length) ? new CircleDrawable(d) : d;
     }
 
     // ── XML parse helpers ────────────────────────────────────────────────────
