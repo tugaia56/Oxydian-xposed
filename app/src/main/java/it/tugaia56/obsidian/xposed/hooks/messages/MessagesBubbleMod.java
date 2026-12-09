@@ -435,6 +435,24 @@ public class MessagesBubbleMod extends XposedMods {
                     } else if (a.length >= 5 && a[0] instanceof Float) {
                         w = (Float) a[2] - (Float) a[0]; h = (Float) a[3] - (Float) a[1];
                     } else return;
+                    // barra di scrittura: pillola piena (angoli = meta' altezza), larga, scura
+                    if (name.equals("drawRoundRect") && p.getStyle() == Paint.Style.FILL && p.getShader() == null
+                            && Color.alpha(p.getColor()) == 255 && (p.getColor() & 0xFFFFFF) != 0 && luma(p.getColor()) < 0.25f) {
+                        float rx = a.length == 7 ? (Float) a[4] : (Float) a[1];
+                        android.util.DisplayMetrics dm = Resources.getSystem().getDisplayMetrics();
+                        if (h >= 100 * dm.density / 3f && w >= dm.widthPixels * 0.5f && rx >= h / 2f - 3f) {
+                            int bg = backgroundDark();
+                            if (bg != 0) {
+                                float[] box = a.length == 7
+                                        ? new float[]{(Float) a[0], (Float) a[1], (Float) a[2], (Float) a[3], rx}
+                                        : new float[]{((RectF) a[0]).left, ((RectF) a[0]).top, ((RectF) a[0]).right, ((RectF) a[0]).bottom, rx};
+                                param.setObjectExtra("sc", p.getColor());
+                                param.setObjectExtra("pill", box);
+                                p.setColor(bg);
+                                return;
+                            }
+                        }
+                    }
                     if (!isChatSurface(p, w, h)) {
                         // testo e icone scuri sui pulsanti d'accento (es. "Scegli una foto"): bianchi
                         if (isOnAccent(p)) {
@@ -463,6 +481,19 @@ public class MessagesBubbleMod extends XposedMods {
                     Object sc = param.getObjectExtra("sc");
                     if (sc == null) return;
                     ((Paint) param.args[param.args.length - 1]).setColor((Integer) sc);
+                    Object pill = param.getObjectExtra("pill");
+                    if (pill != null && mBorderHalfDp > 0) {   // bordo d'accento (stesso spessore e colore dei bordi delle bolle)
+                        float[] b = (float[]) pill;
+                        Paint st = stroke(false);
+                        float in = st.getStrokeWidth() / 2f;
+                        mBusy.set(Boolean.TRUE);
+                        try {
+                            ((Canvas) param.thisObject).drawRoundRect(b[0] + in, b[1] + in, b[2] - in, b[3] - in,
+                                    Math.max(0f, b[4] - in), Math.max(0f, b[4] - in), st);
+                        } finally {
+                            mBusy.remove();
+                        }
+                    }
                 } catch (Throwable ignored) {}
             }
         };
