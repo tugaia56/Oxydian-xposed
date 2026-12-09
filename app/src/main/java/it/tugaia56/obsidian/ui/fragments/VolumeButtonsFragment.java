@@ -1,6 +1,14 @@
 package it.tugaia56.obsidian.ui.fragments;
 
+import android.content.Context;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.util.TypedValue;
+import android.widget.Checkable;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -77,7 +85,7 @@ public class VolumeButtonsFragment extends Fragment {
 
     private void rebuild() {
         String[] colors = getResources().getStringArray(R.array.vol_btn_color_names);
-        String[] shapes = getResources().getStringArray(R.array.vol_btn_shape_names);
+        String[] shapes = getResources().getStringArray(R.array.vol_btn_button_shape_names);
         int color = colorIndex(), shape = Math.max(0, Math.min(shapes.length - 1, shapeIndex()));
 
         List<Object> rows = new ArrayList<>();
@@ -92,7 +100,7 @@ public class VolumeButtonsFragment extends Fragment {
         boolean shapeOriginal = ObsidianPrefs.getInt(PREF_SHAPE, -1) < 0 && preset().isEmpty();
         rows.add(new ListWidgetAdapter.ListItem(getString(R.string.vol_btn_shape),
                 shapeOriginal ? getString(R.string.vol_btn_original) : shapes[shape],
-                () -> choose(R.string.vol_btn_shape, shapes, shapeOriginal ? -1 : shape, which -> {
+                () -> chooseShape(shapes, shapeOriginal ? -1 : shape, which -> {
                     ObsidianPrefs.putInt(PREF_SHAPE, which);
                     // la forma la disegna il modulo: senza un colore scelto si parte dall'accento
                     if (preset().isEmpty()) ObsidianPrefs.putString(PREF_SVD, "DSTSVDAccent");
@@ -110,6 +118,87 @@ public class VolumeButtonsFragment extends Fragment {
         ObsidianTheme.themeDialog(new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(title)
                 .setSingleChoiceItems(names, current, (d, which) -> selected[0] = which)
+                .setPositiveButton(R.string.apply, (d, w) -> {
+                    if (selected[0] < 0) return;
+                    choice.save(selected[0]);
+                    saved();
+                })
+                .setNeutralButton(R.string.vol_btn_original, (d, w) -> {
+                    ObsidianPrefs.remove(PREF_SVD);
+                    ObsidianPrefs.remove(PREF_RVD);
+                    ObsidianPrefs.remove(PREF_SHAPE);
+                    saved();
+                })
+                .setNegativeButton(R.string.close, null)
+                .show());
+    }
+
+    /** Riga del dialogo forme: spunta a sinistra, nome, disegno bianco della forma a destra. */
+    private static final class ShapeRow extends LinearLayout implements Checkable {
+        final android.widget.RadioButton radio;
+        final android.widget.TextView text;
+        final ImageView shape;
+
+        ShapeRow(Context c) {
+            super(c);
+            setOrientation(HORIZONTAL);
+            setGravity(Gravity.CENTER_VERTICAL);
+            int pad = dp(c, 20);
+            setPadding(pad, dp(c, 6), pad, dp(c, 6));
+            radio = new android.widget.RadioButton(c);
+            radio.setClickable(false);
+            radio.setFocusable(false);
+            addView(radio, new LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(c, 44)));
+            text = new android.widget.TextView(c);
+            text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+            text.setTextColor(Color.WHITE);
+            text.setGravity(Gravity.CENTER_VERTICAL);
+            text.setPadding(dp(c, 8), 0, 0, 0);
+            addView(text, new LayoutParams(0, dp(c, 44), 1f));
+            shape = new ImageView(c);
+            addView(shape, new LayoutParams(dp(c, 44), dp(c, 36)));
+        }
+
+        @Override public void setChecked(boolean checked) { radio.setChecked(checked); }
+        @Override public boolean isChecked() { return radio.isChecked(); }
+        @Override public void toggle() { radio.toggle(); }
+    }
+
+    private static int dp(Context c, float v) {
+        return Math.round(v * c.getResources().getDisplayMetrics().density);
+    }
+
+    /** Disegno bianco della forma (raggi in proporzione a quelli dei pulsanti veri). */
+    private static GradientDrawable shapeDrawing(Context c, int index) {
+        float[] radiusDp = {0f, 10f, 8f, 5f, 2f};   // 0 = cerchio
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(Color.TRANSPARENT);
+        d.setStroke(dp(c, 2), Color.WHITE);   // solo il bordo, 2 dp
+        if (index <= 0) {
+            d.setShape(GradientDrawable.OVAL);
+            d.setSize(dp(c, 32), dp(c, 32));
+        } else {
+            d.setShape(GradientDrawable.RECTANGLE);
+            d.setCornerRadius(dp(c, radiusDp[Math.min(index, radiusDp.length - 1)]));
+            d.setSize(dp(c, 40), dp(c, 32));
+        }
+        return d;
+    }
+
+    private void chooseShape(String[] names, int current, Choice choice) {
+        final int[] selected = {current};
+        android.widget.ArrayAdapter<String> adapter = new android.widget.ArrayAdapter<String>(requireContext(),
+                android.R.layout.simple_list_item_single_choice, names) {
+            @NonNull @Override public View getView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
+                ShapeRow row = convertView instanceof ShapeRow ? (ShapeRow) convertView : new ShapeRow(getContext());
+                row.text.setText(getItem(position));
+                row.shape.setImageDrawable(shapeDrawing(getContext(), position));
+                return row;
+            }
+        };
+        ObsidianTheme.themeDialog(new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.vol_btn_shape)
+                .setSingleChoiceItems(adapter, current, (d, which) -> selected[0] = which)
                 .setPositiveButton(R.string.apply, (d, w) -> {
                     if (selected[0] < 0) return;
                     choice.save(selected[0]);

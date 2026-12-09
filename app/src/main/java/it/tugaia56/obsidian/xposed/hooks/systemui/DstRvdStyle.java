@@ -197,13 +197,34 @@ public class DstRvdStyle {
         String preset = sSvdPreset != null ? sSvdPreset : sRvdPreset;
         if (preset == null || preset.length() <= 6) return null;
         int shape = sBtnShape >= 0 ? sBtnShape : (preset.startsWith("DSTRVD") ? 0 : 3);
-        return buildButton(preset.substring(6), shape, accent, sBg, density <= 0f ? 3f : density);
+        return buildButton(preset.substring(6), shape, accent, sBg, density <= 0f ? 3f : density, true);
     }
 
     /** Raggio in dp per le forme 1..4 (la 0 e' il cerchio). */
     private static final float[] SHAPE_RADIUS = {0f, 16f, 12f, 8f, 3f};
 
+    /** Cerchio sempre rotondo: sul pulsante largo il cerchio ha il diametro dell'altezza e sta al centro. */
+    private static final class CircleDrawable extends Drawable {
+        private final GradientDrawable mInner;
+        CircleDrawable(GradientDrawable inner) { mInner = inner; }
+        @Override public void draw(android.graphics.Canvas c) {
+            android.graphics.Rect b = getBounds();
+            int side = Math.min(b.width(), b.height());
+            int l = b.left + (b.width() - side) / 2, t = b.top + (b.height() - side) / 2;
+            mInner.setBounds(l, t, l + side, t + side);
+            mInner.draw(c);
+        }
+        @Override public void setAlpha(int a) { mInner.setAlpha(a); }
+        @Override public void setColorFilter(android.graphics.ColorFilter f) { mInner.setColorFilter(f); }
+        @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
+    }
+
     private static Drawable buildButton(String color, int shape, int accent, int bg, float density) {
+        return buildButton(color, shape, accent, bg, density, false);
+    }
+
+    /** circle = prima forma come cerchio vero anche sui pulsanti non quadrati (ColorOS 17). */
+    private static Drawable buildButton(String color, int shape, int accent, int bg, float density, boolean circle) {
         GradientDrawable d = new GradientDrawable();
         if (shape <= 0 || shape >= SHAPE_RADIUS.length) {
             d.setShape(GradientDrawable.OVAL);
@@ -241,7 +262,7 @@ public class DstRvdStyle {
             default:
                 return null;
         }
-        return d;
+        return circle && (shape <= 0 || shape >= SHAPE_RADIUS.length) ? new CircleDrawable(d) : d;
     }
 
     // ── XML parse helpers ────────────────────────────────────────────────────

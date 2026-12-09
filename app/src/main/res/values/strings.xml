@@ -1484,6 +1484,13 @@
         <item>Semi transparent</item>
         <item>Transparent with border</item>
     </string-array>
+    <string-array name="vol_btn_button_shape_names">
+        <item>Circle</item>
+        <item>Rounded</item>
+        <item>Medium corners</item>
+        <item>Small corners</item>
+        <item>Square</item>
+    </string-array>
     <string-array name="vol_btn_shape_names">
         <item>Round</item>
         <item>Very rounded</item>

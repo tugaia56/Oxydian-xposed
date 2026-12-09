@@ -1456,6 +1456,13 @@
         <item>Semi trasparente</item>
         <item>Trasparente con bordo</item>
     </string-array>
+    <string-array name="vol_btn_button_shape_names">
+        <item>Cerchio</item>
+        <item>Arrotondata</item>
+        <item>Angoli medi</item>
+        <item>Angoli piccoli</item>
+        <item>Quadrata</item>
+    </string-array>
     <string-array name="vol_btn_shape_names">
         <item>Tonda</item>
         <item>Molto arrotondata</item>
