@@ -596,7 +596,8 @@ public class QsHeaderClock extends XposedMods {
 
     private void applyColors(View view) {
         boolean night = mContext.getResources().getConfiguration().isNightModeActive();
-        int def = night ? Color.WHITE : Color.BLACK;
+        // ColorOS 17 (come OC baff6c50): l'intestazione e' sempre su fondo scuro, il nero non si legge
+        int def = (night || android.os.Build.VERSION.SDK_INT >= 37) ? Color.WHITE : Color.BLACK;
         int accent1 = (mColorAllOn && mAccentOn)  ? mAccent  : def;
         int accent2 = (mColorAllOn && mAccent2On) ? mAccent2 : def;
         int accent3 = (mColorAllOn && mAccent3On) ? mAccent3 : def;

@@ -53,7 +53,9 @@ public class QsTilesMod extends XposedMods {
         if (!SYSTEM_UI.equals(lp.packageName)) return;
 
         try {
-            Class<?> quickQsPanel = findClass("com.android.systemui.qs.QuickQSPanel", lp.classLoader);
+            // ColorOS 17 (come OC 27592536): le classi stanno nel pacchetto "deprecated"
+            Class<?> quickQsPanel = firstClass(lp, "com.android.systemui.qs.deprecated.QuickQSPanel",
+                    "com.android.systemui.qs.QuickQSPanel");
             hookAllMethods(quickQsPanel, "getNumQuickTiles", new XC_MethodHook() {
                 @Override protected void beforeHookedMethod(MethodHookParam param) {
                     if (mCustomize) param.setResult(mQuickCount);
@@ -62,21 +64,43 @@ public class QsTilesMod extends XposedMods {
         } catch (Throwable ignored) {}
 
         try {
-            Class<?> tileLayout = findClass("com.android.systemui.qs.TileLayout", lp.classLoader);
+            Class<?> tileLayout = firstClass(lp, "com.android.systemui.qs.deprecated.TileLayout",
+                    "com.android.systemui.qs.TileLayout");
 
-            hookAllMethods(tileLayout, "updateMaxRows", new XC_MethodHook() {
-                @Override protected void beforeHookedMethod(MethodHookParam param) {
-                    if (!mCustomize) return;
-                    try {
-                        boolean isPortrait = mContext.getResources().getConfiguration().orientation
-                                == Configuration.ORIENTATION_PORTRAIT;
-                        if (!isPortrait) return;
-                        int current = getIntField(param.thisObject, "mRows");
-                        setIntField(param.thisObject, "mRows", mRows);
-                        param.setResult(current != mRows);
-                    } catch (Throwable ignored) {}
-                }
-            });
+            boolean hasUpdateMaxRows = false;
+            for (java.lang.reflect.Method m : tileLayout.getDeclaredMethods()) {
+                if (m.getName().equals("updateMaxRows") && m.getParameterCount() == 2) hasUpdateMaxRows = true;
+            }
+            if (hasUpdateMaxRows) {
+                hookAllMethods(tileLayout, "updateMaxRows", new XC_MethodHook() {
+                    @Override protected void beforeHookedMethod(MethodHookParam param) {
+                        if (!mCustomize) return;
+                        try {
+                            boolean isPortrait = mContext.getResources().getConfiguration().orientation
+                                    == Configuration.ORIENTATION_PORTRAIT;
+                            if (!isPortrait) return;
+                            int current = getIntField(param.thisObject, "mRows");
+                            setIntField(param.thisObject, "mRows", mRows);
+                            param.setResult(current != mRows);
+                        } catch (Throwable ignored) {}
+                    }
+                });
+            } else {
+                // ColorOS 17: niente updateMaxRows(int,int); il massimo di righe sta in mMaxAllowedRows
+                hookAllMethods(tileLayout, "updateResources", new XC_MethodHook() {
+                    @Override protected void afterHookedMethod(MethodHookParam param) {
+                        if (!shouldOverrideRows()) return;
+                        try { setIntField(param.thisObject, "mMaxAllowedRows", mRows); } catch (Throwable ignored) {}
+                    }
+                });
+                hookAllMethods(tileLayout, "needUpdateResources", new XC_MethodHook() {
+                    @Override protected void beforeHookedMethod(MethodHookParam param) {
+                        if (!shouldOverrideRows()) return;
+                        try { param.setResult(getIntField(param.thisObject, "mMaxAllowedRows") != mRows); }
+                        catch (Throwable ignored) {}
+                    }
+                });
+            }
 
             hookAllMethods(tileLayout, "updateColumns", new XC_MethodHook() {
                 @Override protected void beforeHookedMethod(MethodHookParam param) {
@@ -92,6 +116,18 @@ public class QsTilesMod extends XposedMods {
                 }
             });
         } catch (Throwable ignored) {}
+    }
+
+    private boolean shouldOverrideRows() {
+        return mCustomize && mContext.getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT;
+    }
+
+    private static Class<?> firstClass(XC_LoadPackage.LoadPackageParam lp, String... names) {
+        for (String n : names) {
+            Class<?> c = it.tugaia56.obsidian.xposed.bridge.XposedHelpers.findClassIfExists(n, lp.classLoader);
+            if (c != null) return c;
+        }
+        throw new IllegalStateException("none of the classes found");
     }
 
     @Override public boolean listensTo(String packageName) { return SYSTEM_UI.equals(packageName); }
