@@ -38,8 +38,6 @@ import it.tugaia56.obsidian.utils.ObsidianTheme;
 public class ClockOraDataFragment extends Fragment {
 
     // ── Pref keys ──────────────────────────────────────────────────────────────
-    private static final String PREF_AUTO_HIDE_LAUNCHER = "status_bar_clock_auto_hide_launcher";
-    private static final String PREF_AUTO_HIDE          = "status_bar_clock_auto_hide";
     private static final String PREF_SHOW_SECONDS       = "status_bar_clock_seconds";
     private static final String PREF_AM_PM              = "status_bar_am_pm";
     private static final String PREF_DATE_DISPLAY       = "status_bar_clock_date_display";
@@ -78,21 +76,6 @@ public class ClockOraDataFragment extends Fragment {
     // ── Build ──────────────────────────────────────────────────────────────────
 
     private void buildRecyclerView() {
-
-        // ── Nascondi orologio ─────────────────────────────────────────────────
-        SwitchItem hideLauncherItem = new SwitchItem(
-                getString(R.string.clock_hide_launcher),
-                getString(R.string.clock_hide_launcher_summary),
-                ObsidianPrefs.getBoolean(PREF_AUTO_HIDE_LAUNCHER, false), null);
-        hideLauncherItem.onChanged = () ->
-                ObsidianPrefs.putBoolean(PREF_AUTO_HIDE_LAUNCHER, hideLauncherItem.checked);
-
-        SwitchItem hideAutoItem = new SwitchItem(
-                getString(R.string.clock_hide_auto),
-                getString(R.string.clock_hide_auto_summary),
-                ObsidianPrefs.getBoolean(PREF_AUTO_HIDE, false), null);
-        hideAutoItem.onChanged = () ->
-                ObsidianPrefs.putBoolean(PREF_AUTO_HIDE, hideAutoItem.checked);
 
         // ── Impostazioni formato ──────────────────────────────────────────────
         SwitchItem secondsItem = new SwitchItem(
@@ -150,9 +133,6 @@ public class ClockOraDataFragment extends Fragment {
                 ObsidianPrefs.getBoolean(PREF_STYLE_ON, true), null);
         styleSwitch.onChanged = () -> ObsidianPrefs.putBoolean(PREF_STYLE_ON, styleSwitch.checked);
         chain.add(new SwitchWidgetAdapter(List.of(styleSwitch)));
-
-        chain.add(new SectionTitleAdapter(List.of(getString(R.string.clock_section_hide))));
-        GroupUtils.addGroup(chain, List.of(hideLauncherItem, hideAutoItem));
 
         chain.add(new SectionTitleAdapter(List.of(getString(R.string.clock_section_format))));
         List<Object> formatRows = new java.util.ArrayList<>(List.of(secondsItem, amPmItem, dateDisplayItem));

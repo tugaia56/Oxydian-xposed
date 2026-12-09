@@ -48,6 +48,9 @@ public class ClockStyleFragment extends Fragment {
     // risolto del tutto (vedi 09-20) — spegne rapidamente TUTTO questo hook (posizione,
     // dimensione, padding, chip) senza dover disattivare l'intero modulo Oxydian.
     private static final String PREF_STYLE_ON = "status_bar_clock_style_enabled";
+    // "Nascondi orologio": spostato qui da Ora e data, dopo il chip (richiesta dell'utente 2026-12-09)
+    private static final String PREF_AUTO_HIDE_LAUNCHER = "status_bar_clock_auto_hide_launcher";
+    private static final String PREF_AUTO_HIDE          = "status_bar_clock_auto_hide";
 
     private RecyclerView mRv;
     private boolean mScrollToEnd;
@@ -141,18 +144,40 @@ public class ClockStyleFragment extends Fragment {
                                     getString(R.string.status_bar_clock_background_chip_style_title))))));
         }
 
+        // riga "Stile Chip" (o interruttore del chip): e' li' che si scorre quando il chip si apre
+        int chipRowIndex = 0;
+        for (RecyclerView.Adapter<?> a : chain) chipRowIndex += a.getItemCount();
+        chipRowIndex = Math.max(0, chipRowIndex - 1);
+
+        // ── Nascondi orologio (dopo il chip) ────────────────────────────────────
+        SwitchWidgetAdapter.SwitchItem hideLauncherItem = new SwitchWidgetAdapter.SwitchItem(
+                getString(R.string.clock_hide_launcher),
+                getString(R.string.clock_hide_launcher_summary),
+                ObsidianPrefs.getBoolean(PREF_AUTO_HIDE_LAUNCHER, false), null);
+        hideLauncherItem.onChanged = () ->
+                ObsidianPrefs.putBoolean(PREF_AUTO_HIDE_LAUNCHER, hideLauncherItem.checked);
+        SwitchWidgetAdapter.SwitchItem hideAutoItem = new SwitchWidgetAdapter.SwitchItem(
+                getString(R.string.clock_hide_auto),
+                getString(R.string.clock_hide_auto_summary),
+                ObsidianPrefs.getBoolean(PREF_AUTO_HIDE, false), null);
+        hideAutoItem.onChanged = () ->
+                ObsidianPrefs.putBoolean(PREF_AUTO_HIDE, hideAutoItem.checked);
+        chain.add(new SectionTitleAdapter(List.of(getString(R.string.clock_section_hide))));
+        GroupUtils.addGroup(chain, List.of(hideLauncherItem, hideAutoItem));
+
         android.os.Parcelable scrollState = mRv.getLayoutManager() != null
                 ? mRv.getLayoutManager().onSaveInstanceState() : null;
         mRv.setAdapter(new ConcatAdapter(chain.toArray(new RecyclerView.Adapter<?>[0])));
         if (scrollState != null && mRv.getLayoutManager() != null) {
             mRv.getLayoutManager().onRestoreInstanceState(scrollState);
         }
-        // Chip appena aperto: la riga "Stile Chip" e' l'ultima, si scorre fin li' da soli
+        // Chip appena aperto: si scorre fino alla riga "Stile Chip" da soli
         if (mScrollToEnd) {
             mScrollToEnd = false;
+            final int target = chipRowIndex;
             mRv.post(() -> {
                 RecyclerView.Adapter<?> a = mRv.getAdapter();
-                if (a != null && a.getItemCount() > 0) mRv.smoothScrollToPosition(a.getItemCount() - 1);
+                if (a != null && a.getItemCount() > 0) mRv.smoothScrollToPosition(Math.min(target, a.getItemCount() - 1));
             });
         }
     }
