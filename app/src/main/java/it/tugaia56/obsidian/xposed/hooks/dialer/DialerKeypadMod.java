@@ -808,7 +808,7 @@ public class DialerKeypadMod extends XposedMods {
                 try {
                     View v = (View) param.thisObject;
                     if (v.getClass().getName().endsWith(".DialpadKey")) style(v);
-                    else if (customised() && isFavourites(v)) { if ("1".equals(prop(PROP_FAV_BIG, "0"))) enlarge(v); }
+                    else if (isFavourites(v)) { if ("1".equals(prop(PROP_FAV_BIG, "0"))) enlarge(v); }   // opzione a se': non dipende dai tasti
                     else if (customised()) stylePanel(v);
                 } catch (Throwable t) {
                     XposedBridge.log("[ Obsidian ] DialerKeypadMod: " + t);
