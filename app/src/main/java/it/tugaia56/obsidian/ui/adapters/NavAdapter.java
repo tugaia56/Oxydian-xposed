@@ -148,7 +148,7 @@ public class NavAdapter extends RecyclerView.Adapter<NavAdapter.VH> {
         h.card.setStrokeColor(strokeColor);
 
         // Icon container: rounded square, 18% alpha fill + accent stroke
-        it.tugaia56.obsidian.ui.GradDrawable bg = new it.tugaia56.obsidian.ui.GradDrawable();
+        GradientDrawable bg = new GradientDrawable();
         bg.setShape(GradientDrawable.RECTANGLE);
         bg.setCornerRadius(14 * dp);
         bg.setColor(Color.argb(46, Color.red(accent), Color.green(accent), Color.blue(accent))); // ~18%
