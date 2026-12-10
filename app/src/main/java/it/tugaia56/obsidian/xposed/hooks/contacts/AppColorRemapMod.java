@@ -224,11 +224,20 @@ public class AppColorRemapMod extends XposedMods {
                         sp.setStrokeWidth(w);
                         sp.setColor(mAccent);
                         android.graphics.Canvas cv = (android.graphics.Canvas) param.thisObject;
-                        if (m.equals("drawPath")) { cv.drawPath((android.graphics.Path) a[0], sp); return; }
-                        if (m.equals("drawCircle")) { cv.drawCircle((Float) a[0], (Float) a[1], Math.max(0, (Float) a[2] - w / 2), sp); return; }
+                        if (m.equals("drawPath")) {
+                            android.graphics.RectF pb = new android.graphics.RectF();
+                            ((android.graphics.Path) a[0]).computeBounds(pb, true);
+                            it.tugaia56.obsidian.xposed.utils.GradientBorder.tint(sp, pb.left, pb.top, pb.right, pb.bottom);
+                            cv.drawPath((android.graphics.Path) a[0], sp); return;
+                        }
+                        if (m.equals("drawCircle")) {
+                            it.tugaia56.obsidian.xposed.utils.GradientBorder.tint(sp, (Float) a[0] - (Float) a[2], (Float) a[1] - (Float) a[2], (Float) a[0] + (Float) a[2], (Float) a[1] + (Float) a[2]);
+                            cv.drawCircle((Float) a[0], (Float) a[1], Math.max(0, (Float) a[2] - w / 2), sp); return;
+                        }
                         float l, t, r, b;
                         if (a[0] instanceof android.graphics.RectF) { android.graphics.RectF q = (android.graphics.RectF) a[0]; l = q.left; t = q.top; r = q.right; b = q.bottom; }
                         else { l = (Float) a[0]; t = (Float) a[1]; r = (Float) a[2]; b = (Float) a[3]; }
+                        it.tugaia56.obsidian.xposed.utils.GradientBorder.tint(sp, l, t, r, b);
                         if (m.equals("drawOval")) { cv.drawOval(l + w / 2, t + w / 2, r - w / 2, b - w / 2, sp); return; }
                         float rx, ry;
                         if (a[0] instanceof android.graphics.RectF) { rx = (Float) a[1]; ry = (Float) a[2]; } else { rx = (Float) a[4]; ry = (Float) a[5]; }
@@ -316,7 +325,7 @@ public class AppColorRemapMod extends XposedMods {
                                 int l = c.getPaddingLeft(), t = c.getPaddingTop(), r = c.getPaddingRight(), b = c.getPaddingBottom();
                                 android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
                                 g.setColor(mBg);
-                                g.setStroke(Math.round(1.5f * d), mAccent);
+                                it.tugaia56.obsidian.xposed.utils.GradientBorder.setStroke(g, Math.round(1.5f * d), mAccent);
                                 g.setCornerRadius(12f * d);
                                 c.setBackground(g);
                                 c.setPadding(l, t, r, b);

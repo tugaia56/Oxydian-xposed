@@ -883,7 +883,7 @@ public class ColorRemapMod extends XposedMods {
                             float dens = v.getResources().getDisplayMetrics().density;
                             PillBg gd = new PillBg();
                             gd.setColor(0xFF000000 | sColors[PAGE]);
-                            gd.setStroke(Math.max(1, Math.round(1.5f * dens)), 0xFF000000 | sColors[ACCENT]);
+                            it.tugaia56.obsidian.xposed.utils.GradientBorder.setStroke(gd, Math.max(1, Math.round(1.5f * dens)), 0xFF000000 | sColors[ACCENT]);
                             gd.setCornerRadius(200f * dens);
                             v.setBackground(gd);
                         } catch (Throwable ignored) {}
@@ -1028,7 +1028,7 @@ public class ColorRemapMod extends XposedMods {
                             float dens = v.getResources().getDisplayMetrics().density;
                             android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
                             g.setColor(0);
-                            g.setStroke(Math.round(1.5f * dens), 0xFF000000 | sColors[ACCENT]);
+                            it.tugaia56.obsidian.xposed.utils.GradientBorder.setStroke(g, Math.round(1.5f * dens), 0xFF000000 | sColors[ACCENT]);
                             g.setCornerRadius((FRAME_RADIUS.containsKey(lp.packageName) ? FRAME_RADIUS.get(lp.packageName) : 12) * dens);
                             v.setForceDarkAllowed(false);  // ColorOS scurisce i colori chiari di queste viste
                             v.setForeground(g);
@@ -1126,7 +1126,7 @@ public class ColorRemapMod extends XposedMods {
                             if (rad <= 0) gd.setShape(android.graphics.drawable.GradientDrawable.OVAL);
                             else gd.setCornerRadius(rad * dens);
                             float sw = Float.parseFloat(sp[3]);
-                            if (sw > 0) gd.setStroke(Math.max(1, Math.round(sw * dens)), 0xFF000000 | ("1".equals(sp[4]) ? sColors[ACCENT] : sColors[PAGE]));
+                            if (sw > 0) it.tugaia56.obsidian.xposed.utils.GradientBorder.setStroke(gd, Math.max(1, Math.round(sw * dens)), 0xFF000000 | ("1".equals(sp[4]) ? sColors[ACCENT] : sColors[PAGE]));
                             v.setBackground(gd);
                         } catch (Throwable ignored) {}
                     }

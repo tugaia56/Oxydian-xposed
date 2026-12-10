@@ -137,7 +137,7 @@ public class PlusSaveThemeMod extends XposedMods {
         GradientDrawable shape = new GradientDrawable();
         shape.setColor(ctx.getColor(android.R.color.background_dark));
         shape.setCornerRadius(PlusPickerMod.dp(ctx, 16));
-        shape.setStroke(Math.max(1, PlusPickerMod.dp(ctx, 1.5f)), accent);
+        it.tugaia56.obsidian.xposed.utils.GradientBorder.setStroke(shape, Math.max(1, PlusPickerMod.dp(ctx, 1.5f)), accent);
         Window window = dialog.getWindow();
         if (window != null) window.setBackgroundDrawable(new InsetDrawable(shape, PlusPickerMod.dp(ctx, 16)));
         // alcune versioni di Android danno uno sfondo anche al riquadro interno, che coprirebbe il nostro

@@ -63,7 +63,7 @@ public class PlusPickerMod extends XposedMods {
     private static void styleWindow(View window) {
         Context ctx = window.getContext();
         GradientDrawable d = shape(ctx.getColor(android.R.color.background_dark), dp(ctx, 16));
-        d.setStroke(Math.max(1, dp(ctx, 1.5f)), accent(ctx));
+        it.tugaia56.obsidian.xposed.utils.GradientBorder.setStroke(d, Math.max(1, dp(ctx, 1.5f)), accent(ctx));
         window.setBackground(d);
         int pad = dp(ctx, 8);
         window.setPadding(pad, pad, pad, pad);

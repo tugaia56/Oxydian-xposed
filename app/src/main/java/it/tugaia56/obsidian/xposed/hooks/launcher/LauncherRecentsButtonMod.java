@@ -157,7 +157,7 @@ public class LauncherRecentsButtonMod extends XposedMods {
         bg.setCornerRadius(10000f);   // a pillola, come il pulsante di serie
         if (mode == 1) {
             bg.setColor(dark);
-            bg.setStroke(Math.max(1, Math.round(1.5f * ctx.getResources().getDisplayMetrics().density)), color);
+            it.tugaia56.obsidian.xposed.utils.GradientBorder.setStroke(bg, Math.max(1, Math.round(1.5f * ctx.getResources().getDisplayMetrics().density)), color);
         } else {
             bg.setColor(color);
         }

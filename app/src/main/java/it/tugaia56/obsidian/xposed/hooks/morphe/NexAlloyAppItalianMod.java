@@ -77,7 +77,7 @@ public class NexAlloyAppItalianMod extends XposedMods {
         int accent = id != 0 ? ctx.getColor(id) : it.tugaia56.obsidian.xposed.utils.AccentUtil.themeAccent(0xFF908DFF);
         GradientDrawable shape = new GradientDrawable();
         shape.setColor(ctx.getColor(android.R.color.background_dark));
-        shape.setStroke(Math.round(1.5f * density), accent);
+        it.tugaia56.obsidian.xposed.utils.GradientBorder.setStroke(shape, Math.round(1.5f * density), accent);
         shape.setCornerRadius(14f * density);
         int l = content.getPaddingLeft(), t = content.getPaddingTop(), r = content.getPaddingRight(), b = content.getPaddingBottom();
         content.setBackground(shape);

@@ -272,14 +272,14 @@ public class DstRvdStyle {
                 break;
             case "Outlined":
                 d.setColor(bg | 0xFF000000);
-                d.setStroke(Math.round(density), accent | 0xFF000000);
+                it.tugaia56.obsidian.xposed.utils.GradientBorder.setStroke(d, Math.round(density), accent | 0xFF000000);
                 break;
             case "SemiTrasp":
                 d.setColor(0x80000000);
                 break;
             case "OutlinedTrasp":
                 d.setColor(0x80000000);
-                d.setStroke(Math.round(density), accent | 0xFF000000);
+                it.tugaia56.obsidian.xposed.utils.GradientBorder.setStroke(d, Math.round(density), accent | 0xFF000000);
                 break;
             default:
                 return null;

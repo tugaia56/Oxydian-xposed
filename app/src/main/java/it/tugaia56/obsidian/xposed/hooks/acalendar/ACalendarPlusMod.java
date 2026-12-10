@@ -376,7 +376,7 @@ public class ACalendarPlusMod extends XposedMods {
         android.graphics.drawable.GradientDrawable d = new android.graphics.drawable.GradientDrawable();
         d.setColor(fill);
         d.setCornerRadius(radius);
-        d.setStroke(Math.round(1.5f * dp), 0xFF000000 | (mAccent & 0xFFFFFF));
+        it.tugaia56.obsidian.xposed.utils.GradientBorder.setStroke(d, Math.round(1.5f * dp), 0xFF000000 | (mAccent & 0xFFFFFF));
         return d;
     }
 

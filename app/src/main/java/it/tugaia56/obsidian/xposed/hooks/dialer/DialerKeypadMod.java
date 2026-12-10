@@ -144,7 +144,7 @@ public class DialerKeypadMod extends XposedMods {
 
         GradientDrawable shape = new GradientDrawable();
         shape.setCornerRadius(10000f);   // stessa forma a pillola dei tasti di serie
-        if (width > 0) shape.setStroke(Math.max(1, stroke), borderColor);
+        if (width > 0) it.tugaia56.obsidian.xposed.utils.GradientBorder.setStroke(shape, Math.max(1, stroke), borderColor);
 
         if (mode == 0 && original != null) {
             // sfondo di serie (con il suo effetto al tocco) piu' il solo bordo sopra

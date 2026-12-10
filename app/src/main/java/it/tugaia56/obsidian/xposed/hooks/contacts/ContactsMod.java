@@ -199,6 +199,14 @@ public class ContactsMod extends XposedMods {
         return mStroke;
     }
 
+    /** Il bordo dei riquadri con i colori del "Bordo sfumato" del modulo (spento: colore pieno di prima). */
+    private Paint stroke(float l, float t, float r, float b) {
+        Paint p = stroke();
+        p.setShader(null);
+        it.tugaia56.obsidian.xposed.utils.GradientBorder.tint(p, l, t, r, b);
+        return p;
+    }
+
     @Override
     public void handleLoadPackage(XC_LoadPackage.LoadPackageParam lpparam) throws Throwable {
         hookColors();
@@ -257,9 +265,10 @@ public class ContactsMod extends XposedMods {
                         if (a.length == 7) {
                             float inset = Math.max(1f, mDensity) / 2f;
                             cv.drawRoundRect((Float) a[0] + inset, (Float) a[1] + inset, (Float) a[2] - inset, (Float) a[3] - inset,
-                                    (Float) a[4], (Float) a[5], stroke());
+                                    (Float) a[4], (Float) a[5], stroke((Float) a[0], (Float) a[1], (Float) a[2], (Float) a[3]));
                         } else {
-                            cv.drawRoundRect((RectF) a[0], (Float) a[1], (Float) a[2], stroke());
+                            RectF rc = (RectF) a[0];
+                            cv.drawRoundRect(rc, (Float) a[1], (Float) a[2], stroke(rc.left, rc.top, rc.right, rc.bottom));
                         }
                     } finally {
                         mBusy.remove();
@@ -317,7 +326,9 @@ public class ContactsMod extends XposedMods {
                     if (!mBorder || param.getObjectExtra("card") == null) return;
                     mBusy.set(Boolean.TRUE);
                     try {
-                        ((Canvas) param.thisObject).drawPath((Path) param.args[0], stroke());
+                        android.graphics.RectF pb = new android.graphics.RectF();
+                        ((Path) param.args[0]).computeBounds(pb, true);
+                        ((Canvas) param.thisObject).drawPath((Path) param.args[0], stroke(pb.left, pb.top, pb.right, pb.bottom));
                     } finally {
                         mBusy.remove();
                     }
@@ -477,7 +488,7 @@ public class ContactsMod extends XposedMods {
             float top = row.getTop() == 0 ? big : small;
             float bottom = row.getBottom() >= rows.getHeight() - mDensity ? big : small;
             android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
-            g.setStroke(Math.round(Math.max(1f, mDensity)), mAccent);
+            it.tugaia56.obsidian.xposed.utils.GradientBorder.setStroke(g, Math.round(Math.max(1f, mDensity)), mAccent);
             g.setCornerRadii(new float[]{top, top, top, top, bottom, bottom, bottom, bottom});
             // in fondo a ogni riga c'e' uno spazio di 2 dp: il bordo si ferma prima, come nell'elenco
             row.setForeground(new android.graphics.drawable.InsetDrawable(g, 0, 0, 0, Math.round(2 * mDensity)));
