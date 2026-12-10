@@ -704,7 +704,7 @@ public class ThemeStyleFragment extends Fragment {
             boolean selected = idx == mSelectedIdx;
             int accent = ObsidianTheme.accentColor();
 
-            GradientDrawable outerBg = new GradientDrawable();
+            it.tugaia56.obsidian.ui.GradDrawable outerBg = new it.tugaia56.obsidian.ui.GradDrawable();
             outerBg.setColor(ObsidianTheme.cardColor());
             outerBg.setCornerRadius(dp(10));
             if (selected) outerBg.setStroke(dp(2), accent);

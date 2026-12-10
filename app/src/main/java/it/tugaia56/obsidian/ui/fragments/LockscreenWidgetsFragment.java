@@ -459,7 +459,7 @@ public class LockscreenWidgetsFragment extends Fragment {
             int accent = ObsidianTheme.accentColor();
             int accent2 = ObsidianTheme.accentColor2();
 
-            android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+            it.tugaia56.obsidian.ui.GradDrawable bg = new it.tugaia56.obsidian.ui.GradDrawable();
             bg.setColor(ObsidianTheme.cardColor());
             bg.setCornerRadius(dp(10));
             if (selected) bg.setStroke(dp(2), accent);

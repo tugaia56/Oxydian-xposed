@@ -62,7 +62,7 @@ public class ListWidgetAdapter extends RecyclerView.Adapter<ListWidgetAdapter.VH
         h.itemView.setOnClickListener(v -> { if (item.onClick != null) item.onClick.run(); });
         if (item.actionLabel != null) {
             int acc = ObsidianTheme.accentColor();
-            android.graphics.drawable.GradientDrawable pill = new android.graphics.drawable.GradientDrawable();
+            it.tugaia56.obsidian.ui.GradDrawable pill = new it.tugaia56.obsidian.ui.GradDrawable();
             pill.setCornerRadius(1000f);
             pill.setColor((acc & 0x00FFFFFF) | 0x33000000);
             pill.setStroke((int) (1.5f * h.itemView.getResources().getDisplayMetrics().density), acc);

@@ -264,7 +264,7 @@ public class ClockStylePickerFragment extends Fragment {
 
             // Bordo di selezione, sopra a tutto.
             View border = new View(requireContext());
-            GradientDrawable borderShape = new GradientDrawable();
+            it.tugaia56.obsidian.ui.GradDrawable borderShape = new it.tugaia56.obsidian.ui.GradDrawable();
             borderShape.setShape(GradientDrawable.RECTANGLE);
             borderShape.setCornerRadius(dp(22));
             borderShape.setColor(Color.TRANSPARENT);

@@ -360,7 +360,7 @@ public class QsHeaderClockFragment extends Fragment {
             boolean selected = pos == mSelected;
             int accent = ObsidianTheme.accentColor();
 
-            GradientDrawable bg = new GradientDrawable();
+            it.tugaia56.obsidian.ui.GradDrawable bg = new it.tugaia56.obsidian.ui.GradDrawable();
             bg.setColor(ObsidianTheme.cardColor());
             bg.setCornerRadius(dp(12));
             if (selected) bg.setStroke(dp(2), accent);

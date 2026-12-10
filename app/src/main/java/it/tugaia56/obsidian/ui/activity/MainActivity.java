@@ -1098,7 +1098,7 @@ public class MainActivity extends AppCompatActivity implements ColorPickerDialog
                     Color.red(accent), Color.green(accent), Color.blue(accent));
             h.card.setStrokeColor(strokeColor);
 
-            GradientDrawable bg = new GradientDrawable();
+            it.tugaia56.obsidian.ui.GradDrawable bg = new it.tugaia56.obsidian.ui.GradDrawable();
             bg.setShape(GradientDrawable.RECTANGLE);
             bg.setCornerRadius(14 * dp);
             bg.setColor(Color.argb(46,

@@ -246,7 +246,7 @@ public class BatteryStylePrefsFragment extends Fragment {
             boolean selected = style == mSelected;
             int accent = ObsidianTheme.accentColor();
 
-            GradientDrawable bg = new GradientDrawable();
+            it.tugaia56.obsidian.ui.GradDrawable bg = new it.tugaia56.obsidian.ui.GradDrawable();
             bg.setColor(ObsidianTheme.cardColor());
             bg.setCornerRadius(dp(10));
             if (selected) bg.setStroke(dp(2), accent);

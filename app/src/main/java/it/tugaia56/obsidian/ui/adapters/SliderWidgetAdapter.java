@@ -204,7 +204,7 @@ public class SliderWidgetAdapter extends RecyclerView.Adapter<SliderWidgetAdapte
         } else {
             resetBtn.setColorFilter(ObsidianTheme.accentColor());
             int strokePx = Math.round(2 * resetBtn.getResources().getDisplayMetrics().density);
-            android.graphics.drawable.GradientDrawable ring = new android.graphics.drawable.GradientDrawable();
+            it.tugaia56.obsidian.ui.GradDrawable ring = new it.tugaia56.obsidian.ui.GradDrawable();
             ring.setShape(android.graphics.drawable.GradientDrawable.OVAL);
             ring.setColor(ObsidianTheme.cardColor());
             ring.setStroke(strokePx, ObsidianTheme.accentColor());
