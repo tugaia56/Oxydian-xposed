@@ -33,6 +33,7 @@ public class DialerKeypadMod extends XposedMods {
     public static final String PROP_BORDER = "persist.obsidian.dial_border";             // "0" spento, "1".."8" spessore (mezzi dp)
     public static final String PROP_BORDER_COLOR = "persist.obsidian.dial_border_color"; // "accent" o colore ARGB (intero)
 
+    public static final String PROP_FAV_BORDER = "persist.obsidian.dial_favborder";      // "1" bordo sulle foto dei Preferiti (di serie spento)
     public static final String PROP_FAV_BIG = "persist.obsidian.dial_favbig";            // "1" foto dei Preferiti ingrandite (di serie spento)
 
     public static final String PROP_NUMBER = "persist.obsidian.dial_number";             // "0" originale, "accent" o colore ARGB (intero)
@@ -584,6 +585,53 @@ public class DialerKeypadMod extends XposedMods {
         XposedBridge.log("[ Obsidian ] DialerKeypadMod: favourites enlarged");
     }
 
+
+    private final java.util.Set<String> mPhotoSeen = new java.util.HashSet<>();
+
+    /**
+     * Bordo (accento, o sfumato col "Bordo sfumato" del modulo) attorno alle foto tonde dei Preferiti. Le foto sono
+     * disegnate da Compose come immagini ritagliate in un cerchio: dopo averle disegnate si traccia l'anello dentro il
+     * ritaglio. Si riconoscono dalla misura (quadrate e piu' grandi delle foto dell'elenco chiamate).
+     */
+    private void favBorder(ClassLoader loader) {
+        final float dp = Resources.getSystem().getDisplayMetrics().density;
+        final android.graphics.Paint ring = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        ring.setStyle(android.graphics.Paint.Style.STROKE);
+        XC_MethodHook draw = new XC_MethodHook() {
+            @Override protected void afterHookedMethod(MethodHookParam p) {
+                try {
+                    if (!(p.args[0] instanceof android.graphics.Bitmap)) return;
+                    if (!"1".equals(prop(PROP_FAV_BORDER, "0")) || !readCardColours()) return;
+                    float l, t, r, b;
+                    if (p.args.length == 4 && p.args[2] instanceof android.graphics.RectF) {
+                        android.graphics.RectF d = (android.graphics.RectF) p.args[2];
+                        l = d.left; t = d.top; r = d.right; b = d.bottom;
+                    } else if (p.args.length == 4 && p.args[2] instanceof android.graphics.Rect) {
+                        android.graphics.Rect d = (android.graphics.Rect) p.args[2];
+                        l = d.left; t = d.top; r = d.right; b = d.bottom;
+                    } else return;
+                    float w = r - l, h = b - t;
+                    if (mPhotoSeen.add(Math.round(w / dp) + "x" + Math.round(h / dp))) {
+                        XposedBridge.log("[ Obsidian ] DialerKeypadMod photo: " + Math.round(w / dp) + "x" + Math.round(h / dp) + " dp");
+                    }
+                    if (w < 52 * dp || w > 140 * dp || Math.abs(w - h) > 2 * dp) return;
+                    float width = 2f * dp, half = width / 2f;
+                    ring.setStrokeWidth(width);
+                    ring.setColor(0xFF000000 | mAccent);
+                    ring.setShader(null);
+                    it.tugaia56.obsidian.xposed.utils.GradientBorder.tint(ring, l, t, r, b);
+                    ((android.graphics.Canvas) p.thisObject).drawCircle((l + r) / 2f, (t + b) / 2f, w / 2f - half, ring);
+                } catch (Throwable ignored) {}
+            }
+        };
+        try {
+            Class<?> canvas = XposedHelpers.findClass("android.graphics.BaseRecordingCanvas", loader);
+            XposedBridge.hookAllMethods(canvas, "drawBitmap", draw);
+        } catch (Throwable t) {
+            XposedBridge.log("[ Obsidian ] DialerKeypadMod favBorder: " + t);
+        }
+    }
+
     /**
      * Il pallino con la cornetta sulle foto dei Preferiti ha il colore dello sfondo: al suo posto l'accento. Si
      * riconosce da come e' disegnato (pieno, tondo, piccolo, del colore dello sfondo).
@@ -767,6 +815,7 @@ public class DialerKeypadMod extends XposedMods {
                 }
             }
         });
+        favBorder(lpparam.classLoader);
         cards(lpparam.classLoader);
         inCallButtons(lpparam.classLoader);
         pinkCalls(lpparam.classLoader);
