@@ -140,7 +140,7 @@ public class CustomShortcut extends XposedMods {
                             new android.graphics.drawable.GradientDrawable();
                     ring.setShape(android.graphics.drawable.GradientDrawable.OVAL);
                     ring.setColor(android.graphics.Color.TRANSPARENT);
-                    ring.setStroke(Math.round(density * 2f), mAccentColor);
+                    it.tugaia56.obsidian.xposed.utils.GradientBorder.setStroke(ring, Math.round(density * 2f), mAccentColor);
                     ring.setSize(ringPx, ringPx);
 
                     Drawable shard = ResourcesCompat.getDrawable(ResourceManager.modRes,

@@ -249,6 +249,13 @@ public final class GradientBorder {
         p.setShader(makeShader(r, colors, sDir));
         if (d.getShape() == GradientDrawable.OVAL) {
             c.drawOval(r, p);
+        } else if (radii != null && radii.length >= 8) {
+            // angoli diversi (per esempio solo quelli in alto): si segue la forma vera
+            float[] rd = new float[8];
+            for (int i = 0; i < 8; i++) rd[i] = Math.max(0f, radii[i] - half);
+            android.graphics.Path path = new android.graphics.Path();
+            path.addRoundRect(r, rd, android.graphics.Path.Direction.CW);
+            c.drawPath(path, p);
         } else {
             float rr = Math.max(0f, radius - half);
             c.drawRoundRect(r, rr, rr, p);

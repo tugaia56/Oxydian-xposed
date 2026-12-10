@@ -87,7 +87,7 @@ public class PhoneManagerBarMod extends XposedMods {
         GradientDrawable border = new GradientDrawable();
         border.setCornerRadius(10000f);   // a pillola, come la barretta
         border.setColor(0);
-        border.setStroke(Math.max(1, Math.round(width * 0.5f * ctx.getResources().getDisplayMetrics().density)), color);
+        it.tugaia56.obsidian.xposed.utils.GradientBorder.setStroke(border, Math.max(1, Math.round(width * 0.5f * ctx.getResources().getDisplayMetrics().density)), color);
         bar.setForeground(border);
     }
 

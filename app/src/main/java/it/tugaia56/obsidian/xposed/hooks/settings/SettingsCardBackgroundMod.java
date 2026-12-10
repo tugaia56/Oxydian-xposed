@@ -300,7 +300,7 @@ public class SettingsCardBackgroundMod extends XposedMods {
             bg.setShape(android.graphics.drawable.GradientDrawable.RECTANGLE);
             bg.setColor(cardColor());
             bg.setCornerRadius(radius);
-            bg.setStroke((int) stroke, mAccentColor);
+            it.tugaia56.obsidian.xposed.utils.GradientBorder.setStroke(bg, (int) stroke, mAccentColor);
             v.setBackground(bg);
         } catch (Throwable ignored) {}
     }
@@ -619,7 +619,7 @@ public class SettingsCardBackgroundMod extends XposedMods {
             border.setShape(android.graphics.drawable.GradientDrawable.RECTANGLE);
             border.setColor(0x00000000);
             border.setCornerRadius(radius);
-            border.setStroke((int) stroke, mAccentColor);
+            it.tugaia56.obsidian.xposed.utils.GradientBorder.setStroke(border, (int) stroke, mAccentColor);
             v.setForeground(border);
         } catch (Throwable ignored) {}
     }
@@ -647,7 +647,7 @@ public class SettingsCardBackgroundMod extends XposedMods {
             bg.setShape(android.graphics.drawable.GradientDrawable.RECTANGLE);
             bg.setColor(0x00000000);
             bg.setCornerRadius(radius);
-            bg.setStroke((int) stroke, mAccentColor);
+            it.tugaia56.obsidian.xposed.utils.GradientBorder.setStroke(bg, (int) stroke, mAccentColor);
             v.setBackground(bg);
         } catch (Throwable ignored) {}
     }
@@ -688,7 +688,7 @@ public class SettingsCardBackgroundMod extends XposedMods {
             border.setShape(android.graphics.drawable.GradientDrawable.RECTANGLE);
             border.setColor(0x00000000);
             border.setCornerRadius(radius);
-            border.setStroke((int) stroke, mAccentColor);
+            it.tugaia56.obsidian.xposed.utils.GradientBorder.setStroke(border, (int) stroke, mAccentColor);
             if (radiusDp >= 40) {
                 // pannelli appoggiati al bordo inferiore dello schermo: si arrotondano solo gli angoli in alto,
                 // la parte bassa del disegno (angoli e bordo) viene spinta fuori dalla vista
@@ -1181,7 +1181,7 @@ public class SettingsCardBackgroundMod extends XposedMods {
                 android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
                 bg.setCornerRadius(100 * d);
                 bg.setColor(fill);
-                bg.setStroke(Math.round(1.5f * d), accent);
+                it.tugaia56.obsidian.xposed.utils.GradientBorder.setStroke(bg, Math.round(1.5f * d), accent);
                 pill.setBackground(new android.graphics.drawable.InsetDrawable(bg, l, t, r, t));
             }
             sv.setTag(TAG_SEARCH_BORDER, key);
@@ -1220,7 +1220,7 @@ public class SettingsCardBackgroundMod extends XposedMods {
         android.graphics.drawable.GradientDrawable ring = new android.graphics.drawable.GradientDrawable();
         ring.setCornerRadius(100 * d);
         ring.setColor(android.graphics.Color.TRANSPARENT);
-        ring.setStroke(Math.round(1.5f * d), accent);
+        it.tugaia56.obsidian.xposed.utils.GradientBorder.setStroke(ring, Math.round(1.5f * d), accent);
         bar.setForeground(ring);
         it.tugaia56.obsidian.xposed.bridge.XposedHelpers.setIntField(bar, "mNoBlurSolidColor", fill);
         it.tugaia56.obsidian.xposed.bridge.XposedHelpers.setBooleanField(bar, "mIsDrawableMaterialEffect", true);
