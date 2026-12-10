@@ -1415,6 +1415,7 @@
     <string name="nav_dialer">Google Telefono</string>
     <string name="nav_dialer_summary">Tasti del tastierino: sfondo, bordo e colore dei numeri</string>
     <string name="dial_note">Funziona solo nell\'app Google Telefono e serve la spunta su Telefono nell\'ambito di Oxydian in LSPosed. Chiudi e riapri il Telefono per vedere le modifiche.</string>
+    <string name="dial_section_favs">Foto dei Preferiti</string>
     <string name="dial_section_keys">Tasti del tastierino</string>
     <string name="dial_fill_title">Sfondo dei tasti</string>
     <string name="dial_border_title">Bordo dei tasti</string>

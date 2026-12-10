@@ -128,6 +128,10 @@ public class DialerFragment extends Fragment {
                     value -> { ObsidianPrefs.putInt(PREF_BORDER_W, value); applyProps(); }));
         }
         rows.add(new ListWidgetAdapter.ListItem(getString(R.string.dial_number_title), numberLabel(), this::showNumberDialog));
+        GroupUtils.addGroup(chain, rows);
+
+        chain.add(new SectionTitleAdapter(List.of(getString(R.string.dial_section_favs))));
+        rows = new ArrayList<>();
         SwitchWidgetAdapter.SwitchItem favBig = new SwitchWidgetAdapter.SwitchItem(
                 getString(R.string.dial_fav_big_title), getString(R.string.dial_fav_big_summary),
                 ObsidianPrefs.getBoolean(PREF_FAV_BIG, false), null);
