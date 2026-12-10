@@ -44,6 +44,7 @@ public class DialerFragment extends Fragment {
     private static final String PREF_FILL_MODE = "dial_key_fill_mode";       // 0 originale, 1 accento, 2 colore scelto
     private static final String PREF_FILL_COLOR = "dial_key_fill_color";
     private static final String PREF_BORDER_ON = "dial_key_border_on";
+    private static final String PREF_FAV_BIG = "dial_fav_big";
     private static final String PREF_BORDER_W = "dial_key_border_width";     // mezzi dp, 1..8
     private static final String PREF_BORDER_MODE = "dial_key_border_mode";   // 0 accento, 1 colore scelto
     private static final String PREF_BORDER_COLOR = "dial_key_border_color";
@@ -126,6 +127,14 @@ public class DialerFragment extends Fragment {
                     value -> { ObsidianPrefs.putInt(PREF_BORDER_W, value); applyProps(); }));
         }
         rows.add(new ListWidgetAdapter.ListItem(getString(R.string.dial_number_title), numberLabel(), this::showNumberDialog));
+        SwitchWidgetAdapter.SwitchItem favBig = new SwitchWidgetAdapter.SwitchItem(
+                getString(R.string.dial_fav_big_title), getString(R.string.dial_fav_big_summary),
+                ObsidianPrefs.getBoolean(PREF_FAV_BIG, false), null);
+        favBig.onChanged = () -> {
+            ObsidianPrefs.putBoolean(PREF_FAV_BIG, favBig.checked);
+            applyProps();
+        };
+        rows.add(favBig);
         GroupUtils.addGroup(chain, rows);
 
         android.os.Parcelable state = mRv.getLayoutManager() != null
@@ -232,6 +241,7 @@ public class DialerFragment extends Fragment {
         final String number = numMode == 0 ? "0" : numMode == 1 ? "accent"
                 : String.valueOf(ObsidianPrefs.getInt(PREF_NUM_COLOR, defaultColor()) | 0xFF000000);
         new Thread(() -> Shell.cmd(
+                "setprop " + DialerKeypadMod.PROP_FAV_BIG + " " + (ObsidianPrefs.getBoolean(PREF_FAV_BIG, false) ? "1" : "0"),
                 "setprop " + DialerKeypadMod.PROP_NUMBER + " " + number,
                 "setprop " + DialerKeypadMod.PROP_FILL + " " + fill,
                 "setprop " + DialerKeypadMod.PROP_FILL_COLOR + " " + fillColor,

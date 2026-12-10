@@ -1447,6 +1447,8 @@
     <string name="dial_fill_title">Key background</string>
     <string name="dial_border_title">Key border</string>
     <string name="dial_border_summary">Border around each key</string>
+    <string name="dial_fav_big_title">Bigger Favourites photos</string>
+    <string name="dial_fav_big_summary">Makes the Favourites photos one and a half times bigger (off by default). Close and reopen Phone.</string>
     <string name="dial_border_color_title">Border colour</string>
     <string name="dial_number_title">Number colour</string>
     <string name="nav_pmbar">Phone Manager</string>

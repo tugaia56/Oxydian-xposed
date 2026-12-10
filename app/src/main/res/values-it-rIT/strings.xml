@@ -1419,6 +1419,8 @@
     <string name="dial_fill_title">Sfondo dei tasti</string>
     <string name="dial_border_title">Bordo dei tasti</string>
     <string name="dial_border_summary">Bordo attorno a ogni tasto</string>
+    <string name="dial_fav_big_title">Foto dei Preferiti più grandi</string>
+    <string name="dial_fav_big_summary">Ingrandisce una volta e mezza le foto dei Preferiti (di serie spento). Chiudi e riapri Telefono.</string>
     <string name="dial_border_color_title">Colore del bordo</string>
     <string name="dial_number_title">Colore dei numeri</string>
     <string name="nav_pmbar">Gestione telefono</string>

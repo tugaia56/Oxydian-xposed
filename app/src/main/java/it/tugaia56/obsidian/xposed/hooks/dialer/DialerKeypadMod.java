@@ -33,6 +33,8 @@ public class DialerKeypadMod extends XposedMods {
     public static final String PROP_BORDER = "persist.obsidian.dial_border";             // "0" spento, "1".."8" spessore (mezzi dp)
     public static final String PROP_BORDER_COLOR = "persist.obsidian.dial_border_color"; // "accent" o colore ARGB (intero)
 
+    public static final String PROP_FAV_BIG = "persist.obsidian.dial_favbig";            // "1" foto dei Preferiti ingrandite (di serie spento)
+
     public static final String PROP_NUMBER = "persist.obsidian.dial_number";             // "0" originale, "accent" o colore ARGB (intero)
 
     private static final String ORIGINAL = "oxy_dial_original_bg";
@@ -758,7 +760,7 @@ public class DialerKeypadMod extends XposedMods {
                 try {
                     View v = (View) param.thisObject;
                     if (v.getClass().getName().endsWith(".DialpadKey")) style(v);
-                    else if (customised() && isFavourites(v)) enlarge(v);
+                    else if (customised() && isFavourites(v)) { if ("1".equals(prop(PROP_FAV_BIG, "0"))) enlarge(v); }
                     else if (customised()) stylePanel(v);
                 } catch (Throwable t) {
                     XposedBridge.log("[ Obsidian ] DialerKeypadMod: " + t);
