@@ -1588,4 +1588,7 @@
     <string name="qs_tile_slider_needs_write">Allow Oxydian to modify system settings to change the brightness.</string>
     <string name="clear_all_pill">Accent border</string>
     <string name="clear_all_pill_summary">Theme background with accent border</string>
+    <string name="dial_section_calls">Calls</string>
+    <string name="dial_full_call_title">Incoming call on full screen</string>
+    <string name="dial_full_call_summary">When the phone is on and unlocked, an incoming call opens the full call screen (Answer / Decline) instead of only a notification at the top (off by default).</string>
 </resources>

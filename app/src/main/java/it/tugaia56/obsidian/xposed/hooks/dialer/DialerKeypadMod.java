@@ -38,6 +38,9 @@ public class DialerKeypadMod extends XposedMods {
 
     public static final String PROP_NUMBER = "persist.obsidian.dial_number";             // "0" originale, "accent" o colore ARGB (intero)
 
+    /** "1": la chiamata in arrivo apre subito la schermata intera anche con il telefono in uso (di serie spento). */
+    public static final String PROP_FULL_CALL = "persist.obsidian.dial_fullcall";
+
     private static final String ORIGINAL = "oxy_dial_original_bg";
     private static final String ORIGINAL_TEXT = "oxy_dial_original_text";
     private static final String WATCHED = "oxy_dial_watched";
@@ -800,6 +803,46 @@ public class DialerKeypadMod extends XposedMods {
         return mCardColours;
     }
 
+    private static long sLastIncoming;
+
+    /**
+     * Chiamata in arrivo con il telefono acceso e sbloccato: Android la mostra solo come notifica in alto. Qui, appena
+     * l'app Telefono pubblica la notifica della chiamata (categoria "call" con intent a schermo intero), l'intent viene
+     * lanciato subito, cosi' si apre la schermata con Rispondi e Rifiuta. Con telefono spento o bloccato ci pensa il sistema.
+     */
+    private void fullScreenCall() {
+        XC_MethodHook h = new XC_MethodHook() {
+            @Override
+            protected void afterHookedMethod(MethodHookParam param) {
+                try {
+                    if (!"1".equals(prop(PROP_FULL_CALL, "0"))) return;
+                    android.app.Notification n = null;
+                    for (Object a : param.args) if (a instanceof android.app.Notification) n = (android.app.Notification) a;
+                    if (n == null || n.fullScreenIntent == null || !android.app.Notification.CATEGORY_CALL.equals(n.category)) return;
+                    long now = android.os.SystemClock.elapsedRealtime();
+                    boolean fresh = now - sLastIncoming > 15000;   // gli aggiornamenti della stessa chiamata non la rilanciano
+                    sLastIncoming = now;
+                    if (!fresh) return;
+                    Context ctx = (Context) XposedHelpers.getObjectField(param.thisObject, "mContext");
+                    if (ctx == null) return;
+                    android.os.PowerManager pm = (android.os.PowerManager) ctx.getSystemService(Context.POWER_SERVICE);
+                    android.app.KeyguardManager km = (android.app.KeyguardManager) ctx.getSystemService(Context.KEYGUARD_SERVICE);
+                    if (pm == null || !pm.isInteractive() || (km != null && km.isKeyguardLocked())) return;
+                    android.app.ActivityOptions o = android.app.ActivityOptions.makeBasic();
+                    try {
+                        XposedHelpers.callMethod(o, "setPendingIntentBackgroundActivityStartMode", 1);   // consentito
+                    } catch (Throwable ignored) {}
+                    n.fullScreenIntent.send(ctx, 0, null, null, null, null, o.toBundle());
+                    XposedBridge.log("[ Obsidian ] DialerKeypadMod: incoming call -> full screen");
+                } catch (Throwable t) {
+                    XposedBridge.log("[ Obsidian ] DialerKeypadMod fullScreenCall: " + t);
+                }
+            }
+        };
+        XposedBridge.hookAllMethods(android.app.NotificationManager.class, "notify", h);
+        XposedBridge.hookAllMethods(android.app.NotificationManager.class, "notifyAsUser", h);
+    }
+
     @Override
     public void handleLoadPackage(XC_LoadPackage.LoadPackageParam lpparam) throws Throwable {
         XposedHelpers.findAndHookMethod(View.class, "onAttachedToWindow", new XC_MethodHook() {
@@ -815,6 +858,7 @@ public class DialerKeypadMod extends XposedMods {
                 }
             }
         });
+        fullScreenCall();
         favBorder(lpparam.classLoader);
         cards(lpparam.classLoader);
         inCallButtons(lpparam.classLoader);

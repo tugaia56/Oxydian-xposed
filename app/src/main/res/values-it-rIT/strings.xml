@@ -1556,4 +1556,7 @@
     <string name="qs_tile_slider_needs_write">Consenti a Oxydian di modificare le impostazioni di sistema per cambiare la luminosità.</string>
     <string name="clear_all_pill">Bordo accento</string>
     <string name="clear_all_pill_summary">Sfondo del tema con bordo accento</string>
+    <string name="dial_section_calls">Chiamate</string>
+    <string name="dial_full_call_title">Chiamata in arrivo a schermo intero</string>
+    <string name="dial_full_call_summary">Con il telefono acceso e sbloccato, la chiamata in arrivo apre la schermata intera (Rispondi / Rifiuta) invece della sola notifica in alto (di serie spento).</string>
 </resources>

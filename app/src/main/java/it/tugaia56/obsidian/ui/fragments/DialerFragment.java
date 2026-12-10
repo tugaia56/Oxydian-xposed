@@ -45,6 +45,7 @@ public class DialerFragment extends Fragment {
     private static final String PREF_FILL_COLOR = "dial_key_fill_color";
     private static final String PREF_BORDER_ON = "dial_key_border_on";
     private static final String PREF_FAV_BIG = "dial_fav_big";
+    private static final String PREF_FULL_CALL = "dial_full_call";
     private static final String PREF_FAV_BORDER = "dial_fav_border";
     private static final String PREF_BORDER_W = "dial_key_border_width";     // mezzi dp, 1..8
     private static final String PREF_BORDER_MODE = "dial_key_border_mode";   // 0 accento, 1 colore scelto
@@ -148,6 +149,18 @@ public class DialerFragment extends Fragment {
             applyProps();
         };
         rows.add(favBorder);
+        GroupUtils.addGroup(chain, rows);
+
+        chain.add(new SectionTitleAdapter(List.of(getString(R.string.dial_section_calls))));
+        rows = new ArrayList<>();
+        SwitchWidgetAdapter.SwitchItem fullCall = new SwitchWidgetAdapter.SwitchItem(
+                getString(R.string.dial_full_call_title), getString(R.string.dial_full_call_summary),
+                ObsidianPrefs.getBoolean(PREF_FULL_CALL, false), null);
+        fullCall.onChanged = () -> {
+            ObsidianPrefs.putBoolean(PREF_FULL_CALL, fullCall.checked);
+            applyProps();
+        };
+        rows.add(fullCall);
         GroupUtils.addGroup(chain, rows);
 
         android.os.Parcelable state = mRv.getLayoutManager() != null
@@ -255,6 +268,7 @@ public class DialerFragment extends Fragment {
                 : String.valueOf(ObsidianPrefs.getInt(PREF_NUM_COLOR, defaultColor()) | 0xFF000000);
         new Thread(() -> Shell.cmd(
                 "setprop " + DialerKeypadMod.PROP_FAV_BORDER + " " + (ObsidianPrefs.getBoolean(PREF_FAV_BORDER, false) ? "1" : "0"),
+                "setprop " + DialerKeypadMod.PROP_FULL_CALL + " " + (ObsidianPrefs.getBoolean(PREF_FULL_CALL, false) ? "1" : "0"),
                 "setprop " + DialerKeypadMod.PROP_FAV_BIG + " " + (ObsidianPrefs.getBoolean(PREF_FAV_BIG, false) ? "1" : "0"),
                 "setprop " + DialerKeypadMod.PROP_NUMBER + " " + number,
                 "setprop " + DialerKeypadMod.PROP_FILL + " " + fill,
