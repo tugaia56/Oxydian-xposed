@@ -204,6 +204,19 @@ public final class GradientBorder {
     private static final ThreadLocal<Paint> sPaint = new ThreadLocal<>();
 
     /** Per i disegni di Oxydian stesso (niente aggancio): ridisegna sopra il bordo sfumato, se acceso. */
+    /** Per i bordi disegnati a mano col Paint (stroke): con l'opzione accesa mette la sfumatura sul rettangolo dato,
+     *  altrimenti non cambia niente (resta il colore pieno gia' messo sul Paint). */
+    public static void tint(Paint p, float l, float t, float r, float b) {
+        if (p == null || !enabled()) return;
+        int first = 0xFF000000 | (p.getColor() & 0xFFFFFF);
+        if (sHasC1) first = sC1;
+        int[] colors;
+        if (sHasC2 && sHasC3) colors = new int[]{first, sC2, sC3};
+        else if (sHasC2) colors = new int[]{first, sC2};
+        else colors = new int[]{first, sC3};
+        p.setShader(makeShader(new RectF(l, t, r, b), colors, sDir));
+    }
+
     public static void drawOver(GradientDrawable d, Canvas c, int width, int first) {
         if (enabled()) draw(d, c, width, first);
     }

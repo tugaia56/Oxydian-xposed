@@ -1147,6 +1147,7 @@ public class QsTilesCustomizeMod extends XposedMods {
                 paint.setStyle(android.graphics.Paint.Style.STROKE);
                 paint.setStrokeWidth(strokeWidth);
                 paint.setColor(mTileBorderColor);
+                it.tugaia56.obsidian.xposed.utils.GradientBorder.tint(paint, 0, 0, getWidth(), getHeight());
                 // "Forma riquadri" non copre più Media (2026-09-26) — sempre "Media -> Raggio".
                 // Stesso fix gemello del bordo riquadri/pulsanti/cursori — raggio ridotto
                 // dell'inset così la curva del bordo resta concentrica col riempimento.
@@ -1369,6 +1370,7 @@ public class QsTilesCustomizeMod extends XposedMods {
                             paint.setStyle(android.graphics.Paint.Style.STROKE);
                             paint.setStrokeWidth(strokeWidth);
                             paint.setColor(gIcon ? mIconBorderColor : mTileBorderColor);
+                            it.tugaia56.obsidian.xposed.utils.GradientBorder.tint(paint, bounds.left, bounds.top, bounds.right, bounds.bottom);
                             // 2026-09-29: stesso fix gemello del blocco "mixcolor tile border draw"
                             // più sotto — bounds ristretti di "inset" ma raggio pieno facevano
                             // sporgere lo sfondo oltre la curva del bordo agli angoli.
@@ -1582,6 +1584,7 @@ public class QsTilesCustomizeMod extends XposedMods {
                             paint.setStyle(android.graphics.Paint.Style.STROKE);
                             paint.setStrokeWidth(strokeWidth);
                             paint.setColor(bigCardIcon ? mIconBorderColor : mTileBorderColor);
+                            it.tugaia56.obsidian.xposed.utils.GradientBorder.tint(paint, bounds.left, bounds.top, bounds.right, bounds.bottom);
                             if (useOwnShape) {
                                 drawShaped(canvas, bounds, paint);
                             } else {
@@ -2053,6 +2056,7 @@ public class QsTilesCustomizeMod extends XposedMods {
                         paint.setStyle(android.graphics.Paint.Style.STROKE);
                         paint.setStrokeWidth(strokeWidth);
                         paint.setColor(mTileBorderColor);
+                        it.tugaia56.obsidian.xposed.utils.GradientBorder.tint(paint, rect.left, rect.top, rect.right, rect.bottom);
                         float radius = getFloatField(p.thisObject, "mCurBackgroundRadius");
                         // Stesso fix gemello del bordo riquadri/pulsanti sopra — raggio ridotto
                         // dell'inset così la curva del bordo resta concentrica col riempimento.
