@@ -304,7 +304,11 @@ public class DialerKeypadMod extends XposedMods {
         @Override public void draw(android.graphics.Canvas canvas) {
             android.graphics.Rect b = getBounds();
             canvas.drawRect(b.left, b.top, b.right, b.top + mTopHeight, mTop);
-            if (mClosed) canvas.drawPath(mPath, mSides);
+            if (mClosed) {
+                mSides.setShader(null);
+                it.tugaia56.obsidian.xposed.utils.GradientBorder.tint(mSides, b.left, b.top, b.right, b.bottom);
+                canvas.drawPath(mPath, mSides);
+            }
         }
 
         @Override public void setAlpha(int alpha) { mSides.setAlpha(alpha); }
@@ -449,6 +453,10 @@ public class DialerKeypadMod extends XposedMods {
                     ((android.graphics.Paint) p.args[p.args.length - 1]).setColor((Integer) old);
                     android.graphics.Canvas canvas = (android.graphics.Canvas) p.thisObject;
                     border.setColor(0xFF000000 | mAccent);
+                    // bordo sfumato del modulo (spento: resta il colore pieno)
+                    border.setShader(null);
+                    android.graphics.RectF gb = bounds(p.args);
+                    if (gb != null) it.tugaia56.obsidian.xposed.utils.GradientBorder.tint(border, gb.left, gb.top, gb.right, gb.bottom);
                     float half = border.getStrokeWidth() / 2f;
                     if (p.args[0] instanceof android.graphics.Path) {
                         if (sheetBorder(canvas, bounds(p.args), border, dp)) return;
