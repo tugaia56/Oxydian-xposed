@@ -45,10 +45,10 @@ public class WeatherBgFactory {
         return switch (selection) {
             case 4, 5 -> accentBox(accent1, density);
             case 6 -> gradientBox(accent1, Color.TRANSPARENT, density);
-            case 7 -> borderBox(accentBox(accent1, density), density);
+            case 7 -> gradBorderBox(accent1, density) != null ? gradBorderBox(accent1, density) : borderBox(accentBox(accent1, density), density);
             // Bordo Accento Principale -> Accento Secondario, riempimento interno blu notte
             // di Obsidian invece del neutro scuro di sistema.
-            case 8 -> borderBox(gradientBox(accent1, accent2, density), density);
+            case 8 -> gradBorderBox(accent1, density) != null ? gradBorderBox(accent1, density) : borderBox(gradientBox(accent1, accent2, density), density);
             default -> null;
         };
     }
@@ -65,6 +65,17 @@ public class WeatherBgFactory {
         GradientDrawable d = new GradientDrawable(
                 GradientDrawable.Orientation.BL_TR, new int[]{fromColor, toColor});
         d.setCornerRadius(30 * density);
+        return d;
+    }
+
+    /** Con il "Bordo sfumato" del modulo acceso: un solo disegno (sfondo del Theme) col bordo dei colori scelti; altrimenti null. */
+    private static Drawable gradBorderBox(int accent1, float density) {
+        if (!it.tugaia56.obsidian.xposed.utils.GradientBorder.enabled()) return null;
+        GradientDrawable d = new GradientDrawable();
+        d.setShape(GradientDrawable.RECTANGLE);
+        d.setCornerRadius(30 * density);
+        d.setColor(it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground(0xFF1B2029));
+        it.tugaia56.obsidian.xposed.utils.GradientBorder.setStroke(d, Math.round(1.5f * density), accent1);
         return d;
     }
 

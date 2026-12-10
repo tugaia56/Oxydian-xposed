@@ -782,7 +782,7 @@ public class LockscreenWidgetsMod extends XposedMods {
         d.setShape(shape);
         if (shape == GradientDrawable.RECTANGLE) d.setCornerRadius(1000f);
         d.setColor(fill);
-        d.setStroke(Math.round(1.5f * density), appAccentColor());
+        it.tugaia56.obsidian.xposed.utils.GradientBorder.setStroke(d, Math.round(1.5f * density), appAccentColor());
         return d;
     }
 
