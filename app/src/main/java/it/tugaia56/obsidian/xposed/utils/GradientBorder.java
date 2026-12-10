@@ -234,8 +234,12 @@ public final class GradientBorder {
         }
         p.setStrokeWidth(width);
         p.setShader(makeShader(r, colors, sDir));
-        float rr = Math.max(0f, radius - half);
-        c.drawRoundRect(r, rr, rr, p);
+        if (d.getShape() == GradientDrawable.OVAL) {
+            c.drawOval(r, p);
+        } else {
+            float rr = Math.max(0f, radius - half);
+            c.drawRoundRect(r, rr, rr, p);
+        }
         p.setShader(null);
     }
 }

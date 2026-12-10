@@ -96,7 +96,7 @@ public class ChipStyleHelper {
         d.setShape(GradientDrawable.RECTANGLE);
         d.setColor(fill);
         d.setCornerRadius(cornerRadius);
-        if (strokeWidth > 0) d.setStroke(strokeWidth, strokeColor);
+        if (strokeWidth > 0) it.tugaia56.obsidian.xposed.utils.GradientBorder.setStroke(d, strokeWidth, strokeColor);
         return d;
     }
 

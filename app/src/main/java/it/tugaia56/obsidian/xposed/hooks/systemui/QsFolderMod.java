@@ -628,7 +628,7 @@ public class QsFolderMod extends XposedMods {
             GradientDrawable shape = new GradientDrawable();
             shape.setColor(fill);
             shape.setCornerRadius(1000 * dp);   // a pillola, come i cursori accanto
-            if (border != 0) shape.setStroke(Math.round(1.5f * dp), border);
+            if (border != 0) it.tugaia56.obsidian.xposed.utils.GradientBorder.setStroke(shape, Math.round(1.5f * dp), border);
             button.setBackground(shape);
 
             ImageView icon = new ImageView(context);
@@ -743,7 +743,7 @@ public class QsFolderMod extends XposedMods {
         GradientDrawable background = new GradientDrawable();
         background.setColor(page);
         background.setCornerRadius(28 * dp);
-        background.setStroke(Math.round(1.5f * dp), accent);
+        it.tugaia56.obsidian.xposed.utils.GradientBorder.setStroke(background, Math.round(1.5f * dp), accent);
         // con uno "stile finestre" scelto (anche col bordo sfumato) lo disegna quello: niente fondo e bordo nostri sopra
         if (!dialogStyle()) box.setBackground(background);
 
@@ -865,7 +865,7 @@ public class QsFolderMod extends XposedMods {
             circle.setShape(GradientDrawable.OVAL);
             circle.setColor(s == 2 ? accent : tileColor);
             if (border != 0 && !(borderOffOnly && s == 2)) {
-                circle.setStroke(Math.round(1.5f * context.getResources().getDisplayMetrics().density), border);
+                it.tugaia56.obsidian.xposed.utils.GradientBorder.setStroke(circle, Math.round(1.5f * context.getResources().getDisplayMetrics().density), border);
             }
             cell.circle.setBackground(circle);
             Object icon = XposedHelpers.getObjectField(state, "icon");

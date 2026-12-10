@@ -324,7 +324,7 @@ public class NotificationMods extends XposedMods {
         android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
         g.setCornerRadius(100 * d);
         g.setColor(clearPillFill());
-        if (mClearBorder) g.setStroke(Math.round(1.5f * d), footerAccent());
+        if (mClearBorder) it.tugaia56.obsidian.xposed.utils.GradientBorder.setStroke(g, Math.round(1.5f * d), footerAccent());
         return g;
     }
 

@@ -100,7 +100,7 @@ public class PinKeyColorMod extends XposedMods {
         android.graphics.drawable.GradientDrawable d = new android.graphics.drawable.GradientDrawable();
         d.setShape(android.graphics.drawable.GradientDrawable.OVAL);
         d.setColor(Color.TRANSPARENT);
-        d.setStroke(Math.max(1, Math.round(mStrokeDp * v.getResources().getDisplayMetrics().density)), c);
+        it.tugaia56.obsidian.xposed.utils.GradientBorder.setStroke(d, Math.max(1, Math.round(mStrokeDp * v.getResources().getDisplayMetrics().density)), c);
         v.setForeground(d);
         mRings.put(v, d);
         if (!mRingLogged) { mRingLogged = true; XposedBridge.log("[ Obsidian ] PinKeyColor: ring " + Integer.toHexString(c) + " " + mStrokeDp + "dp"); }
