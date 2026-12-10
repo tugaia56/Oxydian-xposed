@@ -818,12 +818,16 @@ public class DialerKeypadMod extends XposedMods {
                     if (!"1".equals(prop(PROP_FULL_CALL, "0"))) return;
                     android.app.Notification n = null;
                     for (Object a : param.args) if (a instanceof android.app.Notification) n = (android.app.Notification) a;
+                    if (n != null && android.app.Notification.CATEGORY_CALL.equals(n.category)) {
+                        XposedBridge.log("[ Obsidian ] DialerKeypadMod: call notification, fullScreenIntent=" + (n.fullScreenIntent != null));
+                    }
                     if (n == null || n.fullScreenIntent == null || !android.app.Notification.CATEGORY_CALL.equals(n.category)) return;
                     long now = android.os.SystemClock.elapsedRealtime();
                     boolean fresh = now - sLastIncoming > 15000;   // gli aggiornamenti della stessa chiamata non la rilanciano
                     sLastIncoming = now;
                     if (!fresh) return;
-                    Context ctx = (Context) XposedHelpers.getObjectField(param.thisObject, "mContext");
+                    Context ctx = param.thisObject instanceof Context ? (Context) param.thisObject
+                            : (Context) XposedHelpers.getObjectField(param.thisObject, "mContext");
                     if (ctx == null) return;
                     android.os.PowerManager pm = (android.os.PowerManager) ctx.getSystemService(Context.POWER_SERVICE);
                     android.app.KeyguardManager km = (android.app.KeyguardManager) ctx.getSystemService(Context.KEYGUARD_SERVICE);
@@ -841,6 +845,7 @@ public class DialerKeypadMod extends XposedMods {
         };
         XposedBridge.hookAllMethods(android.app.NotificationManager.class, "notify", h);
         XposedBridge.hookAllMethods(android.app.NotificationManager.class, "notifyAsUser", h);
+        XposedBridge.hookAllMethods(android.app.Service.class, "startForeground", h);   // la chiamata in arrivo e' un servizio in primo piano
     }
 
     @Override
