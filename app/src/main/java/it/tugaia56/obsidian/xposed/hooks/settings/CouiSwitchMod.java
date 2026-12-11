@@ -1,6 +1,7 @@
 package it.tugaia56.obsidian.xposed.hooks.settings;
 
 import android.content.Context;
+import java.lang.reflect.Method;
 import android.content.res.Resources;
 import android.graphics.Canvas;
 import android.graphics.LinearGradient;
@@ -58,11 +59,18 @@ public class CouiSwitchMod extends XposedMods {
         Class<?> cls = XposedHelpers.findClassIfExists(CLS, lp.classLoader);
         if (cls == null) return;
         try {
+            final boolean std = hasField(cls, "mIsThemedEnabled");
+            final Method orig = std ? null : cls.getDeclaredMethod("onDraw", Canvas.class);
+            if (orig != null) orig.setAccessible(true);
             XposedHelpers.findAndHookMethod(cls, "onDraw", Canvas.class, new XC_MethodHook() {
                 @Override protected void beforeHookedMethod(MethodHookParam p) {
                     try {
                         if (variant().isEmpty()) return;
                         View v = (View) p.thisObject;
+                        if (!std) {
+                            if (drawReduced(v, (Canvas) p.args[0], orig, cls)) p.setResult(null);
+                            return;
+                        }
                         if (XposedHelpers.getBooleanField(v, "mIsThemedEnabled")) return;
                         if (XposedHelpers.getBooleanField(v, "mIsLoading")) return;
                         draw(v, (Canvas) p.args[0]);
@@ -117,6 +125,58 @@ public class CouiSwitchMod extends XposedMods {
         int minW = (Integer) XposedHelpers.callMethod(v, "getSwitchMinWidth");
         float d = c.getResources().getDisplayMetrics().density;
 
+        render(c, canvas, checked, enabled, pad, minW, o, scale,
+                XposedHelpers.getIntField(v, "mBarHeight"), XposedHelpers.getIntField(v, "mCirclePadding"), d);
+    }
+
+    private static boolean hasField(Class<?> k, String name) {
+        try { k.getDeclaredField(name); return true; } catch (Throwable t) { return false; }
+    }
+
+    private static final Canvas sNullCanvas = new Canvas();
+    private static final java.util.Map<Class<?>, java.lang.reflect.Field[]> sRectFields = new java.util.concurrent.ConcurrentHashMap<>();
+    private static volatile boolean sLoggedReduced;
+
+    /** COUISwitch ridotto (Telefono, Launcher): campi rinominati da R8. Si fa girare l'onDraw vero su un canvas senza bitmap
+     *  (non disegna nulla ma aggiorna i RectF interni), si legge il RectF quadrato del tondo e si disegna lo stile scelto. */
+    private boolean drawReduced(View v, Canvas canvas, Method orig, Class<?> cls) throws Throwable {
+        XposedBridge.invokeOriginalMethod(orig, v, new Object[]{sNullCanvas});
+        java.lang.reflect.Field[] fs = sRectFields.get(cls);
+        if (fs == null) {
+            java.util.ArrayList<java.lang.reflect.Field> l = new java.util.ArrayList<>();
+            for (java.lang.reflect.Field f : cls.getDeclaredFields()) {
+                if (f.getType() == RectF.class && !java.lang.reflect.Modifier.isStatic(f.getModifiers())) { f.setAccessible(true); l.add(f); }
+            }
+            fs = l.toArray(new java.lang.reflect.Field[0]);
+            sRectFields.put(cls, fs);
+        }
+        RectF o = null;
+        String fname = null;
+        for (java.lang.reflect.Field f : fs) {
+            RectF r = (RectF) f.get(v);
+            if (r == null) continue;
+            float w = r.width(), h = r.height();
+            if (w > 4f && Math.abs(w - h) < 1.5f && r.left > -2f && r.right < v.getWidth() + 2f) { o = r; fname = f.getName(); break; }
+        }
+        if (o == null) return false;
+        android.graphics.drawable.Drawable td = (android.graphics.drawable.Drawable) XposedHelpers.callMethod(v, "getTrackDrawable");
+        android.graphics.Rect b = td != null ? td.getBounds() : new android.graphics.Rect();
+        int pad = b.width() > 0 ? b.left : v.getPaddingLeft();
+        int minW = b.width() > 0 ? b.width() : v.getWidth() - v.getPaddingLeft() - v.getPaddingRight();
+        int barH = b.height() > 0 ? b.height() : v.getHeight();
+        int cp = Math.round(Math.max(0f, (barH - o.width()) / 2f));
+        if (!sLoggedReduced) {
+            sLoggedReduced = true;
+            XposedBridge.log("[ Obsidian ] CouiSwitchMod reduced: " + cls.getName() + " rect=" + fname + " " + o
+                    + " track=" + b + " view=" + v.getWidth() + "x" + v.getHeight() + " pad=" + pad + " minW=" + minW + " barH=" + barH + " cp=" + cp);
+        }
+        boolean checked = (Boolean) XposedHelpers.callMethod(v, "isChecked");
+        render(v.getContext(), canvas, checked, v.isEnabled(), pad, minW, o, 1f, barH, cp, v.getResources().getDisplayMetrics().density);
+        return true;
+    }
+
+    private void render(Context c, Canvas canvas, boolean checked, boolean enabled, int pad, int minW, RectF o,
+                        float scale, int barH, int cp, float d) {
         int fg = attrColor(c, android.R.attr.colorForeground, 0xFFFFFFFF);
         // alcune pagine (es. Programmi di Non disturbare) hanno colorForeground = colore dello sfondo: con tema scuro
         // barra e tondo spenti sarebbero scuri su scuro, quindi si forza un colore che contrasta con il tema
@@ -130,9 +190,9 @@ public class CouiSwitchMod extends XposedMods {
 
         String var = variant();
         if (drawForm(canvas, var, checked, enabled, pad, minW, o, scale,
-                XposedHelpers.getIntField(v, "mBarHeight"), fg, accent, d)) return;
+                barH, fg, accent, d)) return;
         drawNarrow(canvas, var, checked, enabled, pad, minW, o, scale,
-                XposedHelpers.getIntField(v, "mCirclePadding"), fg, accent, d);
+                cp, fg, accent, d);
     }
 
     /** "Barra stretta" e varianti semplici (sprite, barra_accento, pallino_pieno): cp = distanza fra bordo barra e tondo. */
