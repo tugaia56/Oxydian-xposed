@@ -903,16 +903,23 @@ public class QsTilesCustomizeMod extends XposedMods {
         Object v = view;
         for (int i = 0; i < 8 && v != null; i++) {
             if (v.getClass().getSimpleName().equals("OplusQSQuickEntranceContainerView")) return true;
-            try { v = callMethod(v, "getParent"); } catch (Throwable t) { break; }
+            v = parentOf(v);
         }
         return false;
+    }
+
+    /** getParent senza riflessione (callMethod rileggeva tutti i metodi della classe a ogni chiamata: pesante all'avvio). */
+    private static Object parentOf(Object v) {
+        if (v instanceof android.view.ViewParent) return ((android.view.ViewParent) v).getParent();
+        if (v instanceof android.view.View) return ((android.view.View) v).getParent();
+        return null;
     }
 
     private boolean isBigCardView(Object view) {
         Object v = view;
         for (int i = 0; i < 12 && v != null; i++) {
             if (v.getClass().getName().equals("com.oplus.systemui.plugins.qs.customize.view.tile.OplusQSResizeableTileViewTwoXOne")) return true;
-            try { v = callMethod(v, "getParent"); } catch (Throwable t) { break; }
+            v = parentOf(v);
         }
         return false;
     }
@@ -958,7 +965,7 @@ public class QsTilesCustomizeMod extends XposedMods {
             if (cn.equals("com.oplus.systemui.qs.media.OplusQsBaseMediaPanelView")) {
                 return OWNER_MEDIA;
             }
-            try { v = callMethod(v, "getParent"); } catch (Throwable t) { break; }
+            v = parentOf(v);
         }
         return null;
     }

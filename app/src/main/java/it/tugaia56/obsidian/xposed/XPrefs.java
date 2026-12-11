@@ -7,10 +7,36 @@ import it.tugaia56.obsidian.BuildConfig;
 import it.tugaia56.obsidian.xposed.utils.ExtendedRemotePreferences;
 public class XPrefs {
     @SuppressLint("StaticFieldLeak") public static ExtendedRemotePreferences Xprefs;
+    // 2026-12-11: all'avvio arrivano decine di notifiche di preferenze cambiate di fila (il provider di Oxydian parte mentre il
+    // telefono e' sotto carico) e ognuna faceva rileggere TUTTE le impostazioni (centinaia di chiamate binder) sul thread
+    // principale di SystemUI: la barra restava al 100% per ~30 s (PIN lento) o andava in ANR. Ora si raggruppano: una sola
+    // rilettura dopo una breve pausa (al massimo 1,5 s dopo la prima). Con una sola chiave cambiata la rilettura e' quella di prima.
+    private static final android.os.Handler sHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private static final java.util.LinkedHashSet<String> sPending = new java.util.LinkedHashSet<>();
+    private static long sFirstPending = 0;
+    private static final Runnable sFlush = () -> {
+        String[] keys;
+        synchronized (sPending) {
+            keys = sPending.toArray(new String[0]);
+            sPending.clear();
+            sFirstPending = 0;
+        }
+        if (keys.length == 0) return;
+        if (Xprefs != null) Xprefs.invalidateCache();
+        if (keys.length == 1) loadEverything(keys[0]); else loadEverything();
+    };
     private static final SharedPreferences.OnSharedPreferenceChangeListener listener = (sp, key) -> {
         // le letture sono in cache per qualche secondo: al cambio di una preferenza la copia si azzera prima di rileggere
         if (Xprefs != null) Xprefs.invalidateCache();
-        loadEverything(key);
+        long now = android.os.SystemClock.uptimeMillis();
+        long delay = 300;
+        synchronized (sPending) {
+            sPending.add(key == null ? "" : key);
+            if (sFirstPending == 0) sFirstPending = now;
+            delay = Math.max(0, Math.min(300, sFirstPending + 1500 - now));
+        }
+        sHandler.removeCallbacks(sFlush);
+        sHandler.postDelayed(sFlush, delay);
     };
     private static volatile boolean sListenerRegistered = false;
     public static void init(Context context) {

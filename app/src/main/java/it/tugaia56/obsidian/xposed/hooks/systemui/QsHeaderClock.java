@@ -179,9 +179,23 @@ public class QsHeaderClock extends XposedMods {
         mRedOneMode        = parseInt(Xprefs.getString(PREF_STOCK_RED_MODE, "0"), 0);
         mRedOneColor       = Xprefs.getInt(PREF_STOCK_RED_COLOR, Color.RED);
 
-        updateClockView();
+        // 2026-12-11: ogni modifica a QUALSIASI preferenza di Oxydian arriva qui; all'avvio ne arrivano molte e ogni volta
+        // si smontavano e rifacevano gli orologi sul thread principale di SystemUI (removeAllViews -> unregisterReceiver,
+        // una chiamata binder): con il telefono sotto carico bloccava SystemUI per 5 s = ANR e riavvio della barra
+        // (PIN lento e sparito). Ora si ricostruisce solo se le impostazioni dell'orologio sono davvero cambiate.
+        String sig = mEnabled + "|" + mStyle + "|" + mColorAllOn + "|" + mColor + "|" + mText2 + "|" + mAccent + "|"
+                + mAccent2 + "|" + mAccent3 + "|" + mColorOn + "|" + mText2On + "|" + mAccentOn + "|" + mAccent2On + "|"
+                + mAccent3On + "|" + mScalePct + "|" + mTopMargin + "|" + mLeftMargin + "|" + mDateFormat + "|" + mCustomFont;
+        boolean filled = true;
+        if (mEnabled) for (LinearLayout c : mContainers) if (c.isAttachedToWindow() && c.getChildCount() == 0) { filled = false; break; }
+        if (!sig.equals(mLastClockSig) || !filled) {
+            mLastClockSig = sig;
+            updateClockView();
+        }
         applyStockPrefs();
     }
+
+    private String mLastClockSig = null;
 
     private int parseInt(String s, int def) {
         try { return Integer.parseInt(s); } catch (Throwable t) { return def; }
