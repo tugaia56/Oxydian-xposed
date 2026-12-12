@@ -293,8 +293,19 @@ public class NotificationMods extends XposedMods {
                     @Override protected void afterHookedMethod(MethodHookParam param) { updateClearButton(); }
                 });
             } catch (Throwable ignored) {}
+            // ColorOS 17: il fondo e' un MaskBlurDrawable rimesso da questi metodi (blur scuro): dopo di loro si rimette il nostro
+            XC_MethodHook redo = new XC_MethodHook() {
+                @Override protected void afterHookedMethod(MethodHookParam param) {
+                    if (!mCustomizeClear || mClearAllButton == null) return;
+                    updateClearButton();
+                }
+            };
+            for (String m : new String[]{"updatePlatformBlurDrawable$default", "updatePlatformBlurDrawable", "updateClearAllBackgroundTint"}) {
+                try { hookAllMethods(clearAllController, m, redo); } catch (Throwable ignored) {}
+            }
         }
     }
+
 
     private void updateClearButton() {
         if (mClearAllButton == null) return;
@@ -313,7 +324,9 @@ public class NotificationMods extends XposedMods {
      *  (lo cambia il Theme). */
     private int clearPillFill() {
         if (!mClearBorder) return mLinkBgAccent ? mAccent : mClearBgColor;
-        android.content.res.Resources r = android.content.res.Resources.getSystem();
+        // risorse del pulsante (con gli overlay del Theme); Resources.getSystem() non li vede
+        android.content.res.Resources r = mClearAllButton != null ? mClearAllButton.getResources()
+                : android.content.res.Resources.getSystem();
         try { return r.getColor(android.R.color.system_background_dark, null); } catch (Throwable ignored) {}
         return r.getColor(android.R.color.background_dark, null);
     }
