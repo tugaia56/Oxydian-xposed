@@ -1596,6 +1596,8 @@
     <string name="dial_photo_normal">Normal</string>
     <string name="dial_photo_large">Large</string>
     <string name="dial_photo_xlarge">Very large</string>
+    <string name="dial_photo_xxlarge">Huge</string>
+    <string name="dial_photo_giant">Giant</string>
     <string name="dial_callbtn_title">Call button colours</string>
     <string name="dial_callbtn_summary">The red End button of a call in the accent colour, with a white handset (off by default).</string>
 </resources>
