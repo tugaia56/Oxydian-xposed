@@ -538,26 +538,30 @@ public class DialerKeypadMod extends XposedMods {
                     if (callSheet() == null) return;
                     if ("drawBitmap".equals(p.method.getName())) {
                         if (!iconNext[0]) return;
+                        // l'icona e' la prima immagine piccola dopo il quadrato: bianca, qualunque colore avesse
+                        // (accento nella versione vecchia, viola scuro "on primary" in quella nuova)
                         for (Object arg : p.args) {
-                            if (!(arg instanceof android.graphics.Paint)) continue;
-                            android.graphics.ColorFilter f = ((android.graphics.Paint) arg).getColorFilter();
-                            if (f instanceof android.graphics.BlendModeColorFilter
-                                    && (((android.graphics.BlendModeColorFilter) f).getColor() & 0xFFFFFF) == mAccent) {
-                                iconNext[0] = false;
-                                whiten(p);
-                            }
+                            if (!(arg instanceof android.graphics.Bitmap)) continue;
+                            iconNext[0] = false;
+                            if (((android.graphics.Bitmap) arg).getWidth() <= 128) whiten(p);
+                            break;
                         }
                         return;
                     }
                     Object last = p.args[p.args.length - 1];
                     if (!(last instanceof android.graphics.Paint)) return;
                     android.graphics.Paint paint = (android.graphics.Paint) last;
-                    if (paint.getColor() != 0xFFFFFFFF || paint.getStyle() != android.graphics.Paint.Style.FILL) return;
+                    if (paint.getStyle() != android.graphics.Paint.Style.FILL) return;
+                    // quadrato attivo: bianco (si ricolora in accento) oppure gia' accento (la versione nuova del Telefono)
+                    boolean white = paint.getColor() == 0xFFFFFFFF;
+                    if (!white && paint.getColor() != (0xFF000000 | mAccent)) return;
                     android.graphics.RectF size = bounds(p.args);
                     if (size == null || Math.abs(size.width() - 72 * dp) > 3 * dp || Math.abs(size.height() - 68 * dp) > 3 * dp) return;
                     if (!customised() || !readCardColours()) return;
-                    p.setObjectExtra("button", paint);
-                    paint.setColor(0xFF000000 | mAccent);
+                    if (white) {
+                        p.setObjectExtra("button", paint);
+                        paint.setColor(0xFF000000 | mAccent);
+                    }
                     iconNext[0] = true;
                 } catch (Throwable ignored) {}
             }
