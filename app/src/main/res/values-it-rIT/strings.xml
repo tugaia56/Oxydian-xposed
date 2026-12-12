@@ -1564,6 +1564,8 @@
     <string name="dial_photo_xlarge">Grande</string>
     <string name="dial_photo_xxlarge">Enorme</string>
     <string name="dial_photo_giant">Gigante</string>
+    <string name="dial_corner_title">Angoli della cornice in basso</string>
+    <string name="dial_corner_auto">Automatico</string>
     <string name="dial_callbtn_title">Colori dei pulsanti di chiamata</string>
     <string name="dial_callbtn_summary">Il pulsante rosso per chiudere la chiamata in colore accento, con la cornetta bianca (di serie spento).</string>
 </resources>

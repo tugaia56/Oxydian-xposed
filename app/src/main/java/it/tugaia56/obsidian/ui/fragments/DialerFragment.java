@@ -45,6 +45,8 @@ public class DialerFragment extends Fragment {
     private static final String PREF_FILL_COLOR = "dial_key_fill_color";
     private static final String PREF_BORDER_ON = "dial_key_border_on";
     private static final String PREF_FAV_BIG = "dial_fav_big";
+    private static final String PREF_CORNER = "dial_corner_level";            // 0 automatico, 1..5 = x1, x1.25, x1.5, x1.75, x2
+    private static final float[] CORNER_SCALE = {0f, 1f, 1.25f, 1.5f, 1.75f, 2f};
     private static final String PREF_FULL_CALL = "dial_full_call";
     private static final String PREF_PHOTO = "dial_call_photo3";               // 0 normale, 1 molto grande, 2 enorme, 3 gigante
     private static final String PREF_CALL_BTN = "dial_call_buttons";
@@ -131,6 +133,7 @@ public class DialerFragment extends Fragment {
                     value -> { ObsidianPrefs.putInt(PREF_BORDER_W, value); applyProps(); }));
         }
         rows.add(new ListWidgetAdapter.ListItem(getString(R.string.dial_number_title), numberLabel(), this::showNumberDialog));
+        rows.add(new ListWidgetAdapter.ListItem(getString(R.string.dial_corner_title), cornerEntries()[cornerLevel()], this::showCornerDialog));
         GroupUtils.addGroup(chain, rows);
 
         chain.add(new SectionTitleAdapter(List.of(getString(R.string.dial_section_favs))));
@@ -207,6 +210,33 @@ public class DialerFragment extends Fragment {
                 .setSingleChoiceItems(photoEntries(), sel[0], (d, which) -> sel[0] = which)
                 .setPositiveButton(R.string.apply, (d, w) -> {
                     ObsidianPrefs.putInt(PREF_PHOTO, sel[0]);
+                    applyProps();
+                    rebuild();
+                })
+                .setNegativeButton(R.string.close, null)
+                .show());
+    }
+
+    private static int cornerLevel() {
+        return Math.max(0, Math.min(CORNER_SCALE.length - 1, ObsidianPrefs.getInt(PREF_CORNER, 0)));
+    }
+
+    private String[] cornerEntries() {
+        java.text.NumberFormat nf = java.text.NumberFormat.getInstance();
+        nf.setMaximumFractionDigits(2);
+        String[] e = new String[CORNER_SCALE.length];
+        e[0] = getString(R.string.dial_corner_auto);
+        for (int i = 1; i < e.length; i++) e[i] = "×" + nf.format(CORNER_SCALE[i]);
+        return e;
+    }
+
+    private void showCornerDialog() {
+        final int[] sel = {cornerLevel()};
+        ObsidianTheme.themeDialog(new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.dial_corner_title)
+                .setSingleChoiceItems(cornerEntries(), sel[0], (d, which) -> sel[0] = which)
+                .setPositiveButton(R.string.apply, (d, w) -> {
+                    ObsidianPrefs.putInt(PREF_CORNER, sel[0]);
                     applyProps();
                     rebuild();
                 })
@@ -305,6 +335,7 @@ public class DialerFragment extends Fragment {
         final String number = numMode == 0 ? "0" : numMode == 1 ? "accent"
                 : String.valueOf(ObsidianPrefs.getInt(PREF_NUM_COLOR, defaultColor()) | 0xFF000000);
         new Thread(() -> Shell.cmd(
+                "setprop persist.obsidian.dial_corner \"" + (cornerLevel() == 0 ? "" : String.valueOf(CORNER_SCALE[cornerLevel()])) + "\"",
                 "setprop " + DialerKeypadMod.PROP_FAV_BORDER + " " + (ObsidianPrefs.getBoolean(PREF_FAV_BORDER, false) ? "1" : "0"),
                 "setprop " + DialerKeypadMod.PROP_PHOTO + " " + (it.tugaia56.obsidian.ui.PureAndroidFilter.active() ? 0 : Math.max(0, Math.min(3, ObsidianPrefs.getInt(PREF_PHOTO, 0)))),
                 "setprop " + DialerKeypadMod.PROP_CALL_BTN + " " + (ObsidianPrefs.getBoolean(PREF_CALL_BTN, false) ? "1" : "0"),
