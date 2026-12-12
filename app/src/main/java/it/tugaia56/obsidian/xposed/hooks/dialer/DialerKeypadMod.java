@@ -944,15 +944,21 @@ public class DialerKeypadMod extends XposedMods {
                 try {
                     if (!"1".equals(prop(PROP_CALL_BTN, "0"))) return;
                     if ("drawBitmap".equals(p.method.getName())) {
-                        if (!iconNext[0]) return;
+                        // la cornetta e' la prima immagine piccola dopo il pulsante, oppure (premuto: Compose ridisegna solo il
+                        // contenuto del pulsante, non la pillola) una piccola immagine con filtro scuro: sempre bianca
+                        boolean dark = false;
                         for (Object arg : p.args) {
                             if (!(arg instanceof android.graphics.Paint)) continue;
                             android.graphics.ColorFilter f = ((android.graphics.Paint) arg).getColorFilter();
-                            if (f instanceof android.graphics.BlendModeColorFilter
-                                    && isDark(((android.graphics.BlendModeColorFilter) f).getColor())) {
-                                iconNext[0] = false;
-                                whiten(p);
-                            }
+                            dark = f instanceof android.graphics.BlendModeColorFilter
+                                    && isDark(((android.graphics.BlendModeColorFilter) f).getColor());
+                        }
+                        if (!iconNext[0] && !dark) return;
+                        for (Object arg : p.args) {
+                            if (!(arg instanceof android.graphics.Bitmap)) continue;
+                            iconNext[0] = false;
+                            if (((android.graphics.Bitmap) arg).getWidth() <= 128) whiten(p);
+                            break;
                         }
                         return;
                     }
