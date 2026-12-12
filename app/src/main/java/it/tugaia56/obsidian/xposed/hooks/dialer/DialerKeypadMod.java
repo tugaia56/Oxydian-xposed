@@ -850,7 +850,56 @@ public class DialerKeypadMod extends XposedMods {
         XposedBridge.hookAllMethods(android.app.Service.class, "startForeground", h);   // la chiamata in arrivo e' un servizio in primo piano
     }
 
-    private static final float[] PHOTO_SCALE = {0.8f, 1f, 1.3f, 1.6f};
+    /**
+     * Chiamata in arrivo: foto e numero stanno nello stesso riquadro Compose, quindi si da' al riquadro una densita'
+     * diversa (le foto, in dp, cambiano misura) e si divide il fontScale per lo stesso fattore (le scritte restano uguali).
+     * Va fatto prima che Compose costruisca il contenuto.
+     */
+    private static void incomingPhoto(View v) {
+        float f = PHOTO_SCALE[Math.max(0, Math.min(3, intProp(PROP_PHOTO, 1)))];
+        if (Math.abs(f - 1f) < 0.01f) return;
+        Context ctx = v.getContext();
+        android.content.res.Configuration now = ctx.getResources().getConfiguration();
+        android.content.res.Configuration big = new android.content.res.Configuration();
+        big.densityDpi = Math.round(now.densityDpi * f);
+        big.fontScale = now.fontScale / f;
+        android.view.ContextThemeWrapper wrapper = new android.view.ContextThemeWrapper(ctx, ctx.getTheme());
+        wrapper.applyOverrideConfiguration(big);
+        XposedHelpers.setObjectField(v, "mContext", wrapper);
+        XposedBridge.log("[ Obsidian ] DialerKeypadMod: incoming photo x" + f);
+    }
+
+    /**
+     * Chiamata in arrivo: la foto sta nel riquadro incall_data_container (nome e numero sono altrove), quindi basta
+     * ingrandire quel riquadro attorno al centro della foto. Si cerca dall'Activity perche' l'aggancio all'attacco
+     * delle view non scatta su questa schermata.
+     */
+    private static void incomingBox(final android.app.Activity act) {
+        try {
+            int id = act.getResources().getIdentifier("incall_data_container", "id", act.getPackageName());
+            View box = id == 0 ? null : act.findViewById(id);
+            if (box == null || !(box instanceof android.view.ViewGroup) || ((android.view.ViewGroup) box).getChildCount() == 0) return;
+            float f = PHOTO_SCALE[Math.max(0, Math.min(3, intProp(PROP_PHOTO, 1)))];
+            View photo = ((android.view.ViewGroup) box).getChildAt(0);
+            float h = photo.getHeight() > 0 ? photo.getHeight() : 346f * 2;
+            box.setPivotX(box.getWidth() / 2f);
+            box.setPivotY(h / 2f);
+            box.setScaleX(f);
+            box.setScaleY(f);
+            box.setTranslationY(Math.max(0f, (f - 1f) * h / 2f - 100f));
+            if (!"1".equals(box.getTag(0x7f0b0000) == null ? "0" : "1")) {
+                XposedBridge.log("[ Obsidian ] DialerKeypadMod: incoming photo x" + f + " box " + box.getWidth() + "x" + box.getHeight());
+            }
+        } catch (Throwable t) {
+            XposedBridge.log("[ Obsidian ] DialerKeypadMod incomingBox: " + t);
+        }
+    }
+
+    private static boolean isDark(int color) {
+        return ((color >> 16) & 0xFF) < 0x40 && ((color >> 8) & 0xFF) < 0x40 && (color & 0xFF) < 0x40;
+    }
+
+    private static final float[] PHOTO_SCALE = {0.8f, 1f, 1.2f, 1.4f};
 
     /**
      * Foto del contatto in chiamata: e' dentro voice_center_fragment_container, che si ingrandisce (o riduce) attorno al
@@ -884,7 +933,7 @@ public class DialerKeypadMod extends XposedMods {
                             if (!(arg instanceof android.graphics.Paint)) continue;
                             android.graphics.ColorFilter f = ((android.graphics.Paint) arg).getColorFilter();
                             if (f instanceof android.graphics.BlendModeColorFilter
-                                    && (((android.graphics.BlendModeColorFilter) f).getColor() & 0xFFFFFF) == 0x131314) {
+                                    && isDark(((android.graphics.BlendModeColorFilter) f).getColor())) {
                                 iconNext[0] = false;
                                 whiten(p);
                             }
@@ -894,13 +943,25 @@ public class DialerKeypadMod extends XposedMods {
                     Object last = p.args[p.args.length - 1];
                     if (!(last instanceof android.graphics.Paint)) return;
                     android.graphics.Paint paint = (android.graphics.Paint) last;
-                    if (paint.getColor() != 0xFFEE675C || paint.getStyle() != android.graphics.Paint.Style.FILL) return;
+                    if (paint.getStyle() != android.graphics.Paint.Style.FILL) return;
+                    int c = paint.getColor();
+                    if (c != 0xFFEE675C && c != 0xFF5BB974) return;
                     android.graphics.RectF size = bounds(p.args);
-                    if (size == null || Math.abs(size.width() - 152 * dp) > 4 * dp || Math.abs(size.height() - 72 * dp) > 4 * dp) return;
-                    if (!readCardColours()) return;
+                    if (size == null) return;
+                    int to;
+                    if (c == 0xFFEE675C && Math.abs(size.width() - 152 * dp) < 4 * dp && Math.abs(size.height() - 72 * dp) < 4 * dp) {
+                        if (!readCardColours()) return;
+                        to = 0xFF000000 | mAccent;                                   // Chiudi (in chiamata): accento
+                    } else if (Math.abs(size.width() - 88 * dp) < 6 * dp && Math.abs(size.height() - 72 * dp) < 6 * dp) {
+                        if (!readCardColours()) return;
+                        if (c == 0xFF5BB974) to = 0xFF000000 | mAccent;              // Rispondi: accento
+                        else { to = ripple(); if (to == 0) return; }                // Rifiuta: ripple_material_dark
+                    } else {
+                        return;
+                    }
                     p.setObjectExtra("button", paint);
-                    p.setObjectExtra("buttonColor", paint.getColor());
-                    paint.setColor(0xFF000000 | mAccent);
+                    p.setObjectExtra("buttonColor", c);
+                    paint.setColor(to);
                     iconNext[0] = true;
                 } catch (Throwable ignored) {}
             }
@@ -914,7 +975,7 @@ public class DialerKeypadMod extends XposedMods {
         };
         try {
             Class<?> canvas = XposedHelpers.findClass("android.graphics.BaseRecordingCanvas", loader);
-            for (String method : new String[]{"drawRoundRect", "drawBitmap"}) XposedBridge.hookAllMethods(canvas, method, draw);
+            for (String method : new String[]{"drawRoundRect", "drawPath", "drawBitmap"}) XposedBridge.hookAllMethods(canvas, method, draw);
         } catch (Throwable t) {
             XposedBridge.log("[ Obsidian ] DialerKeypadMod call buttons: " + t);
         }
@@ -953,7 +1014,7 @@ public class DialerKeypadMod extends XposedMods {
                         if (pt.getColorFilter() instanceof android.graphics.BlendModeColorFilter) sb.append(" cf=").append(Integer.toHexString(((android.graphics.BlendModeColorFilter) pt.getColorFilter()).getColor()));
                         if (pt.getShader() != null) sb.append(" shader");
                     }
-                    if (mDbgSeen.add(sb.toString())) XposedBridge.log("[ Obsidian ] DialerDbg " + sb);
+                    if (mDbgSeen.add(sb + "|" + (android.os.SystemClock.uptimeMillis() / 8000))) XposedBridge.log("[ Obsidian ] DialerDbg " + sb);
                 } catch (Throwable ignored) {}
             }
         };
@@ -977,22 +1038,64 @@ public class DialerKeypadMod extends XposedMods {
         }
     }
 
+    private static final java.util.WeakHashMap<View, Boolean> sHandled = new java.util.WeakHashMap<>();
+
+    private void onAttached(View v) {
+        try {
+            if (sHandled.containsKey(v)) return;
+            if ("voice_center_fragment_container".equals(idName(v))) { sHandled.put(v, true); photoSize(v); return; }
+            if ("1".equals(prop("persist.obsidian.dial_dbg", "0"))) {
+                String cn = v.getClass().getName(), id0 = idName(v);
+                if (cn.contains("Compose") || id0.startsWith("incall") || id0.contains("contact"))
+                    XposedBridge.log("[ Obsidian ] DialerDbg attach " + cn + " id=" + id0 + " " + v.getWidth() + "x" + v.getHeight());
+            }
+            if ("androidx.compose.ui.platform.ComposeView".equals(v.getClass().getName())) {
+                boolean dataBox = false;
+                Object up = v.getParent();
+                for (int i = 0; i < 4 && up instanceof View; i++) {
+                    if ("incall_data_container".equals(idName((View) up))) dataBox = true;
+                    up = ((View) up).getParent();
+                }
+                if (dataBox) { sHandled.put(v, true); incomingPhoto(v); return; }
+            }
+            if (v.getClass().getName().endsWith(".DialpadKey")) style(v);
+            else if (isFavourites(v)) { if ("1".equals(prop(PROP_FAV_BIG, "0"))) enlarge(v); }   // opzione a se': non dipende dai tasti
+            else if (customised()) stylePanel(v);
+        } catch (Throwable t) {
+            XposedBridge.log("[ Obsidian ] DialerKeypadMod: " + t);
+        }
+    }
+
     @Override
     public void handleLoadPackage(XC_LoadPackage.LoadPackageParam lpparam) throws Throwable {
-        XposedHelpers.findAndHookMethod(View.class, "onAttachedToWindow", new XC_MethodHook() {
+        XC_MethodHook attach = new XC_MethodHook() {
             @Override
             protected void afterHookedMethod(MethodHookParam param) {
-                try {
-                    View v = (View) param.thisObject;
-                    if ("voice_center_fragment_container".equals(idName(v))) { photoSize(v); return; }
-                    if (v.getClass().getName().endsWith(".DialpadKey")) style(v);
-                    else if (isFavourites(v)) { if ("1".equals(prop(PROP_FAV_BIG, "0"))) enlarge(v); }   // opzione a se': non dipende dai tasti
-                    else if (customised()) stylePanel(v);
-                } catch (Throwable t) {
-                    XposedBridge.log("[ Obsidian ] DialerKeypadMod: " + t);
-                }
+                onAttached((View) param.thisObject);
             }
-        });
+        };
+        XposedHelpers.findAndHookMethod(View.class, "onAttachedToWindow", attach);
+        try {   // ART puo' inlinare View.onAttachedToWindow: il riquadro Compose si aggancia anche da qui
+            Class<?> cv = XposedHelpers.findClass("androidx.compose.ui.platform.ComposeView", lpparam.classLoader);
+            Class<?> base = cv.getSuperclass();   // AbstractComposeView (il nome puo' essere cambiato dal compilatore)
+            XposedHelpers.findAndHookMethod(base, "onAttachedToWindow", attach);
+            XposedBridge.log("[ Obsidian ] DialerKeypadMod: compose attach hook on " + base.getName());
+        } catch (Throwable t) {
+            XposedBridge.log("[ Obsidian ] DialerKeypadMod compose attach: " + t);
+        }
+        XC_MethodHook act = new XC_MethodHook() {
+            @Override
+            protected void afterHookedMethod(MethodHookParam param) {
+                final android.app.Activity a = (android.app.Activity) param.thisObject;
+                if (!a.getClass().getName().endsWith("InCallActivity")) return;
+                final View decor = a.getWindow().getDecorView();
+                for (int ms : new int[]{0, 250, 700, 1500}) decor.postDelayed(new Runnable() {
+                    @Override public void run() { incomingBox(a); }
+                }, ms);
+            }
+        };
+        XposedHelpers.findAndHookMethod(android.app.Activity.class, "onResume", act);
+        XposedHelpers.findAndHookMethod(android.app.Activity.class, "onWindowFocusChanged", boolean.class, act);
         fullScreenCall();
         favBorder(lpparam.classLoader);
         cards(lpparam.classLoader);
