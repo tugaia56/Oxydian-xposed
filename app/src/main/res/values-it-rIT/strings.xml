@@ -1561,7 +1561,7 @@
     <string name="dial_full_call_summary">Con il telefono acceso e sbloccato, la chiamata in arrivo apre la schermata intera (Rispondi / Rifiuta) invece della sola notifica in alto (di serie spento).</string>
     <string name="dial_photo_title">Dimensione della foto del contatto (chiamate)</string>
     <string name="dial_photo_normal">Normale</string>
-    <string name="dial_photo_xlarge">Molto grande</string>
+    <string name="dial_photo_xlarge">Grande</string>
     <string name="dial_photo_xxlarge">Enorme</string>
     <string name="dial_photo_giant">Gigante</string>
     <string name="dial_callbtn_title">Colori dei pulsanti di chiamata</string>
