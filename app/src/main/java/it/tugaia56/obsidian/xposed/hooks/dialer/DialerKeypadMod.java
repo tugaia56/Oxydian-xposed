@@ -53,6 +53,17 @@ public class DialerKeypadMod extends XposedMods {
 
     @Override public boolean listensTo(String packageName) { return PKG.equals(packageName); }
 
+    /** Angoli dello schermo: il telefono ne dichiara un raggio, ma su vetri molto curvi (OP10) sembrano piu' grandi. */
+    private static float cornerScale() {
+        try {
+            boolean pure = prop("ro.build.version.oplusrom", "").isEmpty() && prop("ro.build.version.opporom", "").isEmpty();
+            // su Android puro (OP10, vetro curvo) l'angolo reale e' circa una volta e mezza quello dichiarato
+            return Math.max(0.5f, Math.min(3f, Float.parseFloat(prop("persist.obsidian.dial_corner", pure ? "1.5" : "1"))));
+        } catch (Throwable t) {
+            return 1f;
+        }
+    }
+
     private static String prop(String key, String def) {
         try {
             Class<?> sp = Class.forName("android.os.SystemProperties");
@@ -228,7 +239,7 @@ public class DialerKeypadMod extends XposedMods {
                     if (corner == null) return;   // non ancora pronto: al prossimo disegno
                     int id = r.getIdentifier("ripple_material_dark", "color", "android");
                     int line = id != 0 ? r.getColor(id, null) : 0x80000000 | (accent(v.getContext()) & 0xFFFFFF);
-                    BarFrame frame = new BarFrame(accent(v.getContext()), line, corner.getRadius(), r.getDisplayMetrics().density);
+                    BarFrame frame = new BarFrame(accent(v.getContext()), line, corner.getRadius() * cornerScale(), r.getDisplayMetrics().density);
                     frame.setClosed(keypadFrame(v));
                     v.setForeground(frame);
                 }
@@ -506,7 +517,7 @@ public class DialerKeypadMod extends XposedMods {
         android.view.RoundedCorner corner = insets == null ? null : insets.getRoundedCorner(android.view.RoundedCorner.POSITION_BOTTOM_LEFT);
         if (corner == null) return false;
         float half = border.getStrokeWidth() / 2f, raise = 3 * dp;
-        float top = 32 * dp - half, bottom = Math.max(0, corner.getRadius() - raise);
+        float top = 32 * dp - half, bottom = Math.max(0, corner.getRadius() * cornerScale() - raise);
         android.graphics.Path path = new android.graphics.Path();
         path.addRoundRect(new android.graphics.RectF(shape.left + half, shape.top + half, shape.right - half, shape.bottom - raise - half),
                 new float[]{top, top, top, top, bottom, bottom, bottom, bottom}, android.graphics.Path.Direction.CW);
