@@ -1048,7 +1048,13 @@ public class DialerKeypadMod extends XposedMods {
             if ("1".equals(prop("persist.obsidian.dial_dbg", "0"))) {
                 String cn = v.getClass().getName(), id0 = idName(v);
                 if (cn.contains("Compose") || id0.startsWith("incall") || id0.contains("contact"))
-                    XposedBridge.log("[ Obsidian ] DialerDbg attach " + cn + " id=" + id0 + " " + v.getWidth() + "x" + v.getHeight());
+                    {
+                    Object pa = v.getParent();
+                    Object ga = pa instanceof View ? ((View) pa).getParent() : null;
+                    XposedBridge.log("[ Obsidian ] DialerDbg attach " + cn + " id=" + id0 + " " + v.getWidth() + "x" + v.getHeight()
+                            + " parent=" + (pa == null ? "-" : pa.getClass().getSimpleName() + "#" + (pa instanceof View ? ((View) pa).getId() : 0))
+                            + " grand=" + (ga == null ? "-" : ga.getClass().getSimpleName() + ":" + (ga instanceof View ? idName((View) ga) : "")));
+                }
             }
             if ("androidx.compose.ui.platform.ComposeView".equals(v.getClass().getName())) {
                 boolean dataBox = false;

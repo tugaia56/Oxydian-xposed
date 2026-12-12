@@ -142,7 +142,8 @@ public class DialerFragment extends Fragment {
             ObsidianPrefs.putBoolean(PREF_FAV_BIG, favBig.checked);
             applyProps();
         };
-        rows.add(favBig);
+        // su Android puro il Telefono ha un'altra Home (tutto in un solo blocco Compose): ingrandire i Preferiti non e' possibile
+        if (!it.tugaia56.obsidian.ui.PureAndroidFilter.active()) rows.add(favBig);
         SwitchWidgetAdapter.SwitchItem favBorder = new SwitchWidgetAdapter.SwitchItem(
                 getString(R.string.dial_fav_border_title), getString(R.string.dial_fav_border_summary),
                 ObsidianPrefs.getBoolean(PREF_FAV_BORDER, false), null);
@@ -308,7 +309,7 @@ public class DialerFragment extends Fragment {
                 "setprop " + DialerKeypadMod.PROP_PHOTO + " " + (it.tugaia56.obsidian.ui.PureAndroidFilter.active() ? 0 : Math.max(0, Math.min(3, ObsidianPrefs.getInt(PREF_PHOTO, 0)))),
                 "setprop " + DialerKeypadMod.PROP_CALL_BTN + " " + (ObsidianPrefs.getBoolean(PREF_CALL_BTN, false) ? "1" : "0"),
                 "setprop " + DialerKeypadMod.PROP_FULL_CALL + " " + (ObsidianPrefs.getBoolean(PREF_FULL_CALL, false) ? "1" : "0"),
-                "setprop " + DialerKeypadMod.PROP_FAV_BIG + " " + (ObsidianPrefs.getBoolean(PREF_FAV_BIG, false) ? "1" : "0"),
+                "setprop " + DialerKeypadMod.PROP_FAV_BIG + " " + (!it.tugaia56.obsidian.ui.PureAndroidFilter.active() && ObsidianPrefs.getBoolean(PREF_FAV_BIG, false) ? "1" : "0"),
                 "setprop " + DialerKeypadMod.PROP_NUMBER + " " + number,
                 "setprop " + DialerKeypadMod.PROP_FILL + " " + fill,
                 "setprop " + DialerKeypadMod.PROP_FILL_COLOR + " " + fillColor,
