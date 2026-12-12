@@ -163,7 +163,10 @@ public class DialerFragment extends Fragment {
             applyProps();
         };
         rows.add(fullCall);
-        rows.add(new ListWidgetAdapter.ListItem(getString(R.string.dial_photo_title), photoLabel(), this::showPhotoDialog));
+        // su Android puro (RisingOS) il Telefono mostra gia' la foto a tutto schermo: la misura non serve
+        if (!it.tugaia56.obsidian.ui.PureAndroidFilter.active()) {
+            rows.add(new ListWidgetAdapter.ListItem(getString(R.string.dial_photo_title), photoLabel(), this::showPhotoDialog));
+        }
         SwitchWidgetAdapter.SwitchItem callBtn = new SwitchWidgetAdapter.SwitchItem(
                 getString(R.string.dial_callbtn_title), getString(R.string.dial_callbtn_summary),
                 ObsidianPrefs.getBoolean(PREF_CALL_BTN, false), null);
@@ -302,7 +305,7 @@ public class DialerFragment extends Fragment {
                 : String.valueOf(ObsidianPrefs.getInt(PREF_NUM_COLOR, defaultColor()) | 0xFF000000);
         new Thread(() -> Shell.cmd(
                 "setprop " + DialerKeypadMod.PROP_FAV_BORDER + " " + (ObsidianPrefs.getBoolean(PREF_FAV_BORDER, false) ? "1" : "0"),
-                "setprop " + DialerKeypadMod.PROP_PHOTO + " " + Math.max(0, Math.min(3, ObsidianPrefs.getInt(PREF_PHOTO, 0))),
+                "setprop " + DialerKeypadMod.PROP_PHOTO + " " + (it.tugaia56.obsidian.ui.PureAndroidFilter.active() ? 0 : Math.max(0, Math.min(3, ObsidianPrefs.getInt(PREF_PHOTO, 0)))),
                 "setprop " + DialerKeypadMod.PROP_CALL_BTN + " " + (ObsidianPrefs.getBoolean(PREF_CALL_BTN, false) ? "1" : "0"),
                 "setprop " + DialerKeypadMod.PROP_FULL_CALL + " " + (ObsidianPrefs.getBoolean(PREF_FULL_CALL, false) ? "1" : "0"),
                 "setprop " + DialerKeypadMod.PROP_FAV_BIG + " " + (ObsidianPrefs.getBoolean(PREF_FAV_BIG, false) ? "1" : "0"),
