@@ -1560,7 +1560,6 @@
     <string name="dial_full_call_title">Chiamata in arrivo a schermo intero</string>
     <string name="dial_full_call_summary">Con il telefono acceso e sbloccato, la chiamata in arrivo apre la schermata intera (Rispondi / Rifiuta) invece della sola notifica in alto (di serie spento).</string>
     <string name="dial_photo_title">Dimensione della foto del contatto (chiamate)</string>
-    <string name="dial_photo_small">Piccola</string>
     <string name="dial_photo_normal">Normale</string>
     <string name="dial_photo_large">Grande</string>
     <string name="dial_photo_xlarge">Molto grande</string>

@@ -856,7 +856,7 @@ public class DialerKeypadMod extends XposedMods {
      * Va fatto prima che Compose costruisca il contenuto.
      */
     private static void incomingPhoto(View v) {
-        float f = PHOTO_SCALE[Math.max(0, Math.min(5, intProp(PROP_PHOTO, 1)))];
+        float f = PHOTO_SCALE[Math.max(0, Math.min(4, intProp(PROP_PHOTO, 0)))];
         if (Math.abs(f - 1f) < 0.01f) return;
         Context ctx = v.getContext();
         android.content.res.Configuration now = ctx.getResources().getConfiguration();
@@ -879,7 +879,7 @@ public class DialerKeypadMod extends XposedMods {
             int id = act.getResources().getIdentifier("incall_data_container", "id", act.getPackageName());
             View box = id == 0 ? null : act.findViewById(id);
             if (box == null || !(box instanceof android.view.ViewGroup) || ((android.view.ViewGroup) box).getChildCount() == 0) return;
-            float f = PHOTO_SCALE[Math.max(0, Math.min(5, intProp(PROP_PHOTO, 1)))];
+            float f = PHOTO_SCALE[Math.max(0, Math.min(4, intProp(PROP_PHOTO, 0)))];
             View photo = ((android.view.ViewGroup) box).getChildAt(0);
             float h = photo.getHeight() > 0 ? photo.getHeight() : 346f * 2;
             box.setPivotX(box.getWidth() / 2f);
@@ -900,14 +900,14 @@ public class DialerKeypadMod extends XposedMods {
         return ((color >> 16) & 0xFF) < 0x40 && ((color >> 8) & 0xFF) < 0x40 && (color & 0xFF) < 0x40;
     }
 
-    private static final float[] PHOTO_SCALE = {0.8f, 1f, 1.2f, 1.4f, 1.58f, 2.0f};
+    private static final float[] PHOTO_SCALE = {1f, 1.2f, 1.4f, 1.58f, 2.0f};
 
     /**
      * Foto del contatto in chiamata: e' dentro voice_center_fragment_container, che si ingrandisce (o riduce) attorno al
      * centro della foto; da una certa misura in su si abbassa un poco per non coprire il numero.
      */
     private static void photoSize(View v) {
-        int level = Math.max(0, Math.min(5, intProp(PROP_PHOTO, 1)));
+        int level = Math.max(0, Math.min(4, intProp(PROP_PHOTO, 0)));
         float scale = PHOTO_SCALE[level];
         float dp = v.getResources().getDisplayMetrics().density;
         v.setPivotX(v.getWidth() > 0 ? v.getWidth() / 2f : 180 * dp);
