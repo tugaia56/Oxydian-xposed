@@ -40,6 +40,8 @@ public class DialerKeypadMod extends XposedMods {
 
     /** "1": la chiamata in arrivo apre subito la schermata intera anche con il telefono in uso (di serie spento). */
     public static final String PROP_FULL_CALL = "persist.obsidian.dial_fullcall";
+    public static final String PROP_PHOTO = "persist.obsidian.dial_photo";               // foto del contatto in chiamata: "0" piccola, "1" normale, "2" grande, "3" molto grande
+    public static final String PROP_CALL_BTN = "persist.obsidian.dial_callbtn";         // "1" colori dei pulsanti della chiamata (di serie spento)
 
     private static final String ORIGINAL = "oxy_dial_original_bg";
     private static final String ORIGINAL_TEXT = "oxy_dial_original_text";
@@ -848,6 +850,133 @@ public class DialerKeypadMod extends XposedMods {
         XposedBridge.hookAllMethods(android.app.Service.class, "startForeground", h);   // la chiamata in arrivo e' un servizio in primo piano
     }
 
+    private static final float[] PHOTO_SCALE = {0.8f, 1f, 1.3f, 1.6f};
+
+    /**
+     * Foto del contatto in chiamata: e' dentro voice_center_fragment_container, che si ingrandisce (o riduce) attorno al
+     * centro della foto; da una certa misura in su si abbassa un poco per non coprire il numero.
+     */
+    private static void photoSize(View v) {
+        int level = Math.max(0, Math.min(3, intProp(PROP_PHOTO, 1)));
+        float scale = PHOTO_SCALE[level];
+        float dp = v.getResources().getDisplayMetrics().density;
+        v.setPivotX(v.getWidth() > 0 ? v.getWidth() / 2f : 180 * dp);
+        v.setPivotY(92 * dp);
+        v.setScaleX(scale);
+        v.setScaleY(scale);
+        v.setTranslationY(Math.max(0f, 67.5f * scale - 82f) * dp);
+    }
+
+    /**
+     * Pulsanti della chiamata: il rosso di "Chiudi" diventa accento con la cornetta bianca. (Rifiuta/Rispondi della
+     * chiamata in arrivo: da misurare con una chiamata vera.)
+     */
+    private void callButtons(ClassLoader loader) {
+        final float dp = Resources.getSystem().getDisplayMetrics().density;
+        final boolean[] iconNext = new boolean[1];
+        XC_MethodHook draw = new XC_MethodHook() {
+            @Override protected void beforeHookedMethod(MethodHookParam p) {
+                try {
+                    if (!"1".equals(prop(PROP_CALL_BTN, "0"))) return;
+                    if ("drawBitmap".equals(p.method.getName())) {
+                        if (!iconNext[0]) return;
+                        for (Object arg : p.args) {
+                            if (!(arg instanceof android.graphics.Paint)) continue;
+                            android.graphics.ColorFilter f = ((android.graphics.Paint) arg).getColorFilter();
+                            if (f instanceof android.graphics.BlendModeColorFilter
+                                    && (((android.graphics.BlendModeColorFilter) f).getColor() & 0xFFFFFF) == 0x131314) {
+                                iconNext[0] = false;
+                                whiten(p);
+                            }
+                        }
+                        return;
+                    }
+                    Object last = p.args[p.args.length - 1];
+                    if (!(last instanceof android.graphics.Paint)) return;
+                    android.graphics.Paint paint = (android.graphics.Paint) last;
+                    if (paint.getColor() != 0xFFEE675C || paint.getStyle() != android.graphics.Paint.Style.FILL) return;
+                    android.graphics.RectF size = bounds(p.args);
+                    if (size == null || Math.abs(size.width() - 152 * dp) > 4 * dp || Math.abs(size.height() - 72 * dp) > 4 * dp) return;
+                    if (!readCardColours()) return;
+                    p.setObjectExtra("button", paint);
+                    p.setObjectExtra("buttonColor", paint.getColor());
+                    paint.setColor(0xFF000000 | mAccent);
+                    iconNext[0] = true;
+                } catch (Throwable ignored) {}
+            }
+
+            @Override protected void afterHookedMethod(MethodHookParam p) {
+                Object button = p.getObjectExtra("button");
+                if (button != null) ((android.graphics.Paint) button).setColor((Integer) p.getObjectExtra("buttonColor"));
+                Object icon = p.getObjectExtra("icon");
+                if (icon != null) ((android.graphics.Paint) icon).setColorFilter((android.graphics.ColorFilter) p.getObjectExtra("iconFilter"));
+            }
+        };
+        try {
+            Class<?> canvas = XposedHelpers.findClass("android.graphics.BaseRecordingCanvas", loader);
+            for (String method : new String[]{"drawRoundRect", "drawBitmap"}) XposedBridge.hookAllMethods(canvas, method, draw);
+        } catch (Throwable t) {
+            XposedBridge.log("[ Obsidian ] DialerKeypadMod call buttons: " + t);
+        }
+    }
+
+    // --- DIAGNOSTICA TEMPORANEA (persist.obsidian.dial_dbg=1): elenca i disegni grandi della schermata di chiamata ---
+    private final java.util.Set<String> mDbgSeen = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    private void dbgDraw(ClassLoader loader) {
+        if (!"1".equals(prop("persist.obsidian.dial_dbg", "0"))) return;   // si aggancia solo se acceso prima di aprire il Telefono
+        final float dp = Resources.getSystem().getDisplayMetrics().density;
+        XC_MethodHook h = new XC_MethodHook() {
+            @Override protected void beforeHookedMethod(MethodHookParam p) {
+                try {
+                    if (!"1".equals(prop("persist.obsidian.dial_dbg", "0")) || mDbgSeen.size() > 600) return;
+                    String m = p.method.getName();
+                    StringBuilder sb = new StringBuilder(m);
+                    android.graphics.RectF r = null;
+                    if ("drawBitmap".equals(m)) {
+                        for (Object a : p.args) if (a instanceof android.graphics.Bitmap) sb.append(" bmp=").append(((android.graphics.Bitmap) a).getWidth()).append("x").append(((android.graphics.Bitmap) a).getHeight());
+                        for (Object a : p.args) if (a instanceof android.graphics.RectF) r = (android.graphics.RectF) a;
+                    } else if ("drawCircle".equals(m)) {
+                        float rad = (Float) p.args[2] / dp;
+                        sb.append(" r=").append(Math.round(rad * 10) / 10f).append(" c=").append(Math.round((Float) p.args[0] / dp)).append(",").append(Math.round((Float) p.args[1] / dp));
+                        if (rad < 12) return;
+                    } else {
+                        r = bounds(p.args);
+                    }
+                    if (r != null) {
+                        sb.append(" ").append(Math.round(r.width() / dp)).append("x").append(Math.round(r.height() / dp)).append("dp @").append(Math.round(r.left / dp)).append(",").append(Math.round(r.top / dp));
+                        if (r.width() < 24 * dp && r.height() < 24 * dp && !"drawBitmap".equals(m)) return;
+                    }
+                    for (Object a : p.args) if (a instanceof android.graphics.Paint) {
+                        android.graphics.Paint pt = (android.graphics.Paint) a;
+                        sb.append(" col=").append(Integer.toHexString(pt.getColor())).append(" st=").append(pt.getStyle());
+                        if (pt.getColorFilter() instanceof android.graphics.BlendModeColorFilter) sb.append(" cf=").append(Integer.toHexString(((android.graphics.BlendModeColorFilter) pt.getColorFilter()).getColor()));
+                        if (pt.getShader() != null) sb.append(" shader");
+                    }
+                    if (mDbgSeen.add(sb.toString())) XposedBridge.log("[ Obsidian ] DialerDbg " + sb);
+                } catch (Throwable ignored) {}
+            }
+        };
+        try {
+            Class<?> canvas = XposedHelpers.findClass("android.graphics.BaseRecordingCanvas", loader);
+            java.util.Set<String> names = new java.util.TreeSet<>();
+            for (java.lang.reflect.Method m : canvas.getDeclaredMethods()) {
+                String nm = m.getName();
+                if ((nm.startsWith("draw") || nm.startsWith("clip")) && !nm.equals("drawText") && !nm.equals("drawTextRun")) names.add(nm);
+            }
+            for (java.lang.reflect.Method m : canvas.getSuperclass().getDeclaredMethods()) {
+                String nm = m.getName();
+                if ((nm.startsWith("draw") || nm.startsWith("clip")) && !nm.equals("drawText") && !nm.equals("drawTextRun")) names.add(nm);
+            }
+            XposedBridge.log("[ Obsidian ] DialerDbg methods " + names);
+            for (String method : names) {
+                try { XposedBridge.hookAllMethods(canvas, method, h); } catch (Throwable ignored) {}
+            }
+        } catch (Throwable t) {
+            XposedBridge.log("[ Obsidian ] DialerKeypadMod dbg: " + t);
+        }
+    }
+
     @Override
     public void handleLoadPackage(XC_LoadPackage.LoadPackageParam lpparam) throws Throwable {
         XposedHelpers.findAndHookMethod(View.class, "onAttachedToWindow", new XC_MethodHook() {
@@ -855,6 +984,7 @@ public class DialerKeypadMod extends XposedMods {
             protected void afterHookedMethod(MethodHookParam param) {
                 try {
                     View v = (View) param.thisObject;
+                    if ("voice_center_fragment_container".equals(idName(v))) { photoSize(v); return; }
                     if (v.getClass().getName().endsWith(".DialpadKey")) style(v);
                     else if (isFavourites(v)) { if ("1".equals(prop(PROP_FAV_BIG, "0"))) enlarge(v); }   // opzione a se': non dipende dai tasti
                     else if (customised()) stylePanel(v);
@@ -868,6 +998,8 @@ public class DialerKeypadMod extends XposedMods {
         cards(lpparam.classLoader);
         inCallButtons(lpparam.classLoader);
         pinkCalls(lpparam.classLoader);
+        callButtons(lpparam.classLoader);
+        dbgDraw(lpparam.classLoader);
         badges(lpparam.classLoader);
         XposedBridge.log("[ Obsidian ] DialerKeypadMod: hooks installed in " + PKG);
     }

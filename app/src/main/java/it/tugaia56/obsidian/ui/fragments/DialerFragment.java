@@ -46,6 +46,8 @@ public class DialerFragment extends Fragment {
     private static final String PREF_BORDER_ON = "dial_key_border_on";
     private static final String PREF_FAV_BIG = "dial_fav_big";
     private static final String PREF_FULL_CALL = "dial_full_call";
+    private static final String PREF_PHOTO = "dial_call_photo";               // 0 piccola, 1 normale, 2 grande, 3 molto grande
+    private static final String PREF_CALL_BTN = "dial_call_buttons";
     private static final String PREF_FAV_BORDER = "dial_fav_border";
     private static final String PREF_BORDER_W = "dial_key_border_width";     // mezzi dp, 1..8
     private static final String PREF_BORDER_MODE = "dial_key_border_mode";   // 0 accento, 1 colore scelto
@@ -161,6 +163,15 @@ public class DialerFragment extends Fragment {
             applyProps();
         };
         rows.add(fullCall);
+        rows.add(new ListWidgetAdapter.ListItem(getString(R.string.dial_photo_title), photoLabel(), this::showPhotoDialog));
+        SwitchWidgetAdapter.SwitchItem callBtn = new SwitchWidgetAdapter.SwitchItem(
+                getString(R.string.dial_callbtn_title), getString(R.string.dial_callbtn_summary),
+                ObsidianPrefs.getBoolean(PREF_CALL_BTN, false), null);
+        callBtn.onChanged = () -> {
+            ObsidianPrefs.putBoolean(PREF_CALL_BTN, callBtn.checked);
+            applyProps();
+        };
+        rows.add(callBtn);
         GroupUtils.addGroup(chain, rows);
 
         android.os.Parcelable state = mRv.getLayoutManager() != null
@@ -174,6 +185,29 @@ public class DialerFragment extends Fragment {
         if (m == 1) return getString(R.string.msg_border_accent);
         if (m == 2) return String.format("#%08X", ObsidianPrefs.getInt(PREF_FILL_COLOR, defaultColor()));
         return getString(R.string.msg_in_original);
+    }
+
+    private String[] photoEntries() {
+        return new String[]{getString(R.string.dial_photo_small), getString(R.string.dial_photo_normal),
+                getString(R.string.dial_photo_large), getString(R.string.dial_photo_xlarge)};
+    }
+
+    private String photoLabel() {
+        return photoEntries()[Math.max(0, Math.min(3, ObsidianPrefs.getInt(PREF_PHOTO, 1)))];
+    }
+
+    private void showPhotoDialog() {
+        final int[] sel = {Math.max(0, Math.min(3, ObsidianPrefs.getInt(PREF_PHOTO, 1)))};
+        ObsidianTheme.themeDialog(new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.dial_photo_title)
+                .setSingleChoiceItems(photoEntries(), sel[0], (d, which) -> sel[0] = which)
+                .setPositiveButton(R.string.apply, (d, w) -> {
+                    ObsidianPrefs.putInt(PREF_PHOTO, sel[0]);
+                    applyProps();
+                    rebuild();
+                })
+                .setNegativeButton(R.string.close, null)
+                .show());
     }
 
     private String numberLabel() {
@@ -268,6 +302,8 @@ public class DialerFragment extends Fragment {
                 : String.valueOf(ObsidianPrefs.getInt(PREF_NUM_COLOR, defaultColor()) | 0xFF000000);
         new Thread(() -> Shell.cmd(
                 "setprop " + DialerKeypadMod.PROP_FAV_BORDER + " " + (ObsidianPrefs.getBoolean(PREF_FAV_BORDER, false) ? "1" : "0"),
+                "setprop " + DialerKeypadMod.PROP_PHOTO + " " + Math.max(0, Math.min(3, ObsidianPrefs.getInt(PREF_PHOTO, 1))),
+                "setprop " + DialerKeypadMod.PROP_CALL_BTN + " " + (ObsidianPrefs.getBoolean(PREF_CALL_BTN, false) ? "1" : "0"),
                 "setprop " + DialerKeypadMod.PROP_FULL_CALL + " " + (ObsidianPrefs.getBoolean(PREF_FULL_CALL, false) ? "1" : "0"),
                 "setprop " + DialerKeypadMod.PROP_FAV_BIG + " " + (ObsidianPrefs.getBoolean(PREF_FAV_BIG, false) ? "1" : "0"),
                 "setprop " + DialerKeypadMod.PROP_NUMBER + " " + number,
