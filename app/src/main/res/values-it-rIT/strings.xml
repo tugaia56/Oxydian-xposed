@@ -389,6 +389,8 @@
     <string name="power_menu_pill_section">Pillolone</string>
     <string name="power_menu_icons_color_title">Colore icone Riavvia/Spegni</string>
     <string name="power_menu_icons_color_summary">Colora le due icone</string>
+    <string name="power_menu_texts_accent_title">Testi Riavvia/Spegni in accento</string>
+    <string name="power_menu_texts_accent_summary">Colore accento pieno sulle due scritte</string>
     <string name="power_menu_gradient_color_title">Colore Riavvia/Spegni</string>
     <string name="power_menu_gradient_split_title">Colori separati</string>
     <string name="power_menu_handler_color_title">Sfondo Pallino</string>

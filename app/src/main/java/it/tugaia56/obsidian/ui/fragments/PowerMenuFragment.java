@@ -102,6 +102,7 @@ public class PowerMenuFragment extends Fragment {
     private static final String PREF_HANDLER_BORDER_CUSTOM_COLOR = "power_menu_handler_border_custom_color";
     private static final int DIALOG_HANDLER_BORDER_CUSTOM_COLOR = PREF_HANDLER_BORDER_CUSTOM_COLOR.hashCode();
     private static final String PREF_ICONS = "power_menu_icons_color";
+    private static final String PREF_TEXTS_ACCENT = "power_menu_texts_accent";
     private static final String PREF_ICONS_USE_ACCENT = "power_menu_icons_use_accent";
     private static final String PREF_ICONS_CUSTOM_COLOR = "power_menu_icons_custom_color";
     private static final int DIALOG_ICONS_CUSTOM_COLOR = PREF_ICONS_CUSTOM_COLOR.hashCode();
@@ -561,6 +562,14 @@ public class PowerMenuFragment extends Fragment {
             }
         };
 
+        // Testi "Riavvia" / "Spegni" in accento pieno (richiesta 2026-12-12)
+        SwitchWidgetAdapter.SwitchItem textsItem = new SwitchWidgetAdapter.SwitchItem(
+                getString(R.string.power_menu_texts_accent_title),
+                getString(R.string.power_menu_texts_accent_summary),
+                ObsidianPrefs.getBoolean(PREF_TEXTS_ACCENT, false),
+                null);
+        textsItem.onChanged = () -> ObsidianPrefs.putBoolean(PREF_TEXTS_ACCENT, textsItem.checked);
+
         List<RecyclerView.Adapter<?>> sections = new java.util.ArrayList<>();
 
         // ── Menù Power: autenticazione, SOS — tutto quello che NON riguarda il pillolone
@@ -611,14 +620,14 @@ public class PowerMenuFragment extends Fragment {
         // Pillolone, un'unica card continua, una riga sola ciascuno. ─────────────────────────
         sections.add(new SectionTitleAdapter(List.of(getString(R.string.power_menu_pill_section))));
         if (bgIsPhoto) {
-            GroupUtils.addGroup(sections, List.of(gradientSwitch, iconsItem, handlerSwitch, handlerBorderItem, bgItem));
+            GroupUtils.addGroup(sections, List.of(gradientSwitch, iconsItem, textsItem, handlerSwitch, handlerBorderItem, bgItem));
             if (mBgExpanded) {
                 GroupUtils.addGroup(sections, List.of(bgZoomItem));
                 sections.add(new PillBgPreviewAdapter());
             }
             GroupUtils.addGroup(sections, List.of(borderItem));
         } else {
-            GroupUtils.addGroup(sections, List.of(gradientSwitch, iconsItem, handlerSwitch, handlerBorderItem, bgItem, borderItem));
+            GroupUtils.addGroup(sections, List.of(gradientSwitch, iconsItem, textsItem, handlerSwitch, handlerBorderItem, bgItem, borderItem));
         }
 
         // Preserva la posizione di scroll — senza questo, tornare dal picker foto/preset (che ora

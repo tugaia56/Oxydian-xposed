@@ -3,6 +3,7 @@ package it.tugaia56.obsidian.xposed.hooks.systemui;
 import static it.tugaia56.obsidian.xposed.bridge.XposedBridge.hookAllConstructors;
 import static it.tugaia56.obsidian.xposed.bridge.XposedBridge.hookAllMethods;
 import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.callMethod;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.getFloatField;
 import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.getObjectField;
 import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.setBooleanField;
 import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.setFloatField;
@@ -87,6 +88,7 @@ public class MiscMods extends XposedMods {
     private int     mPowerMenuGradientShutdownColor = 0xFFEB3B2F; // default = rosso stock
     private String  mPowerMenuBgMode = "stock";
     private boolean mPowerMenuIconsOn = false, mPowerMenuIconsUseAccent = true;
+    private boolean mPowerMenuTextsAccent = false;
     private int     mPowerMenuIconsColor = it.tugaia56.obsidian.xposed.utils.AccentUtil.themeAccent(0xFF908DFF);
     private int     mPowerMenuBgCustomColor = it.tugaia56.obsidian.xposed.utils.AccentUtil.themeAccent(0xFF908DFF);
     private boolean mPowerMenuBorderEnabled = false;
@@ -169,6 +171,7 @@ public class MiscMods extends XposedMods {
         mPowerMenuGradientShutdownColor = Xprefs.getInt("power_menu_gradient_shutdown_color", 0xFFEB3B2F);
         mPowerMenuBgMode = Xprefs.getString("power_menu_bg_mode", "stock");
         mPowerMenuIconsOn = Xprefs.getBoolean("power_menu_icons_color", false);
+        mPowerMenuTextsAccent = Xprefs.getBoolean("power_menu_texts_accent", false);
         mPowerMenuIconsUseAccent = Xprefs.getBoolean("power_menu_icons_use_accent", true);
         mPowerMenuIconsColor = Xprefs.getInt("power_menu_icons_custom_color", it.tugaia56.obsidian.xposed.utils.AccentUtil.themeAccent(0xFF908DFF));
         mPowerMenuBgCustomColor = Xprefs.getInt("power_menu_bg_custom_color", it.tugaia56.obsidian.xposed.utils.AccentUtil.themeAccent(0xFF908DFF));
@@ -328,11 +331,13 @@ public class MiscMods extends XposedMods {
                 // (forced transparent in "image" mode via the getColor hook below) and behind
                 // the icons/text OOS draws afterwards — a real background, not an overlay.
                 @Override protected void beforeHookedMethod(MethodHookParam p) {
+                    try { textsAccentBefore(p); } catch (Throwable ignored) {}
                     try { applyBarAlpha(p.thisObject); } catch (Throwable ignored) {}
                     try { applyHandlerColor(p.thisObject); } catch (Throwable ignored) {}
                     try { drawPillBackgroundImage((Canvas) p.args[0], p.thisObject); } catch (Throwable ignored) {}
                 }
                 @Override protected void afterHookedMethod(MethodHookParam p) {
+                    try { textsAccentAfter(p); } catch (Throwable ignored) {}
                     try { drawPillBorder((Canvas) p.args[0], p.thisObject); } catch (Throwable ignored) {}
                     try { drawHandlerImage((Canvas) p.args[0], p.thisObject); } catch (Throwable ignored) {}
                     try { drawHandlerBorder((Canvas) p.args[0], p.thisObject); } catch (Throwable ignored) {}
@@ -608,6 +613,29 @@ public class MiscMods extends XposedMods {
 
     private int advRebootBorderColor() {
         return mAdvRebootBorderUseAccent ? sharedAccentColor() : mAdvRebootBorderCustomColor;
+    }
+
+    /** Testi "Riavvia"/"Spegni" sul pillolone: OOS li disegna con mTextOnBarPaint (bianco) e ne mette l'alpha a
+     *  mRebootTextAlpha/mShutdownTextAlpha x 255 / 2, cioe' al massimo meta' opacita'. Qui il colore diventa l'accento e i due
+     *  valori vengono raddoppiati solo durante il disegno (poi rimessi come erano: l'animazione li riscrive da sola),
+     *  cosi' a fine animazione l'alpha e' 255 = accento pieno. */
+    private void textsAccentBefore(XC_MethodHook.MethodHookParam p) {
+        if (!mPowerMenuTextsAccent) return;
+        Object v = p.thisObject;
+        float r = getFloatField(v, "mRebootTextAlpha"), s = getFloatField(v, "mShutdownTextAlpha");
+        p.setObjectExtra("oxy_txt", new float[]{r, s});
+        setFloatField(v, "mRebootTextAlpha", Math.min(2f, r * 2f));
+        setFloatField(v, "mShutdownTextAlpha", Math.min(2f, s * 2f));
+        Object paint = getObjectField(v, "mTextOnBarPaint");
+        if (paint instanceof Paint) ((Paint) paint).setColor(sharedAccentColor() | 0xFF000000);
+    }
+
+    private void textsAccentAfter(XC_MethodHook.MethodHookParam p) {
+        Object o = p.getObjectExtra("oxy_txt");
+        if (!(o instanceof float[])) return;
+        float[] a = (float[]) o;
+        setFloatField(p.thisObject, "mRebootTextAlpha", a[0]);
+        setFloatField(p.thisObject, "mShutdownTextAlpha", a[1]);
     }
 
     /** Colore delle icone Riavvia/Spegni: sono animazioni Lottie, si colorano con un filtro sull'intera vista. */
