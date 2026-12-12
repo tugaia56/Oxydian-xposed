@@ -46,7 +46,7 @@ public class DialerFragment extends Fragment {
     private static final String PREF_BORDER_ON = "dial_key_border_on";
     private static final String PREF_FAV_BIG = "dial_fav_big";
     private static final String PREF_FULL_CALL = "dial_full_call";
-    private static final String PREF_PHOTO = "dial_call_photo2";               // 0 normale, 1 grande, 2 molto grande, 3 enorme, 4 gigante
+    private static final String PREF_PHOTO = "dial_call_photo3";               // 0 normale, 1 molto grande, 2 enorme, 3 gigante
     private static final String PREF_CALL_BTN = "dial_call_buttons";
     private static final String PREF_FAV_BORDER = "dial_fav_border";
     private static final String PREF_BORDER_W = "dial_key_border_width";     // mezzi dp, 1..8
@@ -189,15 +189,15 @@ public class DialerFragment extends Fragment {
 
     private String[] photoEntries() {
         return new String[]{getString(R.string.dial_photo_normal),
-                getString(R.string.dial_photo_large), getString(R.string.dial_photo_xlarge), getString(R.string.dial_photo_xxlarge), getString(R.string.dial_photo_giant)};
+                getString(R.string.dial_photo_xlarge), getString(R.string.dial_photo_xxlarge), getString(R.string.dial_photo_giant)};
     }
 
     private String photoLabel() {
-        return photoEntries()[Math.max(0, Math.min(4, ObsidianPrefs.getInt(PREF_PHOTO, 0)))];
+        return photoEntries()[Math.max(0, Math.min(3, ObsidianPrefs.getInt(PREF_PHOTO, 0)))];
     }
 
     private void showPhotoDialog() {
-        final int[] sel = {Math.max(0, Math.min(4, ObsidianPrefs.getInt(PREF_PHOTO, 0)))};
+        final int[] sel = {Math.max(0, Math.min(3, ObsidianPrefs.getInt(PREF_PHOTO, 0)))};
         ObsidianTheme.themeDialog(new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.dial_photo_title)
                 .setSingleChoiceItems(photoEntries(), sel[0], (d, which) -> sel[0] = which)
@@ -302,7 +302,7 @@ public class DialerFragment extends Fragment {
                 : String.valueOf(ObsidianPrefs.getInt(PREF_NUM_COLOR, defaultColor()) | 0xFF000000);
         new Thread(() -> Shell.cmd(
                 "setprop " + DialerKeypadMod.PROP_FAV_BORDER + " " + (ObsidianPrefs.getBoolean(PREF_FAV_BORDER, false) ? "1" : "0"),
-                "setprop " + DialerKeypadMod.PROP_PHOTO + " " + Math.max(0, Math.min(4, ObsidianPrefs.getInt(PREF_PHOTO, 0))),
+                "setprop " + DialerKeypadMod.PROP_PHOTO + " " + Math.max(0, Math.min(3, ObsidianPrefs.getInt(PREF_PHOTO, 0))),
                 "setprop " + DialerKeypadMod.PROP_CALL_BTN + " " + (ObsidianPrefs.getBoolean(PREF_CALL_BTN, false) ? "1" : "0"),
                 "setprop " + DialerKeypadMod.PROP_FULL_CALL + " " + (ObsidianPrefs.getBoolean(PREF_FULL_CALL, false) ? "1" : "0"),
                 "setprop " + DialerKeypadMod.PROP_FAV_BIG + " " + (ObsidianPrefs.getBoolean(PREF_FAV_BIG, false) ? "1" : "0"),

@@ -1593,7 +1593,6 @@
     <string name="dial_full_call_summary">When the phone is on and unlocked, an incoming call opens the full call screen (Answer / Decline) instead of only a notification at the top (off by default).</string>
     <string name="dial_photo_title">Contact photo size (calls)</string>
     <string name="dial_photo_normal">Normal</string>
-    <string name="dial_photo_large">Large</string>
     <string name="dial_photo_xlarge">Very large</string>
     <string name="dial_photo_xxlarge">Huge</string>
     <string name="dial_photo_giant">Giant</string>
