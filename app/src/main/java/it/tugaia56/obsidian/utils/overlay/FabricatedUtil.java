@@ -176,7 +176,16 @@ public class FabricatedUtil {
     private static final String BOOT_SCRIPT =
             "MODDIR=${0%/*}\n"
           + "while [ \"$(getprop sys.boot_completed | tr -d '\\r')\" != \"1\" ]; do sleep 1; done\n"
-          + "sleep 5\n"
+            // Ogni overlay ricreato fa ridisegnare SystemUI: fatto durante il PIN la schermata si blocca.
+            // Si aspetta lo sblocco (ce_available), poi che il telefono si calmi (al massimo 2 minuti).
+          + "until [ \"$(getprop sys.user.0.ce_available)\" = \"true\" ]; do sleep 2; done\n"
+          + "sleep 60\n"
+          + "i=0\n"
+          + "while [ $i -lt 24 ]; do\n"
+          + "  l=$(cut -d' ' -f1 /proc/loadavg)\n"
+          + "  [ \"${l%%.*}\" -lt 10 ] 2>/dev/null && break\n"
+          + "  sleep 5; i=$((i+1))\n"
+          + "done\n"
           + "OVL=$(cmd overlay list)\n"
           + "FAB=\"\"\n"
           + "while IFS= read -r line; do\n"

@@ -40,9 +40,11 @@ public class BootReceiver extends BroadcastReceiver {
         new Thread(BootReceiver::removeOldRecentsOverlays).start();
 
         // DST ACCENT/BACKGROUND overlays (target: android) — OOS ThemeManager resets
-        // them after boot, so we wait 15s to re-apply after ThemeManager finishes.
+        // them after boot, so we re-apply later. Non subito: subito dopo il PIN il telefono e' carico
+        // e ogni overlay fa ridisegnare SystemUI (schermata bloccata). Prima passa service.sh del modulo
+        // (dopo circa 1-3 minuti), qui si rifa' solo quello che manca ancora.
         new Thread(() -> {
-            try { Thread.sleep(15000); } catch (InterruptedException ignored) {}
+            try { Thread.sleep(200000); } catch (InterruptedException ignored) {}
             DstFabricatedUtil.reapplyAll(null, true);
         }).start();
     }

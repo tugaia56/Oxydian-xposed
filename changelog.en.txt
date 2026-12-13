@@ -7,6 +7,7 @@ Added:
 - Power menu (OxygenOS): option to draw the Restart/Power off labels in solid accent
 - Status bar clock: one tap opens the stopwatch, two taps the timer, both can be on together
 - Nova Launcher: the long-press icon menu and the “Edit shortcut” window get the theme background and an accent border (tick Nova in LSPosed for Oxydian)
+- At boot the module colours are loaded after the PIN, once the phone is calmer: the PIN screen no longer freezes because of this
 Changed:
 - Lighter phone boot
 - Clock chip: drawn around the text, exact width, border width in 0.5 dp steps
