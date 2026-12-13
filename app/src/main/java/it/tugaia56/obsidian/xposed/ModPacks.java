@@ -189,6 +189,9 @@ public class ModPacks {
         if (it.tugaia56.obsidian.xposed.hooks.morphe.NexAlloyAppItalianMod.PKG.equals(packageName)) {
             mods.add(it.tugaia56.obsidian.xposed.hooks.morphe.NexAlloyAppItalianMod.class);   // NexAlloy: nomi e descrizioni delle patch in italiano
         }
+        if (it.tugaia56.obsidian.xposed.hooks.nova.NovaMod.PKG.equals(packageName)) {
+            mods.add(it.tugaia56.obsidian.xposed.hooks.nova.NovaMod.class);   // Nova Launcher: menu dell'icona premuta con sfondo del tema e bordo accento
+        }
         if (it.tugaia56.obsidian.xposed.hooks.sdmaid.SdMaidMod.PKG.equals(packageName)) {
             mods.add(it.tugaia56.obsidian.xposed.hooks.sdmaid.SdMaidMod.class);   // SD Maid SE: bordo accento a card e barra in basso
         }

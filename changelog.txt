@@ -6,6 +6,7 @@ Aggiunto:
 - Pulsante «Cancella tutte» le notifiche: nuovo stile Bordo accento
 - Menù di spegnimento (OxygenOS): opzione per le scritte Riavvia/Spegni in accento pieno
 - Orologio della barra di stato: un tocco apre il cronometro, due tocchi il timer, anche insieme
+- Nova Launcher: menu dell'icona premuta e finestra «Modifica collegamento» con sfondo del tema e bordo accento (spunta Nova in LSPosed per Oxydian)
 Aggiornato:
 - Avvio del telefono più leggero
 - Chip dell'orologio: stretto sul testo, larghezza esatta, spessore del bordo a passi di 0,5 dp
