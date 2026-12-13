@@ -1,2 +1,17 @@
+Added:
+- Which file to download: Oxydian-OxygenOS-release-1.1.17.apk is for OnePlus phones with OxygenOS / ColorOS. Oxydian-Android-release-1.1.17.apk is for pure Android ROMs (RisingOS, crDroid...). It needs LSPosed with API 102 (2.2.1 or newer)
+- ColorOS 17 (Android 17) on OnePlus: lock screen clock, weather and widgets, status bar, battery bar, quick settings, volume panel, PIN keys, Recents screen and custom battery icon
+- The module gradient border now also on Settings cards and search, quick settings tiles and bars, folders, lock screen widgets, clock chips, PIN key rings, Contacts, Phone and other apps
+- Google Phone: contact photo size during calls, full screen incoming call, accent End call button, bigger Favourites photos with a border, corner radius of the bottom frame
+- “Clear all” notifications button: new Accent border style
+- Power menu (OxygenOS): option to draw the Restart/Power off labels in solid accent
+- Status bar clock: one tap opens the stopwatch, two taps the timer, both can be on together
 Changed:
-- SD Maid SE: the round button while scanning, the Delete button and the pink text use the accent; bottom bar with border; result panel with background and border like the cards; size chip in accent; off switches with accent border and transparent track
+- Lighter phone boot
+- Clock chip: drawn around the text, exact width, border width in 0.5 dp steps
+- “Hide clock” is now in the Clock style page
+- Volume buttons: colour and shape are independent, circle shape, choice for the gear button
+- The switch style now also applies to Mobile network and Launcher settings
+- Messages: theme background, accent border on the message bar and on the chat theme page
+- SD Maid SE: buttons, bottom bar, result panel and switches follow the theme
+- Animated clock on the lock screen and AOD: uses less power
