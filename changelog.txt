@@ -1,0 +1,2 @@
+Aggiornato:
+- SD Maid SE: il pulsante tondo in scansione, il pulsante Elimina e il testo rosa prendono l accento; barra in basso con bordo; pannello del risultato con sfondo e bordo come le card; chip della quantita in accento; interruttori spenti con bordo accento e fondo trasparente

@@ -1,0 +1,2 @@
+Changed:
+- SD Maid SE: the round button while scanning, the Delete button and the pink text use the accent; bottom bar with border; result panel with background and border like the cards; size chip in accent; off switches with accent border and transparent track

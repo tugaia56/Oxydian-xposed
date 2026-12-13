@@ -16,7 +16,7 @@ import it.tugaia56.obsidian.xposed.XposedMods;
  * SD Maid SE con lo stile "Material You" (colori del telefono): le card hanno lo stesso colore dello sfondo e non si
  * vedono, la barra in basso e' un blocco tutto accento e i pulsanti sono tutti pieni. Gli stili si scelgono nella pagina
  * SD Maid di Oxydian (App): 0 originale, 1 sfondo con bordo accento, 2 grigio, 3 accento leggero.
- * L'app e' in Compose (overlay inutile): si agisce sul disegno delle forme grandi. Il pulsante tondo centrale resta.
+ * L'app e' in Compose (overlay inutile): si agisce sul disegno delle forme grandi. Il pulsante tondo centrale e il pulsante Elimina prendono l'accento (testo/icona bianchi).
  */
 public class SdMaidMod extends XposedMods {
 
@@ -32,7 +32,12 @@ public class SdMaidMod extends XposedMods {
     public static final String PROP_BUTTONS = "persist.obsidian.sdm_buttons";  // pulsanti; di serie 0
 
     private int mAccent = 0xFF908DFF, mBackground = 0xFF1B2029, mCard = 0xFF232936, mBar = 1, mButtons = 0;
+    // rosa del pulsante tondo mentre scansiona e il suo testo/icona (colori fissi dell'app, misurati sullo schermo)
+    private static final int TERTIARY = 0xFFF180BF, ON_TERTIARY = 0xFF520039, PINK_TEXT = 0xFFFF8FCC, OUTLINE = 0xFF7A6F9B;
     private long mAt = 0;
+
+    // rosso "errore" del pulsante Elimina e il suo testo/icona (valori fissi di Material 3, scuro)
+    private static final int ERROR = 0xFFF2B8B5, ON_ERROR = 0xFF601410;
 
     private static String prop(String key) {
         try {
@@ -125,7 +130,24 @@ public class SdMaidMod extends XposedMods {
 
     private static final int PRO_BLUE = 0x2962FF;   // la scritta "Pro" accanto al nome
 
-    /** La scritta "Pro" blu prende l'accento: arriva come colore del pennello, in intero o in "color long". */
+    /**
+     * Colori che l'app prende dalla palette Material You ma che nel Theme devono essere l'accento: la scritta "Pro" blu,
+     * il rosa del pulsante tondo mentre scansiona e il rosso del pulsante Elimina. Il loro testo/icona scuro diventa bianco,
+     * come sui pulsanti normali. L'opacita' resta quella originale.
+     */
+    private int remap(int c) {
+        int rgb = c & 0xFFFFFF;
+        if (rgb == PRO_BLUE) {
+            refresh();
+            return (c & 0xFF000000) | (mAccent & 0xFFFFFF);
+        }
+        int opaque = 0xFF000000 | rgb;
+        refresh();
+        if (near(opaque, TERTIARY) || near(opaque, PINK_TEXT) || near(opaque, OUTLINE) || near(opaque, ERROR)) return (c & 0xFF000000) | (mAccent & 0xFFFFFF);
+        if (near(opaque, ON_TERTIARY) || near(opaque, ON_ERROR)) return (c & 0xFF000000) | 0xFFFFFF;
+        return c;
+    }
+
     private void hookProText() {
         // su Android 16 il testo puo' non passare da setColor: si ricontrolla nel momento in cui viene disegnato
         try {
@@ -136,10 +158,11 @@ public class SdMaidMod extends XposedMods {
                         Object[] a = param.args;
                         if (a.length == 0 || !(a[a.length - 1] instanceof Paint)) return;
                         Paint paint = (Paint) a[a.length - 1];
-                        if ((paint.getColor() & 0xFFFFFF) != PRO_BLUE) return;
-                        refresh();
+                        int c = paint.getColor();
+                        int mapped = remap(c);
+                        if (mapped == c) return;
                         Paint changed = new Paint(paint);
-                        changed.setColor((paint.getColor() & 0xFF000000) | (mAccent & 0xFFFFFF));
+                        changed.setColor(mapped);
                         a[a.length - 1] = changed;
                     } catch (Throwable ignored) {}
                 }
@@ -151,30 +174,37 @@ public class SdMaidMod extends XposedMods {
                 protected void beforeHookedMethod(MethodHookParam param) {
                     try {
                         if (param.args.length != 1 || !(param.args[0] instanceof Integer)) return;
-                        int c = (Integer) param.args[0];
-                        if ((c & 0xFFFFFF) != PRO_BLUE) return;
-                        refresh();
-                        param.args[0] = (c & 0xFF000000) | (mAccent & 0xFFFFFF);
+                        param.args[0] = remap((Integer) param.args[0]);
                     } catch (Throwable ignored) {}
                 }
             });
         } catch (Throwable t) {
             XposedBridge.log("[ Obsidian ] SdMaidMod Pro: " + t);
         }
+        XC_MethodHook filter = new XC_MethodHook() {
+            @Override
+            protected void beforeHookedMethod(MethodHookParam param) {
+                try {
+                    if (param.args.length > 0 && param.args[0] instanceof Integer) param.args[0] = remap((Integer) param.args[0]);
+                } catch (Throwable ignored) {}
+            }
+        };
+        try {
+            XposedBridge.hookAllConstructors(android.graphics.PorterDuffColorFilter.class, filter);
+            XposedBridge.hookAllConstructors(android.graphics.BlendModeColorFilter.class, filter);
+        } catch (Throwable t) {
+            XposedBridge.log("[ Obsidian ] SdMaidMod filter: " + t);
+        }
         XposedBridge.hookAllMethods(Paint.class, "setColor", new XC_MethodHook() {
             @Override
             protected void beforeHookedMethod(MethodHookParam param) {
                 try {
                     if (param.args[0] instanceof Integer) {
-                        int c = (Integer) param.args[0];
-                        if ((c & 0xFFFFFF) != PRO_BLUE) return;
-                        refresh();
-                        param.args[0] = (c & 0xFF000000) | (mAccent & 0xFFFFFF);
+                        param.args[0] = remap((Integer) param.args[0]);
                     } else if (param.args[0] instanceof Long) {
                         int c = android.graphics.Color.toArgb((Long) param.args[0]);
-                        if ((c & 0xFFFFFF) != PRO_BLUE) return;
-                        refresh();
-                        param.args[0] = android.graphics.Color.pack((c & 0xFF000000) | (mAccent & 0xFFFFFF));
+                        int mapped = remap(c);
+                        if (mapped != c) param.args[0] = android.graphics.Color.pack(mapped);
                     }
                 } catch (Throwable ignored) {}
             }
@@ -221,13 +251,38 @@ public class SdMaidMod extends XposedMods {
                     float screen = Resources.getSystem().getDisplayMetrics().widthPixels;
                     float density = Resources.getSystem().getDisplayMetrics().density;
                     float w = box.width(), h = box.height();
+                    if (w >= 44 * density && w <= 64 * density && h >= 26 * density && h <= 36 * density && w >= h * 1.4f) {
+                        // switch spento: il fondo grigio diventa trasparente (colore dello sfondo); bordo e pallino sono
+                        // l'accento (vedi remap). Quello acceso e' gia' accento e non si tocca
+                        refresh();
+                        int col = paint.getColor();
+                        if (!near(col, mAccent) && !near(col, mBackground) && (col & 0xFFFFFF) != 0xFFFFFF) {
+                            Paint track = new Paint(paint);
+                            track.setColor(mBackground);
+                            a[a.length - 1] = track;
+                            return;
+                        }
+                    }
+                    if (h >= 18 * density && h <= 32 * density && w >= 48 * density && w <= 160 * density && w >= h * 2f) {
+                        // il chip con la quantita' ("517 MB") e' scuro come lo sfondo: sul pannello con bordo non si
+                        // vedrebbe, quindi prende l'accento
+                        refresh();
+                        if (mBar >= 1 && near(paint.getColor(), mBackground)) {
+                            Paint chip = new Paint(paint);
+                            chip.setColor(mAccent);
+                            a[a.length - 1] = chip;
+                            return;
+                        }
+                    }
                     if (w < screen * 0.2f || h < 30 * density) return;
                     refresh();
                     boolean accented = near(paint.getColor(), mAccent);
-                    boolean bar = accented && w >= screen * 0.98f && h < 160 * density;
+                    boolean bar = (accented || a[0] instanceof Path) && w >= screen * 0.98f && h < 160 * density;
                     boolean card = !accented && w >= screen * 0.8f && w < screen * 0.98f && h >= 40 * density && h < screen * 1.2f;
                     boolean button = accented && w < screen * 0.92f && h <= 60 * density && w >= h * 1.8f;
-                    int style = bar || card ? mBar : button ? mButtons : 0;
+                    // il pannello del risultato ("517 MB possono essere liberati") arriva pieno accento: come una card
+                    boolean panel = accented && w >= screen * 0.8f && w < screen * 0.98f && h >= 100 * density && h < screen * 1.2f;
+                    int style = bar || card || panel ? mBar : button ? mButtons : 0;
                     if (style < 1 || style > 3) return;
                     Integer fill = null;
                     boolean border;
@@ -238,8 +293,8 @@ public class SdMaidMod extends XposedMods {
                         fill = mCard;
                         border = false;
                     } else {                     // accento leggero; le card: sfondo del Theme con il bordo
-                        fill = card ? mBackground : mix(mAccent, mBackground, 0.22f);
-                        border = card;
+                        fill = card || panel ? mBackground : mix(mAccent, mBackground, 0.22f);
+                        border = card || panel;
                     }
                     if (bar && a[0] instanceof Path) {
                         // prima si copre tutta la fascia con lo sfondo: cosi' i bordi delle card dietro non spuntano
