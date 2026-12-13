@@ -1565,4 +1565,39 @@
     <string name="qs_tile_slider_needs_write">Cho phép Oxydian sửa đổi cài đặt hệ thống để thay đổi độ sáng.</string>
     <string name="clear_all_pill">Viền nhấn</string>
     <string name="clear_all_pill_summary">Nền giao diện với viền nhấn</string>
+    <string name="power_menu_texts_accent_title">Chữ Khởi động lại/Tắt nguồn theo màu nhấn</string>
+    <string name="power_menu_texts_accent_summary">Màu nhấn đặc cho cả hai nhãn</string>
+    <string name="dial_section_favs">Ảnh Yêu thích</string>
+    <string name="dial_fav_border_title">Viền cho ảnh Yêu thích</string>
+    <string name="dial_fav_border_summary">Vẽ viền quanh ảnh tròn Yêu thích (mặc định tắt; dùng viền chuyển màu nếu đang bật). Đóng rồi mở lại Điện thoại.</string>
+    <string name="dial_fav_big_title">Ảnh Yêu thích lớn hơn</string>
+    <string name="dial_fav_big_summary">Phóng ảnh Yêu thích lớn gấp rưỡi (mặc định tắt). Đóng rồi mở lại Điện thoại.</string>
+    <string name="vol_btn_gear">Nút bánh răng</string>
+    <string name="vol_btn_gear_stock">Mặc định</string>
+    <string name="vol_btn_gear_like">Giống các nút khác</string>
+    <string name="dial_section_calls">Cuộc gọi</string>
+    <string name="dial_full_call_title">Cuộc gọi đến toàn màn hình</string>
+    <string name="dial_full_call_summary">Khi điện thoại đang bật và đã mở khoá, cuộc gọi đến sẽ mở toàn bộ màn hình cuộc gọi (Trả lời / Từ chối) thay vì chỉ hiện thông báo ở trên (mặc định tắt).</string>
+    <string name="dial_photo_title">Cỡ ảnh liên hệ (cuộc gọi)</string>
+    <string name="dial_photo_normal">Bình thường</string>
+    <string name="dial_photo_xlarge">Lớn</string>
+    <string name="dial_photo_xxlarge">Rất lớn</string>
+    <string name="dial_photo_giant">Khổng lồ</string>
+    <string name="dial_corner_title">Độ bo góc của khung dưới</string>
+    <string name="dial_corner_auto">Tự động</string>
+    <string name="dial_callbtn_title">Màu nút cuộc gọi</string>
+    <string name="dial_callbtn_summary">Nút đỏ kết thúc cuộc gọi theo màu nhấn, ống nghe màu trắng (mặc định tắt).</string>
+    <string-array name="msg_out_entries">
+        <item>Gốc</item>
+        <item>Tối, giống tin nhận</item>
+        <item>Màu nhấn trong suốt 50%</item>
+        <item>Chọn màu…</item>
+    </string-array>
+    <string-array name="vol_btn_button_shape_names">
+        <item>Hình tròn</item>
+        <item>Bo tròn</item>
+        <item>Góc vừa</item>
+        <item>Góc nhỏ</item>
+        <item>Vuông</item>
+    </string-array>
 </resources>

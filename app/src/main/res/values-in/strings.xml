@@ -1565,4 +1565,39 @@
     <string name="qs_tile_slider_needs_write">Izinkan Oxydian mengubah pengaturan sistem untuk mengatur kecerahan.</string>
     <string name="clear_all_pill">Tepi aksen</string>
     <string name="clear_all_pill_summary">Latar tema dengan tepi aksen</string>
+    <string name="power_menu_texts_accent_title">Teks Mulai ulang/Matikan warna aksen</string>
+    <string name="power_menu_texts_accent_summary">Warna aksen penuh pada kedua label</string>
+    <string name="dial_section_favs">Foto Favorit</string>
+    <string name="dial_fav_border_title">Garis tepi pada foto Favorit</string>
+    <string name="dial_fav_border_summary">Menggambar garis tepi di sekeliling foto bulat Favorit (nonaktif secara bawaan; memakai garis tepi gradasi jika aktif). Tutup dan buka lagi Telepon.</string>
+    <string name="dial_fav_big_title">Foto Favorit lebih besar</string>
+    <string name="dial_fav_big_summary">Membuat foto Favorit satu setengah kali lebih besar (nonaktif secara bawaan). Tutup dan buka lagi Telepon.</string>
+    <string name="vol_btn_gear">Tombol roda gigi</string>
+    <string name="vol_btn_gear_stock">Bawaan</string>
+    <string name="vol_btn_gear_like">Seperti tombol lain</string>
+    <string name="dial_section_calls">Panggilan</string>
+    <string name="dial_full_call_title">Panggilan masuk layar penuh</string>
+    <string name="dial_full_call_summary">Saat ponsel menyala dan tidak terkunci, panggilan masuk membuka layar panggilan penuh (Jawab / Tolak), bukan hanya notifikasi di atas (nonaktif secara bawaan).</string>
+    <string name="dial_photo_title">Ukuran foto kontak (panggilan)</string>
+    <string name="dial_photo_normal">Normal</string>
+    <string name="dial_photo_xlarge">Besar</string>
+    <string name="dial_photo_xxlarge">Sangat besar</string>
+    <string name="dial_photo_giant">Raksasa</string>
+    <string name="dial_corner_title">Radius sudut bingkai bawah</string>
+    <string name="dial_corner_auto">Otomatis</string>
+    <string name="dial_callbtn_title">Warna tombol panggilan</string>
+    <string name="dial_callbtn_summary">Tombol merah Akhiri panggilan berwarna aksen, dengan gagang telepon putih (nonaktif secara bawaan).</string>
+    <string-array name="msg_out_entries">
+        <item>Asli</item>
+        <item>Gelap, seperti yang diterima</item>
+        <item>Aksen dengan transparansi 50%</item>
+        <item>Pilih warna…</item>
+    </string-array>
+    <string-array name="vol_btn_button_shape_names">
+        <item>Lingkaran</item>
+        <item>Membulat</item>
+        <item>Sudut sedang</item>
+        <item>Sudut kecil</item>
+        <item>Persegi</item>
+    </string-array>
 </resources>

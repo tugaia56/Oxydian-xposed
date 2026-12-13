@@ -1565,4 +1565,39 @@
     <string name="qs_tile_slider_needs_write">Permita que o Oxydian modifique as configurações do sistema para alterar o brilho.</string>
     <string name="clear_all_pill">Borda de destaque</string>
     <string name="clear_all_pill_summary">Fundo do tema com borda de destaque</string>
+    <string name="power_menu_texts_accent_title">Texto Reiniciar/Desligar na cor de destaque</string>
+    <string name="power_menu_texts_accent_summary">Cor de destaque sólida nos dois textos</string>
+    <string name="dial_section_favs">Fotos dos Favoritos</string>
+    <string name="dial_fav_border_title">Borda nas fotos dos Favoritos</string>
+    <string name="dial_fav_border_summary">Desenha uma borda em volta das fotos redondas dos Favoritos (desativado por padrão; usa a borda em degradê se estiver ativada). Feche e abra o Telefone.</string>
+    <string name="dial_fav_big_title">Fotos dos Favoritos maiores</string>
+    <string name="dial_fav_big_summary">Deixa as fotos dos Favoritos uma vez e meia maiores (desativado por padrão). Feche e abra o Telefone.</string>
+    <string name="vol_btn_gear">Botão de engrenagem</string>
+    <string name="vol_btn_gear_stock">Padrão</string>
+    <string name="vol_btn_gear_like">Como os botões</string>
+    <string name="dial_section_calls">Chamadas</string>
+    <string name="dial_full_call_title">Chamada recebida em tela cheia</string>
+    <string name="dial_full_call_summary">Com o telefone ligado e desbloqueado, uma chamada recebida abre a tela de chamada completa (Atender / Recusar) em vez de só uma notificação no topo (desativado por padrão).</string>
+    <string name="dial_photo_title">Tamanho da foto do contato (chamadas)</string>
+    <string name="dial_photo_normal">Normal</string>
+    <string name="dial_photo_xlarge">Grande</string>
+    <string name="dial_photo_xxlarge">Enorme</string>
+    <string name="dial_photo_giant">Gigante</string>
+    <string name="dial_corner_title">Raio dos cantos da moldura inferior</string>
+    <string name="dial_corner_auto">Automático</string>
+    <string name="dial_callbtn_title">Cores dos botões de chamada</string>
+    <string name="dial_callbtn_summary">O botão vermelho de encerrar na cor de destaque, com o fone branco (desativado por padrão).</string>
+    <string-array name="msg_out_entries">
+        <item>Original</item>
+        <item>Escuro, como as recebidas</item>
+        <item>Destaque com 50% de transparência</item>
+        <item>Escolher cor…</item>
+    </string-array>
+    <string-array name="vol_btn_button_shape_names">
+        <item>Círculo</item>
+        <item>Arredondado</item>
+        <item>Cantos médios</item>
+        <item>Cantos pequenos</item>
+        <item>Quadrado</item>
+    </string-array>
 </resources>

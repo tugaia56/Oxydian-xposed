@@ -1565,4 +1565,39 @@
     <string name="qs_tile_slider_needs_write">允许 Oxydian 修改系统设置以调节亮度。</string>
     <string name="clear_all_pill">强调色边框</string>
     <string name="clear_all_pill_summary">主题背景加强调色边框</string>
+    <string name="power_menu_texts_accent_title">重启/关机文字使用强调色</string>
+    <string name="power_menu_texts_accent_summary">两个标签使用纯强调色</string>
+    <string name="dial_section_favs">收藏联系人照片</string>
+    <string name="dial_fav_border_title">收藏照片边框</string>
+    <string name="dial_fav_border_summary">在圆形收藏照片周围绘制边框（默认关闭；如已开启渐变边框则使用渐变边框）。关闭并重新打开“电话”。</string>
+    <string name="dial_fav_big_title">放大收藏照片</string>
+    <string name="dial_fav_big_summary">将收藏照片放大到 1.5 倍（默认关闭）。关闭并重新打开“电话”。</string>
+    <string name="vol_btn_gear">齿轮按钮</string>
+    <string name="vol_btn_gear_stock">原版</string>
+    <string name="vol_btn_gear_like">与其他按钮一致</string>
+    <string name="dial_section_calls">通话</string>
+    <string name="dial_full_call_title">来电全屏显示</string>
+    <string name="dial_full_call_summary">当手机亮屏且已解锁时，来电会打开完整的通话界面（接听 / 拒接），而不只是顶部通知（默认关闭）。</string>
+    <string name="dial_photo_title">联系人照片大小（通话）</string>
+    <string name="dial_photo_normal">正常</string>
+    <string name="dial_photo_xlarge">大</string>
+    <string name="dial_photo_xxlarge">超大</string>
+    <string name="dial_photo_giant">巨大</string>
+    <string name="dial_corner_title">底部框架圆角</string>
+    <string name="dial_corner_auto">自动</string>
+    <string name="dial_callbtn_title">通话按钮颜色</string>
+    <string name="dial_callbtn_summary">红色挂断按钮使用强调色，听筒为白色（默认关闭）。</string>
+    <string-array name="msg_out_entries">
+        <item>原版</item>
+        <item>深色，与接收的消息一致</item>
+        <item>强调色 50% 透明</item>
+        <item>选择颜色…</item>
+    </string-array>
+    <string-array name="vol_btn_button_shape_names">
+        <item>圆形</item>
+        <item>圆角</item>
+        <item>中等圆角</item>
+        <item>小圆角</item>
+        <item>方形</item>
+    </string-array>
 </resources>

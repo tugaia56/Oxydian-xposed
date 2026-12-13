@@ -1565,4 +1565,39 @@
     <string name="qs_tile_slider_needs_write">Parlaklığı değiştirmek için Oxydian uygulamasının sistem ayarlarını değiştirmesine izin verin.</string>
     <string name="clear_all_pill">Vurgu kenarı</string>
     <string name="clear_all_pill_summary">Vurgu kenarlı tema arka planı</string>
+    <string name="power_menu_texts_accent_title">Yeniden başlat/Kapat yazıları vurgu renginde</string>
+    <string name="power_menu_texts_accent_summary">İki yazıda düz vurgu rengi</string>
+    <string name="dial_section_favs">Favori fotoğrafları</string>
+    <string name="dial_fav_border_title">Favori fotoğraflarına kenarlık</string>
+    <string name="dial_fav_border_summary">Yuvarlak favori fotoğraflarının çevresine kenarlık çizer (varsayılan olarak kapalı; açıksa degrade kenarlığı kullanır). Telefon\'u kapatıp yeniden açın.</string>
+    <string name="dial_fav_big_title">Daha büyük favori fotoğrafları</string>
+    <string name="dial_fav_big_summary">Favori fotoğraflarını bir buçuk kat büyütür (varsayılan olarak kapalı). Telefon\'u kapatıp yeniden açın.</string>
+    <string name="vol_btn_gear">Dişli düğmesi</string>
+    <string name="vol_btn_gear_stock">Varsayılan</string>
+    <string name="vol_btn_gear_like">Diğer düğmeler gibi</string>
+    <string name="dial_section_calls">Aramalar</string>
+    <string name="dial_full_call_title">Gelen arama tam ekran</string>
+    <string name="dial_full_call_summary">Telefon açık ve kilitsizken gelen arama, yalnızca üstte bir bildirim yerine tam arama ekranını (Yanıtla / Reddet) açar (varsayılan olarak kapalı).</string>
+    <string name="dial_photo_title">Kişi fotoğrafı boyutu (aramalar)</string>
+    <string name="dial_photo_normal">Normal</string>
+    <string name="dial_photo_xlarge">Büyük</string>
+    <string name="dial_photo_xxlarge">Çok büyük</string>
+    <string name="dial_photo_giant">Dev</string>
+    <string name="dial_corner_title">Alt çerçevenin köşe yarıçapı</string>
+    <string name="dial_corner_auto">Otomatik</string>
+    <string name="dial_callbtn_title">Arama düğmesi renkleri</string>
+    <string name="dial_callbtn_summary">Kırmızı aramayı bitir düğmesi vurgu renginde, ahize beyaz (varsayılan olarak kapalı).</string>
+    <string-array name="msg_out_entries">
+        <item>Orijinal</item>
+        <item>Koyu, alınanlar gibi</item>
+        <item>%50 saydam vurgu rengi</item>
+        <item>Renk seç…</item>
+    </string-array>
+    <string-array name="vol_btn_button_shape_names">
+        <item>Daire</item>
+        <item>Yuvarlatılmış</item>
+        <item>Orta köşeler</item>
+        <item>Küçük köşeler</item>
+        <item>Kare</item>
+    </string-array>
 </resources>

@@ -1565,4 +1565,39 @@
     <string name="qs_tile_slider_needs_write">Erlaube Oxydian, Systemeinstellungen zu ändern, um die Helligkeit anzupassen.</string>
     <string name="clear_all_pill">Akzentrand</string>
     <string name="clear_all_pill_summary">Designhintergrund mit Akzentrand</string>
+    <string name="power_menu_texts_accent_title">Neustart/Ausschalten-Text in Akzentfarbe</string>
+    <string name="power_menu_texts_accent_summary">Volle Akzentfarbe für die beiden Beschriftungen</string>
+    <string name="dial_section_favs">Favoritenfotos</string>
+    <string name="dial_fav_border_title">Rahmen um die Favoritenfotos</string>
+    <string name="dial_fav_border_summary">Zeichnet einen Rahmen um die runden Favoritenfotos (standardmäßig aus; nutzt den Verlaufsrahmen, wenn er aktiv ist). Telefon schließen und neu öffnen.</string>
+    <string name="dial_fav_big_title">Größere Favoritenfotos</string>
+    <string name="dial_fav_big_summary">Macht die Favoritenfotos eineinhalbmal so groß (standardmäßig aus). Telefon schließen und neu öffnen.</string>
+    <string name="vol_btn_gear">Zahnrad-Taste</string>
+    <string name="vol_btn_gear_stock">Standard</string>
+    <string name="vol_btn_gear_like">Wie die Tasten</string>
+    <string name="dial_section_calls">Anrufe</string>
+    <string name="dial_full_call_title">Eingehender Anruf im Vollbild</string>
+    <string name="dial_full_call_summary">Wenn das Telefon an und entsperrt ist, öffnet ein eingehender Anruf den ganzen Anrufbildschirm (Annehmen / Ablehnen) statt nur eine Benachrichtigung oben (standardmäßig aus).</string>
+    <string name="dial_photo_title">Größe des Kontaktfotos (Anrufe)</string>
+    <string name="dial_photo_normal">Normal</string>
+    <string name="dial_photo_xlarge">Groß</string>
+    <string name="dial_photo_xxlarge">Sehr groß</string>
+    <string name="dial_photo_giant">Riesig</string>
+    <string name="dial_corner_title">Eckenradius des unteren Rahmens</string>
+    <string name="dial_corner_auto">Automatisch</string>
+    <string name="dial_callbtn_title">Farben der Anruftasten</string>
+    <string name="dial_callbtn_summary">Die rote Auflegen-Taste in Akzentfarbe mit weißem Hörer (standardmäßig aus).</string>
+    <string-array name="msg_out_entries">
+        <item>Original</item>
+        <item>Dunkel, wie empfangene</item>
+        <item>Akzent mit 50 % Transparenz</item>
+        <item>Farbe wählen…</item>
+    </string-array>
+    <string-array name="vol_btn_button_shape_names">
+        <item>Kreis</item>
+        <item>Abgerundet</item>
+        <item>Mittlere Ecken</item>
+        <item>Kleine Ecken</item>
+        <item>Quadrat</item>
+    </string-array>
 </resources>

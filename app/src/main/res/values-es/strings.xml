@@ -1565,4 +1565,39 @@
     <string name="qs_tile_slider_needs_write">Permite que Oxydian modifique los ajustes del sistema para cambiar el brillo.</string>
     <string name="clear_all_pill">Borde de acento</string>
     <string name="clear_all_pill_summary">Fondo del tema con borde de acento</string>
+    <string name="power_menu_texts_accent_title">Texto Reiniciar/Apagar en color de énfasis</string>
+    <string name="power_menu_texts_accent_summary">Color de énfasis sólido en las dos etiquetas</string>
+    <string name="dial_section_favs">Fotos de Favoritos</string>
+    <string name="dial_fav_border_title">Borde en las fotos de Favoritos</string>
+    <string name="dial_fav_border_summary">Dibuja un borde alrededor de las fotos redondas de Favoritos (desactivado por defecto; usa el borde degradado si está activado). Cierra Teléfono y vuelve a abrirlo.</string>
+    <string name="dial_fav_big_title">Fotos de Favoritos más grandes</string>
+    <string name="dial_fav_big_summary">Hace las fotos de Favoritos una vez y media más grandes (desactivado por defecto). Cierra Teléfono y vuelve a abrirlo.</string>
+    <string name="vol_btn_gear">Botón de ajustes</string>
+    <string name="vol_btn_gear_stock">De serie</string>
+    <string name="vol_btn_gear_like">Como los botones</string>
+    <string name="dial_section_calls">Llamadas</string>
+    <string name="dial_full_call_title">Llamada entrante a pantalla completa</string>
+    <string name="dial_full_call_summary">Con el teléfono encendido y desbloqueado, una llamada entrante abre la pantalla de llamada completa (Responder / Rechazar) en lugar de solo una notificación arriba (desactivado por defecto).</string>
+    <string name="dial_photo_title">Tamaño de la foto del contacto (llamadas)</string>
+    <string name="dial_photo_normal">Normal</string>
+    <string name="dial_photo_xlarge">Grande</string>
+    <string name="dial_photo_xxlarge">Enorme</string>
+    <string name="dial_photo_giant">Gigante</string>
+    <string name="dial_corner_title">Radio de las esquinas del marco inferior</string>
+    <string name="dial_corner_auto">Automático</string>
+    <string name="dial_callbtn_title">Colores de los botones de llamada</string>
+    <string name="dial_callbtn_summary">El botón rojo de colgar en color de énfasis, con el auricular blanco (desactivado por defecto).</string>
+    <string-array name="msg_out_entries">
+        <item>Original</item>
+        <item>Oscuro, como los recibidos</item>
+        <item>Énfasis con 50 % de transparencia</item>
+        <item>Elegir color…</item>
+    </string-array>
+    <string-array name="vol_btn_button_shape_names">
+        <item>Círculo</item>
+        <item>Redondeado</item>
+        <item>Esquinas medias</item>
+        <item>Esquinas pequeñas</item>
+        <item>Cuadrado</item>
+    </string-array>
 </resources>

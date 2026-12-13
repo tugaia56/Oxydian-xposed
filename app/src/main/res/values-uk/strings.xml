@@ -1565,4 +1565,39 @@
     <string name="qs_tile_slider_needs_write">Дозвольте Oxydian змінювати налаштування системи, щоб міняти яскравість.</string>
     <string name="clear_all_pill">Рамка акценту</string>
     <string name="clear_all_pill_summary">Фон теми з рамкою акценту</string>
+    <string name="power_menu_texts_accent_title">Написи «Перезавантажити/Вимкнути» акцентним кольором</string>
+    <string name="power_menu_texts_accent_summary">Суцільний акцентний колір на обох написах</string>
+    <string name="dial_section_favs">Фото обраних</string>
+    <string name="dial_fav_border_title">Рамка на фото обраних</string>
+    <string name="dial_fav_border_summary">Малює рамку навколо круглих фото обраних (типово вимкнено; використовує градієнтну рамку, якщо її ввімкнено). Закрийте й знову відкрийте «Телефон».</string>
+    <string name="dial_fav_big_title">Більші фото обраних</string>
+    <string name="dial_fav_big_summary">Збільшує фото обраних у півтора раза (типово вимкнено). Закрийте й знову відкрийте «Телефон».</string>
+    <string name="vol_btn_gear">Кнопка із шестірнею</string>
+    <string name="vol_btn_gear_stock">Стандартна</string>
+    <string name="vol_btn_gear_like">Як інші кнопки</string>
+    <string name="dial_section_calls">Виклики</string>
+    <string name="dial_full_call_title">Вхідний виклик на весь екран</string>
+    <string name="dial_full_call_summary">Коли телефон увімкнений і розблокований, вхідний виклик відкриває повний екран виклику (Відповісти / Відхилити), а не лише сповіщення вгорі (типово вимкнено).</string>
+    <string name="dial_photo_title">Розмір фото контакту (виклики)</string>
+    <string name="dial_photo_normal">Звичайний</string>
+    <string name="dial_photo_xlarge">Великий</string>
+    <string name="dial_photo_xxlarge">Дуже великий</string>
+    <string name="dial_photo_giant">Величезний</string>
+    <string name="dial_corner_title">Радіус кутів нижньої рамки</string>
+    <string name="dial_corner_auto">Автоматично</string>
+    <string name="dial_callbtn_title">Кольори кнопок виклику</string>
+    <string name="dial_callbtn_summary">Червона кнопка завершення виклику акцентним кольором із білою слухавкою (типово вимкнено).</string>
+    <string-array name="msg_out_entries">
+        <item>Оригінал</item>
+        <item>Темний, як в отриманих</item>
+        <item>Акцент із прозорістю 50%</item>
+        <item>Вибрати колір…</item>
+    </string-array>
+    <string-array name="vol_btn_button_shape_names">
+        <item>Коло</item>
+        <item>Заокруглена</item>
+        <item>Середні кути</item>
+        <item>Малі кути</item>
+        <item>Квадрат</item>
+    </string-array>
 </resources>
