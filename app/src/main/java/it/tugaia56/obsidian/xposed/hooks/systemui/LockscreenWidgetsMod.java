@@ -137,6 +137,7 @@ public class LockscreenWidgetsMod extends XposedMods {
     private final int[] mSlotType = new int[SLOT_KEYS.length];
     private final String[] mSlotApp = new String[SLOT_KEYS.length];
     private int mTopMargin;
+    private boolean mBelowClock;
 
     private String mWeatherIconPack = WeatherIconPacks.DEFAULT;
 
@@ -210,6 +211,7 @@ public class LockscreenWidgetsMod extends XposedMods {
             mSlotApp[i] = Xprefs.getString(SLOT_KEYS[i] + "_app_package", "");
         }
         mTopMargin = Xprefs.getInt(KEY_TOP_MARGIN, 0);
+        mBelowClock = Xprefs.getBoolean(LockStack.KEY_BELOW_CLOCK, false);
         mWeatherIconPack = Xprefs.getString(KEY_WEATHER_ICON_PACK, WeatherIconPacks.DEFAULT);
 
         mCustomColor = Xprefs.getBoolean(KEY_COLOR_SWITCH, false);
@@ -421,6 +423,10 @@ public class LockscreenWidgetsMod extends XposedMods {
             mRowDirty = true;
             mDeviceRowDirty = true;
             mContainer.addView(mWidgetRow);
+            final LinearLayout followed = mWidgetRow;
+            LockStack.follow(followed, () -> {
+                if (mBelowClock && followed == mWidgetRow) applyMargin();
+            });
             // Come OC (LockscreenWidgets.placeLockscreenWidgets): bringToFront() subito, poi di
             // nuovo dopo il layout — altrimenti il contenitore OEM può ridisegnare sopra.
             mWidgetRow.bringToFront();
@@ -1181,6 +1187,11 @@ public class LockscreenWidgetsMod extends XposedMods {
         int safeBase = mContext.getResources().getDisplayMetrics().heightPixels / 2 - dp(100);
         int topMargin = (calibrated != null ? dp(calibrated) : safeBase + dp(mTopMargin))
                 + LockscreenClockMod.cos17TopOffsetPx(); // ColorOS 17: il contenitore parte piu' in alto
+        // "Sotto l'orologio": 10 dp sotto orologio e meteo, il cursore resta per ritoccare
+        if (mBelowClock && mWidgetRow.getParent() instanceof ViewGroup parent) {
+            int above = LockStack.bottomAbove(parent, TAG_MARKER);
+            if (above > 0) topMargin = above + dp(LockStack.GAP_DP + mTopMargin);
+        }
 
         ViewGroup.LayoutParams lpRaw = mWidgetRow.getLayoutParams();
         if (lpRaw instanceof ViewGroup.MarginLayoutParams mlp) {

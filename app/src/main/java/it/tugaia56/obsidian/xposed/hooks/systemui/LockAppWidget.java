@@ -2,7 +2,6 @@ package it.tugaia56.obsidian.xposed.hooks.systemui;
 
 import static it.tugaia56.obsidian.xposed.bridge.XposedBridge.hookAllConstructors;
 
-import android.app.KeyguardManager;
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetHost;
 import android.appwidget.AppWidgetHostView;
@@ -18,7 +17,6 @@ import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.RemoteViews;
 
-import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 
 import it.tugaia56.obsidian.xposed.bridge.XC_MethodHook;
@@ -27,7 +25,7 @@ import it.tugaia56.obsidian.xposed.bridge.XposedHelpers;
 
 /**
  * Un widget Android vero sulla schermata di blocco, al posto della pillola del meteo: lo ospita SystemUI,
- * che ha il permesso di collegarlo. I tocchi che aprono un'app passano dallo sblocco.
+ * che ha il permesso di collegarlo. I tocchi che aprono direttamente un'app passano dallo sblocco.
  */
 final class LockAppWidget {
 
@@ -181,46 +179,13 @@ final class LockAppWidget {
             if (intent.isActivity() && sActivityStarter != null) {
                 XposedHelpers.callMethod(sActivityStarter, "postStartActivityDismissingKeyguard", intent);
             } else {
-                // molti widget mandano un messaggio e poi aprono l'app da se': con il blocco davanti
-                // l'app resterebbe nascosta, quindi si sblocca prima e si manda il messaggio dopo
+                // aggiornamento, GPS...: si manda subito, senza sbloccare, cosi' il widget cambia sul blocco
                 Object options = XposedHelpers.callMethod(response, "getLaunchOptions", view);
-                Runnable send = () -> {
-                    try {
-                        XposedHelpers.callStaticMethod(RemoteViews.class, "startPendingIntent", view, intent, options);
-                    } catch (Throwable t) {
-                        XposedBridge.log("[ Obsidian ] LockAppWidget send: " + t);
-                    }
-                };
-                KeyguardManager keyguard = mContext.getSystemService(KeyguardManager.class);
-                if (keyguard == null || !keyguard.isKeyguardLocked() || !afterUnlock(send)) send.run();
+                XposedHelpers.callStaticMethod(RemoteViews.class, "startPendingIntent", view, intent, options);
             }
         } catch (Throwable t) {
             XposedBridge.log("[ Obsidian ] LockAppWidget click: " + t);
         }
         return true;
-    }
-
-    /** ActivityStarter.dismissKeyguardThenExecute: chiede lo sblocco, poi esegue. false = non disponibile. */
-    private static boolean afterUnlock(Runnable action) {
-        if (sActivityStarter == null) return false;
-        for (Method method : sActivityStarter.getClass().getMethods()) {
-            Class<?>[] types = method.getParameterTypes();
-            if (!method.getName().equals("dismissKeyguardThenExecute") || types.length != 3 || !types[0].isInterface()) continue;
-            try {
-                Object onDismiss = Proxy.newProxyInstance(types[0].getClassLoader(), new Class[]{types[0]},
-                        (proxy, called, args) -> {
-                            if (called.getName().equals("onDismiss")) action.run();
-                            if (called.getName().equals("hashCode")) return System.identityHashCode(proxy);
-                            if (called.getName().equals("equals")) return proxy == args[0];
-                            return called.getReturnType() == boolean.class ? Boolean.FALSE : null;
-                        });
-                method.invoke(sActivityStarter, onDismiss, null, false);
-                return true;
-            } catch (Throwable t) {
-                XposedBridge.log("[ Obsidian ] LockAppWidget unlock: " + t);
-            }
-        }
-        XposedBridge.log("[ Obsidian ] LockAppWidget: dismissKeyguardThenExecute not found");
-        return false;
     }
 }

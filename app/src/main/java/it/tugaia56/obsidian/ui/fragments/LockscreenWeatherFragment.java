@@ -227,6 +227,7 @@ public class LockscreenWeatherFragment extends Fragment {
         }
 
         List<Object> bottomRows = new ArrayList<>();
+        bottomRows.add(prefSwitch(getString(R.string.weather_below_clock), getString(R.string.weather_below_clock_summary), "lockscreen_auto_below_clock"));
         bottomRows.add(prefSwitch(getString(R.string.weather_centered), getString(R.string.weather_centered_summary), KEY_CENTERED));
         SwitchWidgetAdapter.SwitchItem marginsSwitch = gatingSwitch(getString(R.string.weather_custom_margins), getString(R.string.weather_custom_margins_summary), KEY_MARGINS_SWITCH);
         marginsSwitch.onChanged = () -> {

@@ -118,6 +118,7 @@ public class LockscreenWeather extends XposedMods {
     private boolean mLsColorUseAccent;
     private int mLsBackground;
     private String mLsWidget = "";
+    private boolean mLsBelowClock;
     private int mLsWidgetW = 200, mLsWidgetH = 185;
     private LockAppWidget mAppWidget;
 
@@ -179,6 +180,7 @@ public class LockscreenWeather extends XposedMods {
         mLsWidget        = Xprefs.getString(LS_KEY_WIDGET, "");
         mLsWidgetW       = Xprefs.getInt(LS_KEY_WIDGET_W, 200);
         mLsWidgetH       = Xprefs.getInt(LS_KEY_WIDGET_H, 185);
+        mLsBelowClock    = Xprefs.getBoolean(LockStack.KEY_BELOW_CLOCK, false);
 
         mAodEnabled       = Xprefs.getBoolean(AOD_KEY_ENABLED, false);
         mAodShowLocation  = Xprefs.getBoolean(AOD_KEY_SHOW_LOCATION, true);
@@ -281,6 +283,12 @@ public class LockscreenWeather extends XposedMods {
             mWidgetContainer = new LinearLayout(mContext);
             mWidgetContainer.setTag(TAG_MARKER);
             mContainer.addView(mWidgetContainer);
+            final LinearLayout followed = mWidgetContainer;
+            LockStack.follow(followed, () -> {
+                if (mLsBelowClock && followed == mWidgetContainer && effState() != UI_STATE_AOD) {
+                    placeContainer(mLsCentered, mLsMarginsOn, mLsMarginTop, mLsMarginLeft);
+                }
+            });
         }
         mWeatherView = mWidgetContainer.getChildCount() > 0
                 && mWidgetContainer.getChildAt(0) instanceof CurrentWeatherView cwv ? cwv : null;
@@ -330,7 +338,7 @@ public class LockscreenWeather extends XposedMods {
         int sig = java.util.Objects.hash(state, showLocation, showCondition, showHumidity, showWind, textSize, imageSize,
                 colorOn, color, centered, marginsOn, marginTop, marginLeft, System.identityHashCode(data),
                 System.identityHashCode(mIconPack), mMetric, isAod ? 0 : mLsBackground, appAccentColor(), appAccent2Color(),
-                System.identityHashCode(mWidgetContainer));
+                System.identityHashCode(mWidgetContainer), mLsBelowClock);
         if (mWeatherView == mLastSigView && sig == mLastSig) return;
         mLastSigView = mWeatherView;
         mLastSig = sig;
@@ -367,6 +375,11 @@ public class LockscreenWeather extends XposedMods {
                         ? calibratedTop * density
                         : safeBasePx + (marginsOn ? marginTop * density : 0))
                         + LockscreenClockMod.cos17TopOffsetPx(); // ColorOS 17: il contenitore parte piu' in alto
+                // "Sotto l'orologio": 10 dp sotto quello che si vede, il cursore resta per ritoccare
+                if (mLsBelowClock && effState() != UI_STATE_AOD && mWidgetContainer.getParent() instanceof ViewGroup parent) {
+                    int above = LockStack.bottomAbove(parent, TAG_MARKER, "obsidian_lockscreen_widgets");
+                    if (above > 0) topPx = above + (LockStack.GAP_DP + (marginsOn ? marginTop : 0)) * density;
+                }
                 int leftPx = marginsOn ? marginLeft * density : 20 * density;
                 // niente setLayoutParams se i margini sono gia' questi: ogni assegnazione rilancia un layout, e questo
                 // metodo gira a ogni getView del blocco schermo (era un ciclo di layout continuo)
