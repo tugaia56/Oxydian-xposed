@@ -2,11 +2,15 @@ package it.tugaia56.obsidian.xposed.hooks.nova;
 
 import android.content.Context;
 import android.content.res.Resources;
+import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.StateListDrawable;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
+import android.widget.Button;
+import android.widget.TextView;
 
 import it.tugaia56.obsidian.xposed.XposedMods;
 import it.tugaia56.obsidian.xposed.bridge.XC_LoadPackage;
@@ -47,6 +51,60 @@ public class NovaMod extends XposedMods {
         return accent;
     }
 
+    /** Sfondo delle schede "Personale / Lavoro" della pagina widget: segna che e' il nostro. */
+    private static final class TabBackground extends StateListDrawable {}
+
+    private static GradientDrawable pill(int fill) {
+        GradientDrawable pill = new GradientDrawable();
+        pill.setColor(fill);
+        pill.setCornerRadius(10000);
+        return pill;
+    }
+
+    /** Pillole del Theme: scheda attiva piena d'accento, l'altra sfondo del Theme con bordo accento; scritte bianche. */
+    private static void styleTab(TextView tab) {
+        if (!(tab.getBackground() instanceof TabBackground)) {
+            Resources r = tab.getResources();
+            float density = r.getDisplayMetrics().density;
+            int accent = accent(r);
+            GradientDrawable idle = pill(color(r, "background_dark", 0xFF1B2029));
+            GradientBorder.setStroke(idle, Math.round(1.5f * density), accent);
+            TabBackground bg = new TabBackground();
+            bg.addState(new int[]{android.R.attr.state_selected}, pill(accent));
+            bg.addState(new int[]{}, idle);
+            int left = tab.getPaddingLeft(), top = tab.getPaddingTop(), right = tab.getPaddingRight(), bottom = tab.getPaddingBottom();
+            tab.setBackgroundTintList(null);
+            tab.setBackground(bg);
+            tab.setPadding(left, top, right, bottom);
+        }
+        if (tab.getCurrentTextColor() != Color.WHITE) tab.setTextColor(Color.WHITE);
+    }
+
+    private static boolean isWorkTab(View view) {
+        if (!(view instanceof Button) || view.getId() == View.NO_ID) return false;
+        try {
+            String name = view.getResources().getResourceEntryName(view.getId());
+            return name.equals("tab_personal") || name.equals("tab_work");
+        } catch (Resources.NotFoundException e) {
+            return false;
+        }
+    }
+
+    private static void keepStyled(Button tab) {
+        final ViewTreeObserver.OnPreDrawListener listener = () -> {
+            try { styleTab(tab); } catch (Throwable t) { XposedBridge.log("[ Obsidian ] NovaMod tab: " + t); }
+            return true;
+        };
+        tab.getViewTreeObserver().addOnPreDrawListener(listener);
+        tab.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override public void onViewAttachedToWindow(View v) {}
+            @Override public void onViewDetachedFromWindow(View v) {
+                v.getViewTreeObserver().removeOnPreDrawListener(listener);
+                v.removeOnAttachStateChangeListener(this);
+            }
+        });
+    }
+
     private void style(View view, int depth, int minWidth, int minHeight) {
         float density = view.getResources().getDisplayMetrics().density;
         Drawable bg = view.getBackground();
@@ -81,6 +139,10 @@ public class NovaMod extends XposedMods {
             protected void afterHookedMethod(MethodHookParam param) {
                 try {
                     final View popup = (View) param.thisObject;
+                    if (isWorkTab(popup)) {
+                        keepStyled((Button) popup);
+                        return;
+                    }
                     final String name = popup.getClass().getName();
                     final boolean menu = name.endsWith("PopupContainerWithArrow");
                     // "Modifica collegamento" (e le altre finestre fluttuanti di Nova)
