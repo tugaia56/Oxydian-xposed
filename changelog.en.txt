@@ -9,7 +9,7 @@ Added:
 - Nova Launcher: the long-press icon menu and the “Edit shortcut” window get the theme background and an accent border (tick Nova in LSPosed for Oxydian)
 - At boot the module colours are loaded after the PIN, once the phone is calmer: the PIN screen no longer freezes because of this
 Changed:
-- Red one: the choice now also applies to the lock screen, separate from the Quick Settings one
+- Red one: the choice now also applies to the lock screen, separate from the Quick Settings one (also in the editor preview)
 - Lock screen clock page: styles and options open when you tap "Custom Clock"
 - QS header clock: the size reset is now 100%
 - Search: finds the single options of every page (from 3 letters), with their description; a tap goes to the row and blinks it

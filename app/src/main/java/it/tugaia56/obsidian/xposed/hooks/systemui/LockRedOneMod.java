@@ -48,12 +48,15 @@ public class LockRedOneMod extends XposedMods {
         mColor = Xprefs.getInt(KEY_COLOR, Color.RED);
     }
 
+    /** L'anteprima dell'editor di ColorOS la disegna l'app Sfondi, con lo stesso plugin. */
+    public static final String WALLPAPERS = "com.oplus.wallpapers";
+
     @Override
-    public boolean listensTo(String packageName) { return SYSTEM_UI.equals(packageName); }
+    public boolean listensTo(String packageName) { return SYSTEM_UI.equals(packageName) || WALLPAPERS.equals(packageName); }
 
     @Override
     public void handleLoadPackage(XC_LoadPackage.LoadPackageParam lp) throws Throwable {
-        if (!SYSTEM_UI.equals(lp.packageName) || Build.VERSION.SDK_INT < 37) return;
+        if (!listensTo(lp.packageName) || Build.VERSION.SDK_INT < 37) return;
         XposedBridge.hookAllConstructors(dalvik.system.BaseDexClassLoader.class, new XC_MethodHook() {
             @Override protected void afterHookedMethod(MethodHookParam p) {
                 if (p.args.length > 0 && p.args[0] instanceof String path && path.contains("Keyguard") && path.contains("Clock")) {

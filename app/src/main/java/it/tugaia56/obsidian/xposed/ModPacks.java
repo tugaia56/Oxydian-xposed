@@ -176,6 +176,10 @@ public class ModPacks {
         if (CARD_BG_PACKAGES.contains(packageName)) {
             mods.add(SettingsCardBackgroundMod.class);
         }
+        // anteprima dell'orologio nell'editor della schermata di blocco
+        if (it.tugaia56.obsidian.xposed.hooks.systemui.LockRedOneMod.WALLPAPERS.equals(packageName)) {
+            mods.add(it.tugaia56.obsidian.xposed.hooks.systemui.LockRedOneMod.class);
+        }
         // interruttori OnePlus (COUISwitch) nello stile "barra stretta" di Oxydian Theme (spento di serie)
         if (CARD_BG_PACKAGES.contains(packageName) || Constants.Packages.SETTINGS.equals(packageName)
                 || Constants.Packages.SYSTEM_UI.equals(packageName) || "com.android.launcher".equals(packageName)) {
