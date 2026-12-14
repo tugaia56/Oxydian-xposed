@@ -445,6 +445,16 @@ public class LockscreenClockMod extends XposedMods {
             top += Math.round(sLockBottomPx / mContext.getResources().getDisplayMetrics().density);
         }
         ViewHelper.setMargins(clockView, mContext, 0, top, 0, bottom);
+        // ColorOS 17: il contenitore e' alto quanto lo schermo e gli stili centrati finivano a meta'. Sul blocco
+        // l'orologio deve essere alto solo quanto serve, in alto, come nell'anteprima.
+        ViewGroup.LayoutParams lp = clockView.getLayoutParams();
+        if (mCos17 && lp != null) {
+            int height = isAod ? ViewGroup.LayoutParams.MATCH_PARENT : ViewGroup.LayoutParams.WRAP_CONTENT;
+            if (lp.height != height) {
+                lp.height = height;
+                clockView.setLayoutParams(lp);
+            }
+        }
     }
 
     private boolean mCos17 = false;

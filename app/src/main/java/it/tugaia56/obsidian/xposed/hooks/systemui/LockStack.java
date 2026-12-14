@@ -32,7 +32,7 @@ final class LockStack {
             bottom = Math.max(bottom, contentBottom(child, 0, screen * 6 / 10));
         }
         // una misura piu' in basso di cosi' non e' un orologio: meglio la posizione normale
-        return bottom > screen * 7 / 10 ? 0 : bottom;
+        return bottom > screen * 85 / 100 ? 0 : bottom;
     }
 
     /** Solo la posizione di impaginazione (niente animazioni), e solo di cio' che disegna qualcosa. */

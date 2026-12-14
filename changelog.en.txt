@@ -9,6 +9,7 @@ Added:
 - Nova Launcher: the long-press icon menu and the “Edit shortcut” window get the theme background and an accent border (tick Nova in LSPosed for Oxydian)
 - At boot the module colours are loaded after the PIN, once the phone is calmer: the PIN screen no longer freezes because of this
 Changed:
+- Clock style 61: right minutes, seconds and date (it showed month and time)
 - Clock style previews use the current accent colour instead of an old saved one
 - Lock screen: "Below the clock" switch, weather and buttons start under the clock whatever its style
 - Nova: the "Personal" and "Work" tabs of the widgets page are themed, readable pills
