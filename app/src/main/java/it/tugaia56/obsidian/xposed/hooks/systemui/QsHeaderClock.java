@@ -111,7 +111,7 @@ public class QsHeaderClock extends XposedMods {
     private boolean mAccentOn   = false;
     private boolean mAccent2On  = false;
     private boolean mAccent3On  = false;
-    private int     mScalePct   = 75;
+    private int     mScalePct   = 100;
     private int     mTopMargin  = 0;
     private int     mLeftMargin = 8;
     private String  mDateFormat = "";
@@ -164,7 +164,7 @@ public class QsHeaderClock extends XposedMods {
         mAccentOn   = Xprefs.getBoolean(PREF_ACCENT + "_on", false);
         mAccent2On  = Xprefs.getBoolean(PREF_ACCENT2 + "_on", false);
         mAccent3On  = Xprefs.getBoolean(PREF_ACCENT3 + "_on", false);
-        mScalePct   = Xprefs.getInt(PREF_SCALE, 75);
+        mScalePct   = Xprefs.getInt(PREF_SCALE, 100);
         mTopMargin  = Xprefs.getInt(PREF_TOP_MARGIN, 0);
         mLeftMargin = Xprefs.getInt(PREF_LEFT_MARGIN, 8);
         mDateFormat = Xprefs.getString(PREF_FORMAT, "");
@@ -226,6 +226,11 @@ public class QsHeaderClock extends XposedMods {
         hookSimpleHeader(lpparam);
         hookPluginController(lpparam);
         hookRedOne(lpparam);
+    }
+
+    private int accentForRedOne() {
+        try { return mContext.getColor(android.R.color.system_accent1_600); }
+        catch (Throwable t) { return Color.RED; }
     }
 
     private void hookFooterImpl(XC_LoadPackage.LoadPackageParam lp) {
@@ -481,10 +486,7 @@ public class QsHeaderClock extends XposedMods {
             if (sb.charAt(i) == ':') { sb.replace(i, i + 1, "‎∶"); break; }
         }
 
-        int systemAccent;
-        try { systemAccent = mContext.getColor(android.R.color.system_accent1_600); }
-        catch (Throwable t) { systemAccent = Color.RED; }
-        int colorToApply = mRedOneMode == 2 ? systemAccent : mRedOneColor;
+        int colorToApply = mRedOneMode == 2 ? accentForRedOne() : mRedOneColor;
 
         SpannableString spannableString = new SpannableString(sb);
         for (int i = 0; i < 2 && i < length; i++) {

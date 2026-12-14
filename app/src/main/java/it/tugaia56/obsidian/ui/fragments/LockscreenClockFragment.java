@@ -51,6 +51,9 @@ import it.tugaia56.obsidian.utils.ObsidianPrefs;
  */
 public class LockscreenClockFragment extends Fragment {
 
+    private static final String KEY_RED_ONE_MODE  = "OBS_LS_STOCK_RED_MODE";
+    private static final String KEY_RED_ONE_COLOR = "OBS_LS_STOCK_RED_COLOR";
+    private static final int RED_ONE_COLOR_DIALOG_ID = 7731;
     private static final String KEY_SWITCH       = "lockscreen_custom_clock_switch";
     private static final String KEY_STYLE        = "lockscreen_custom_clock_style";       // "0".."4"
     private static final String KEY_CUSTOM_FONT  = "lockscreen_custom_font";
@@ -78,6 +81,7 @@ public class LockscreenClockFragment extends Fragment {
     private DarkShadowColorListener mClockColorsAdapter;
     // Stato SOLO visivo (non persistito): lo switch attiva soltanto, il tocco sul nome
     // apre/chiude l'opzione sottostante — stesso pattern di QsTilesCustomizeFragment.
+    private boolean mCustomExpanded;
     private boolean mColorExpanded = false;
     private boolean mFontExpanded  = false;
 
@@ -118,10 +122,26 @@ public class LockscreenClockFragment extends Fragment {
         mColorItems.clear();
         List<RecyclerView.Adapter<?>> chain = new ArrayList<>();
 
-        GroupUtils.addGroup(chain, List.of(
-                gatingSwitch(getString(R.string.lockscreen_clock_switch), getString(R.string.lockscreen_clock_switch_summary), KEY_SWITCH),
-                clockStylePickerItem(false),
-                clockStylePickerItem(true)));
+        // orologio di sistema (quello personalizzato spento): il suo "Uno rosso"
+        if (android.os.Build.VERSION.SDK_INT >= 37 && !ObsidianPrefs.getBoolean(KEY_SWITCH, false)) {
+            GroupUtils.addGroup(chain, List.of(redOneModeItem()));
+        }
+
+        // stili e opzioni dell'orologio personalizzato: chiusi, si aprono toccando la riga (o accendendolo)
+        SwitchWidgetAdapter.SwitchItem customSwitch = gatingSwitch(getString(R.string.lockscreen_clock_switch),
+                getString(R.string.lockscreen_clock_switch_summary), KEY_SWITCH);
+        customSwitch.onChanged = () -> {
+            ObsidianPrefs.putBoolean(KEY_SWITCH, customSwitch.checked);
+            mCustomExpanded = customSwitch.checked;
+            rebuild();
+        };
+        customSwitch.onRowClick = () -> { mCustomExpanded = !mCustomExpanded; rebuild(); };
+        if (!mCustomExpanded) {
+            GroupUtils.addGroup(chain, List.of(customSwitch));
+            finishRebuild(chain);
+            return;
+        }
+        GroupUtils.addGroup(chain, List.of(customSwitch, clockStylePickerItem(false), clockStylePickerItem(true)));
 
         int currentStyle = 0;
         try { currentStyle = Integer.parseInt(ObsidianPrefs.getString(KEY_STYLE, "0")); } catch (NumberFormatException ignored) {}
@@ -179,6 +199,41 @@ public class LockscreenClockFragment extends Fragment {
                 sliderItem(getString(R.string.lockscreen_clock_bottom_margin_title), KEY_BOTTOM_MARGIN, -200, 600, 40, "dp", true)));
 
         finishRebuild(chain);
+    }
+
+    // ── Comportamento Uno rosso (schermata di blocco) ─────────────────────────
+
+    private ListWidgetAdapter.ListItem redOneModeItem() {
+        String[] entries = getResources().getStringArray(R.array.qs_header_red_one_mode_entries);
+        int mode = redOneMode();
+        return new ListWidgetAdapter.ListItem(getString(R.string.qs_header_stock_uno_rosso),
+                entries[mode >= 0 && mode < entries.length ? mode : 0], this::showRedOneModeDialog);
+    }
+
+    private int redOneMode() {
+        try { return Integer.parseInt(ObsidianPrefs.getString(KEY_RED_ONE_MODE, "0")); }
+        catch (NumberFormatException e) { return 0; }
+    }
+
+    private void showRedOneModeDialog() {
+        String[] entries = getResources().getStringArray(R.array.qs_header_red_one_mode_entries);
+        ObsidianTheme.themeDialog(new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(getString(R.string.qs_header_stock_uno_rosso))
+                .setSingleChoiceItems(entries, redOneMode(), (d, which) -> {
+                    d.dismiss();
+                    if (which == entries.length - 1) {
+                        // ultima scelta: colore personalizzato, la modalita' si salva quando il colore arriva
+                        if (getActivity() instanceof MainActivity) {
+                            ((MainActivity) getActivity()).showColorPickerDialog(RED_ONE_COLOR_DIALOG_ID,
+                                    ObsidianPrefs.getInt(KEY_RED_ONE_COLOR, android.graphics.Color.RED), true, true, true);
+                        }
+                        return;
+                    }
+                    ObsidianPrefs.putString(KEY_RED_ONE_MODE, String.valueOf(which));
+                    rebuild();
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show());
     }
 
     private void finishRebuild(List<RecyclerView.Adapter<?>> chain) {
@@ -266,6 +321,12 @@ public class LockscreenClockFragment extends Fragment {
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onColorSelected(ColorSelectedEvent event) {
+        if (event.dialogId() == RED_ONE_COLOR_DIALOG_ID) {
+            ObsidianPrefs.putInt(KEY_RED_ONE_COLOR, event.color());
+            ObsidianPrefs.putString(KEY_RED_ONE_MODE, "3");
+            rebuild();
+            return;
+        }
         for (DarkShadowItem item : mColorItems) {
             if (event.dialogId() != System.identityHashCode(item)) continue;
             ObsidianPrefs.putBoolean(item.getOverlayName() + "_use_accent", false); // picking implies custom

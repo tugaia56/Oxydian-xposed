@@ -99,6 +99,8 @@ public class ModPacks {
     private static List<Class<? extends XposedMods>> allMods(String packageName) {
         List<Class<? extends XposedMods>> mods = new ArrayList<>();
         if (Constants.Packages.SYSTEM_UI.equals(packageName) && XPLauncher.isOplusRom()) {
+            // tra i primi: aspetta il caricamento del plugin dell'orologio di blocco
+            mods.add(it.tugaia56.obsidian.xposed.hooks.systemui.LockRedOneMod.class);
             mods.add(QsBackground.class);
             mods.add(QsHeaderImage.class);
             mods.add(QsHeaderClock.class);

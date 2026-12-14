@@ -9,6 +9,9 @@ Aggiunto:
 - Nova Launcher: menu dell'icona premuta e finestra «Modifica collegamento» con sfondo del tema e bordo accento (spunta Nova in LSPosed per Oxydian)
 - All’avvio i colori del modulo si caricano dopo il PIN, a telefono più calmo: la schermata del PIN non si blocca più per questo
 Aggiornato:
+- Uno rosso: la scelta vale ora anche per la schermata di blocco, separata da quella delle Impostazioni rapide
+- Orologio della schermata di blocco: stili e opzioni si aprono toccando «Orologio Personalizzato»
+- Orologio Impostazioni Rapide: il reset della grandezza ora è al 100%
 - Cerca: trova le singole opzioni di tutte le pagine (da 3 lettere), con descrizione; un tocco porta sulla riga e la fa lampeggiare
 - Avvio del telefono più leggero
 - Chip dell'orologio: stretto sul testo, larghezza esatta, spessore del bordo a passi di 0,5 dp
