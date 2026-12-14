@@ -591,6 +591,7 @@ public class QsHeaderClock extends XposedMods {
             container.addView(clockView);
             container.setVisibility(View.VISIBLE);
         }
+        if (!mEnabled) applyStockPrefs();
     }
 
     @SuppressLint("DiscouragedApi")
@@ -656,12 +657,30 @@ public class QsHeaderClock extends XposedMods {
     }
 
     private void setStockVisible(boolean visible) {
-        int vis = visible ? View.VISIBLE : View.INVISIBLE;
-        for (TextView tv : mStockClocks) if (tv != null) tv.setVisibility(vis);
-        for (TextView tv : mStockDates)  if (tv != null) tv.setVisibility(vis);
-        for (View v : mStockViews)
-            if (v != null && !"obs_qs_clock_container".equals(v.getTag()))
-                v.setVisibility(vis);
+        List<View> all = new ArrayList<>(mStockClocks);
+        all.addAll(mStockDates);
+        all.addAll(mStockViews);
+        for (View v : all) {
+            if (v == null || "obs_qs_clock_container".equals(v.getTag())) continue;
+            if (visible) restore(v);
+            else hide(v, View.INVISIBLE);
+        }
+    }
+
+    /**
+     * 2026-12-14: si ripristina solo cio' che abbiamo nascosto noi. Forzare VISIBLE faceva
+     * ricomparire la data che lo stock tiene nascosta, sopra l'ora della tendina.
+     */
+    private final java.util.Map<View, Integer> mHidden = new java.util.WeakHashMap<>();
+
+    private void hide(View v, int visibility) {
+        if (!mHidden.containsKey(v)) mHidden.put(v, v.getVisibility());
+        v.setVisibility(visibility);
+    }
+
+    private void restore(View v) {
+        Integer before = mHidden.remove(v);
+        if (before != null) v.setVisibility(before);
     }
 
     /**
@@ -680,14 +699,18 @@ public class QsHeaderClock extends XposedMods {
             }
         }
 
-        int dateVis = mStockHideDate ? View.GONE : View.VISIBLE;
-        for (TextView tv : mStockDates) if (tv != null) tv.setVisibility(dateVis);
+        for (TextView tv : mStockDates) {
+            if (tv == null) continue;
+            if (mStockHideDate) hide(tv, View.GONE); else restore(tv);
+        }
         if (!mStockHideDate && mStockDateColorOn) {
             for (TextView tv : mStockDates) if (tv != null) tv.setTextColor(mStockDateColor);
         }
 
-        int carrierVis = mStockHideCarrier ? View.GONE : View.VISIBLE;
-        for (TextView tv : mStockCarriers) if (tv != null) tv.setVisibility(carrierVis);
+        for (TextView tv : mStockCarriers) {
+            if (tv == null) continue;
+            if (mStockHideCarrier) hide(tv, View.GONE); else restore(tv);
+        }
 
         for (TextView tv : mStockClocks) ChipStyleHelper.apply(tv, mContext, CLOCK_CHIP_PREFIX);
         if (!mStockHideDate) {

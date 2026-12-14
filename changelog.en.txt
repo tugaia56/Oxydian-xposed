@@ -17,3 +17,6 @@ Changed:
 - Messages: theme background, accent border on the message bar and on the chat theme page
 - SD Maid SE: buttons, bottom bar, result panel and switches follow the theme
 - Animated clock on the lock screen and AOD: uses less power
+
+Fixed:
+- Notification shade: the date no longer shows on top of the time (Quick Settings clock turned off)

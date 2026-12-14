@@ -17,3 +17,6 @@ Aggiornato:
 - Messaggi: sfondo del tema, barra di scrittura e pagina del tema chat con bordo accento
 - SD Maid SE: pulsanti, barra in basso, pannello del risultato e interruttori seguono il tema
 - Orologio animato su blocco e AOD: consuma meno
+
+Corretto:
+- Tendina: la data non compare più sopra l’ora (Orologio Impostazioni Rapide spento)
