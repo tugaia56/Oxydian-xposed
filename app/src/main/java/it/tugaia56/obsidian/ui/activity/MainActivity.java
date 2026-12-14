@@ -105,6 +105,7 @@ public class MainActivity extends AppCompatActivity implements ColorPickerDialog
     private EditText mGlobalSearchEt;
     private LinearLayout mRecentSearchesRow;
     private List<SearchEntry> mAllSearchItems;
+    private List<SearchEntry> mOptionItems; // singole opzioni, create alla prima ricerca di 3 lettere
     private android.graphics.drawable.Drawable mSearchClearIcon;
 
     private static final String KEY_RECENT_SEARCHES = "global_search_recent_queries";
@@ -445,9 +446,20 @@ public class MainActivity extends AppCompatActivity implements ColorPickerDialog
         // whose title/keywords cover those words separately (e.g. title "Icone Batteria" + a
         // "barra batteria" keyword) — matching the whole query as one substring against a single
         // field never found anything unless someone typed the exact title.
-        String[] words = query.toLowerCase(Locale.getDefault()).trim().split("\\s+");
+        String[] words = searchKey(query).trim().split("\\s+");
+        boolean withOptions = query.trim().length() >= OPTION_SEARCH_MIN_CHARS;
         List<SearchEntry> results = new ArrayList<>();
-        for (SearchEntry e : mAllSearchItems) {
+        // in cima chi ha nel titolo parole che iniziano cosi' ("uno" -> "Uno rosso"), poi le lettere in mezzo
+        // a una parola ("Nessuno") o nelle parole chiave, in fondo chi le ha solo nella descrizione
+        List<SearchEntry> midWord = new ArrayList<>();
+        List<SearchEntry> byDetails = new ArrayList<>();
+        List<SearchEntry> candidates = new ArrayList<>(mAllSearchItems);
+        if (withOptions) {
+            if (mOptionItems == null) mOptionItems = buildOptionItems(mAllSearchItems);
+            candidates.addAll(mOptionItems);
+        }
+        for (SearchEntry e : candidates) {
+            boolean onlyDetails = false;
             boolean allWordsMatch = true;
             for (String word : words) {
                 // e.subtitle is NOT matched here on purpose: for nested entries it's a "lives
@@ -456,19 +468,28 @@ public class MainActivity extends AppCompatActivity implements ColorPickerDialog
                 // filed under that section (clock style, notifications, ...) regardless of
                 // relevance. Top-level section entries keep their own topic words as keywords,
                 // so they stay findable without this.
-                boolean wordMatch = e.title.toLowerCase(Locale.getDefault()).contains(word);
+                boolean wordMatch = searchKey(e.title).contains(word);
                 if (!wordMatch) {
                     for (String kw : e.keywords) {
-                        if (kw != null && kw.toLowerCase(Locale.getDefault()).contains(word)) {
+                        if (kw != null && searchKey(kw).contains(word)) {
                             wordMatch = true;
                             break;
                         }
                     }
                 }
+                if (!wordMatch && searchKey(e.details).contains(word)) {
+                    wordMatch = true;
+                    onlyDetails = true;
+                }
                 if (!wordMatch) { allWordsMatch = false; break; }
             }
-            if (allWordsMatch) results.add(e);
+            if (!allWordsMatch) continue;
+            if (onlyDetails) byDetails.add(e);
+            else if (startsWords(e.title, words)) results.add(e);
+            else midWord.add(e);
         }
+        results.addAll(midWord);
+        results.addAll(byDetails);
         if (results.isEmpty()) {
             // Hiding the (empty) results RV here would just reveal the tab underneath —
             // show an explicit "no results" state instead so it can't be mistaken for a
@@ -492,10 +513,98 @@ public class MainActivity extends AppCompatActivity implements ColorPickerDialog
             mBottomNav.setSelectedItemId(entry.tabId);
             // Navigate to sub-fragment if applicable
             if (entry.pageSupplier != null) {
-                navigateTo(entry.pageSupplier.get(), entry.pageTitle);
+                Fragment page = entry.pageSupplier.get();
+                navigateTo(page, entry.pageTitle);
+                // voce dell'indice: si porta anche la riga in vista, a pagina aperta
+                if (entry.option) mSearchResultsRv.postDelayed(() -> revealRow(page, entry.title), 400);
             }
         }));
         mSearchResultsRv.setVisibility(View.VISIBLE);
+    }
+
+    // ── Riga trovata ──────────────────────────────────────────────────────────
+
+    /** Come OC: scorre la pagina fino alla riga cercata e la fa lampeggiare. Se la riga non c'e'
+     *  (opzione nascosta finche' non se ne attiva un'altra) resta solo la pagina aperta. */
+    private void revealRow(Fragment page, String title) {
+        View root = page.getView();
+        if (root == null) return;
+        try {
+            RecyclerView rv = findRecycler(root);
+            if (rv == null || rv.getAdapter() == null) {
+                TextView text = findText(root, title);
+                if (text != null) {
+                    text.requestRectangleOnScreen(new android.graphics.Rect(0, 0, text.getWidth(), text.getHeight()));
+                    flash(text, root);
+                }
+                return;
+            }
+            int position = positionOf(rv, title);
+            if (position < 0) return;
+            if (rv.getLayoutManager() instanceof LinearLayoutManager lm) lm.scrollToPositionWithOffset(position, rv.getHeight() / 4);
+            else rv.scrollToPosition(position);
+            rv.postDelayed(() -> {
+                RecyclerView.ViewHolder holder = rv.findViewHolderForAdapterPosition(position);
+                TextView text = holder == null ? null : findText(holder.itemView, title);
+                if (text != null) flash(text, rv);
+            }, 200);
+        } catch (Throwable t) {
+            android.util.Log.w("Oxydian", "revealRow: " + t);
+        }
+    }
+
+    /** Le righe fuori schermo non esistono ancora: si costruiscono a parte per leggerne il testo. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static int positionOf(RecyclerView rv, String title) {
+        RecyclerView.Adapter adapter = rv.getAdapter();
+        for (int i = 0; i < adapter.getItemCount(); i++) {
+            RecyclerView.ViewHolder holder = adapter.createViewHolder(rv, adapter.getItemViewType(i));
+            adapter.bindViewHolder(holder, i);
+            if (findText(holder.itemView, title) != null) return i;
+        }
+        return -1;
+    }
+
+    private static RecyclerView findRecycler(View view) {
+        if (view instanceof RecyclerView rv) return rv;
+        if (view instanceof ViewGroup group) {
+            for (int i = 0; i < group.getChildCount(); i++) {
+                RecyclerView found = findRecycler(group.getChildAt(i));
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
+    private static TextView findText(View view, String title) {
+        if (view.getVisibility() != View.VISIBLE) return null;
+        if (view instanceof TextView text && text.getText().toString().equalsIgnoreCase(title)) return text;
+        if (view instanceof ViewGroup group) {
+            for (int i = 0; i < group.getChildCount(); i++) {
+                TextView found = findText(group.getChildAt(i), title);
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
+    /** Due lampi in colore accento sull'intera riga che contiene il testo. */
+    private void flash(View text, View list) {
+        View row = text;
+        while (row.getParent() instanceof View parent && parent != list && row.getWidth() < list.getWidth() * 3 / 4) row = parent;
+        GradientDrawable mark = new GradientDrawable();
+        mark.setColor((ObsidianTheme.accentColor() & 0x00FFFFFF) | 0x66000000);
+        mark.setCornerRadius(14 * getResources().getDisplayMetrics().density);
+        mark.setAlpha(0);
+        View target = row;
+        target.setForeground(mark);
+        android.animation.ValueAnimator blink = android.animation.ValueAnimator.ofInt(0, 255, 0, 255, 0);
+        blink.setDuration(2000);
+        blink.addUpdateListener(a -> mark.setAlpha((int) a.getAnimatedValue()));
+        blink.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override public void onAnimationEnd(android.animation.Animator animation) { target.setForeground(null); }
+        });
+        blink.start();
     }
 
     // ── Ricerche recenti ──────────────────────────────────────────────────────
@@ -756,7 +865,7 @@ public class MainActivity extends AppCompatActivity implements ColorPickerDialog
                 getString(R.string.qs_header_clock_section), getString(R.string.nav_quick_settings),
                 R.drawable.ic_qs, 0xFF00BCD4, R.id.tab_mods,
                 QsHeaderClockFragment::new, getString(R.string.qs_header_clock_section),
-                "qs", "intestazione", "header", "orologio", "clock", "data", "date", "red"));
+                "qs", "intestazione", "header", "orologio", "clock", "data", "date", "red", "rosso", "uno rosso", "red one"));
         all.add(new SearchEntry(
                 getString(R.string.qs_header_stock_clock_background_chip_style), getString(R.string.qs_header_clock_section),
                 R.drawable.ic_qs, 0xFF00BCD4, R.id.tab_mods,
@@ -854,6 +963,87 @@ public class MainActivity extends AppCompatActivity implements ColorPickerDialog
                     : e);
         }
         return all;
+    }
+
+    /** Lettere minime perche' compaiano anche le singole opzioni: con meno sarebbero centinaia. */
+    private static final int OPTION_SEARCH_MIN_CHARS = 3;
+    private static final String PAGES_PACKAGE = "it.tugaia56.obsidian.ui.fragments.";
+
+    /** Voci di tutte le pagine, dall'indice creato in compilazione (vedi build.gradle.kts). */
+    private List<SearchEntry> buildOptionItems(List<SearchEntry> pages) {
+        // scheda, icona e colore di una pagina: quelli della sua voce scritta a mano, se c'e'
+        java.util.Map<String, SearchEntry> byPage = new java.util.HashMap<>();
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (SearchEntry e : pages) {
+            if (e.pageSupplier == null) continue;
+            try {
+                String name = e.pageSupplier.get().getClass().getSimpleName();
+                byPage.putIfAbsent(name, e);
+                seen.add(name + "|" + searchKey(e.title));
+            } catch (Throwable ignored) {}
+        }
+
+        List<SearchEntry> out = new ArrayList<>();
+        java.util.Map<String, Boolean> hidden = new java.util.HashMap<>();
+        try (java.io.BufferedReader in = new java.io.BufferedReader(new java.io.InputStreamReader(
+                getAssets().open("search_index.tsv"), java.nio.charset.StandardCharsets.UTF_8))) {
+            String line;
+            while ((line = in.readLine()) != null) {
+                String[] row = line.split("\t", -1);
+                if (row.length < 4) continue;
+                String page = row[0];
+                String title = stringByName(row[1]);
+                if (title.length() < 3 || title.length() > 60 || title.contains("%") || title.contains("\n")) continue;
+                if (!seen.add(page + "|" + searchKey(title))) continue;
+
+                Class<?> cls;
+                try { cls = Class.forName(PAGES_PACKAGE + page); } catch (ClassNotFoundException gone) { continue; }
+                Supplier<Fragment> supplier = () -> {
+                    try { return (Fragment) cls.getDeclaredConstructor().newInstance(); }
+                    catch (Exception e) { throw new IllegalStateException(e); }
+                };
+                if (it.tugaia56.obsidian.ui.PureAndroidFilter.active()
+                        && hidden.computeIfAbsent(page, p -> it.tugaia56.obsidian.ui.PureAndroidFilter.hiddenPage(supplier))) continue;
+
+                SearchEntry known = byPage.get(page);
+                String pageTitle = stringByName(row[3]);
+                if (pageTitle.isEmpty()) pageTitle = known != null ? known.pageTitle : title;
+                // card come in OC: descrizione dell'opzione e sotto la pagina in cui si trova
+                String details = stringByName(row[2]);
+                if (details.contains("%")) details = "";
+                SearchEntry entry = new SearchEntry(title, details.isEmpty() ? "› " + pageTitle : details + "\n› " + pageTitle,
+                        known != null ? known.iconRes : R.drawable.ic_mods_tools,
+                        known != null ? known.accentColor : 0xFF2196F3,
+                        known != null ? known.tabId : R.id.tab_mods,
+                        supplier, pageTitle);
+                entry.details = details;
+                entry.option = true;
+                out.add(entry);
+            }
+        } catch (java.io.IOException e) {
+            android.util.Log.w("Oxydian", "search_index: " + e);
+        }
+        return out;
+    }
+
+    @android.annotation.SuppressLint("DiscouragedApi")
+    private String stringByName(String name) {
+        if (name.isEmpty()) return "";
+        int id = getResources().getIdentifier(name, "string", getPackageName());
+        return id == 0 ? "" : getString(id);
+    }
+
+    /** True se ogni parola cercata e' l'inizio di una parola del titolo. */
+    private static boolean startsWords(String title, String[] words) {
+        String spaced = " " + searchKey(title).replaceAll("[^\\p{L}\\p{N}]+", " ");
+        for (String word : words) if (!spaced.contains(" " + word)) return false;
+        return true;
+    }
+
+    /** Minuscole e senza accenti: "luminosita" trova "Luminosità". */
+    private static String searchKey(String text) {
+        return java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFD)
+                .replaceAll("\\p{M}+", "").toLowerCase(Locale.ROOT);
     }
 
     private void hideGlobalSearch() {
@@ -1049,6 +1239,10 @@ public class MainActivity extends AppCompatActivity implements ColorPickerDialog
         final Supplier<Fragment> pageSupplier;
         final String pageTitle;
         final String[] keywords;
+        /** Descrizione dell'opzione (solo voci dell'indice): si cerca anche li'. */
+        String details = "";
+        /** Voce dell'indice: al tocco si porta in vista la riga. */
+        boolean option = false;
 
         SearchEntry(String title, String subtitle, @DrawableRes int iconRes,
                     int accentColor, int tabId,

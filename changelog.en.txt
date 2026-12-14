@@ -9,6 +9,7 @@ Added:
 - Nova Launcher: the long-press icon menu and the “Edit shortcut” window get the theme background and an accent border (tick Nova in LSPosed for Oxydian)
 - At boot the module colours are loaded after the PIN, once the phone is calmer: the PIN screen no longer freezes because of this
 Changed:
+- Search: finds the single options of every page (from 3 letters), with their description; a tap goes to the row and blinks it
 - Lighter phone boot
 - Clock chip: drawn around the text, exact width, border width in 0.5 dp steps
 - “Hide clock” is now in the Clock style page
