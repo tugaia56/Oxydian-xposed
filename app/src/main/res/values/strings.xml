@@ -285,6 +285,10 @@
     <string name="weather_custom_margins_summary">Moves the weather widget by adjusting its margins</string>
     <string name="weather_margin_top">Top Margin</string>
     <string name="weather_margin_left">Left Margin</string>
+    <string name="weather_style_title">Weather look</string>
+    <string name="weather_style_oxydian">Oxydian weather</string>
+    <string name="weather_widget_width">Widget width</string>
+    <string name="weather_widget_height">Widget height</string>
     <string name="lockscreen_weather_selection_title">Widget Background</string>
 
     <!-- Widget SdB → "Aggiungi Widget" (UI-only preview, no hook yet) -->

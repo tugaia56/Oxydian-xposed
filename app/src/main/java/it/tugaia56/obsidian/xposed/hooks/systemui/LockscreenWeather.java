@@ -76,6 +76,10 @@ public class LockscreenWeather extends XposedMods {
     private static final String LS_KEY_MARGIN_TOP     = "weather_margin_top";
     private static final String LS_KEY_MARGIN_LEFT    = "weather_margin_left";
     private static final String LS_KEY_BACKGROUND     = "weather_background";
+    // Widget di un'altra app al posto della pillola ("" = meteo di Oxydian), e la sua misura in dp
+    private static final String LS_KEY_WIDGET         = "lockscreen_weather_widget";
+    private static final String LS_KEY_WIDGET_W       = "lockscreen_weather_widget_w";
+    private static final String LS_KEY_WIDGET_H       = "lockscreen_weather_widget_h";
 
     // Chiavi AOD (stesse di AodWeatherFragment/AodWeather)
     private static final String AOD_KEY_ENABLED        = "aod_weather_enabled";
@@ -113,6 +117,9 @@ public class LockscreenWeather extends XposedMods {
     private int mLsColor = Color.WHITE;
     private boolean mLsColorUseAccent;
     private int mLsBackground;
+    private String mLsWidget = "";
+    private int mLsWidgetW = 200, mLsWidgetH = 185;
+    private LockAppWidget mAppWidget;
 
     // AOD
     private boolean mAodEnabled, mAodShowLocation = true, mAodShowCondition = true, mAodShowHumidity, mAodShowWind;
@@ -169,6 +176,10 @@ public class LockscreenWeather extends XposedMods {
         mLsMarginLeft    = Xprefs.getInt(LS_KEY_MARGIN_LEFT, 0);
         mLsBackground    = parseInt(Xprefs.getString(LS_KEY_BACKGROUND, "0"), 0);
 
+        mLsWidget        = Xprefs.getString(LS_KEY_WIDGET, "");
+        mLsWidgetW       = Xprefs.getInt(LS_KEY_WIDGET_W, 200);
+        mLsWidgetH       = Xprefs.getInt(LS_KEY_WIDGET_H, 185);
+
         mAodEnabled       = Xprefs.getBoolean(AOD_KEY_ENABLED, false);
         mAodShowLocation  = Xprefs.getBoolean(AOD_KEY_SHOW_LOCATION, true);
         mAodShowCondition = Xprefs.getBoolean(AOD_KEY_SHOW_CONDITION, true);
@@ -218,6 +229,8 @@ public class LockscreenWeather extends XposedMods {
             return;
         }
 
+        LockAppWidget.hookActivityStarter(lp.classLoader);
+
         KeyguardUiState.hook(lp.classLoader, st -> { mUiState = st; refreshForCurrentState(); });
         KeyguardUiState.watchScreen(mContext, this::refreshForCurrentState);
         XposedBridge.log("[ Obsidian ] LockscreenWeather: hooked OplusKeyguardStyleBaseClock.getView");
@@ -248,6 +261,9 @@ public class LockscreenWeather extends XposedMods {
         if (mContainer == null) return;
         boolean enabled = isEnabledForState(state);
 
+        if (mAppWidget == null) mAppWidget = new LockAppWidget(mContext);
+        if (mLsWidget.isEmpty()) mAppWidget.release();
+
         Object existing = ViewHelper.findViewWithTag(mContainer, TAG_MARKER);
         if (!enabled) {
             if (existing instanceof ViewGroup existingView) {
@@ -261,16 +277,29 @@ public class LockscreenWeather extends XposedMods {
 
         if (existing instanceof LinearLayout existingContainer) {
             mWidgetContainer = existingContainer;
-            mWeatherView = mWidgetContainer.getChildCount() > 0
-                    && mWidgetContainer.getChildAt(0) instanceof CurrentWeatherView cwv ? cwv : null;
         } else {
             mWidgetContainer = new LinearLayout(mContext);
             mWidgetContainer.setTag(TAG_MARKER);
-            mWeatherView = new CurrentWeatherView(mContext);
-            mWidgetContainer.addView(mWeatherView);
             mContainer.addView(mWidgetContainer);
         }
+        mWeatherView = mWidgetContainer.getChildCount() > 0
+                && mWidgetContainer.getChildAt(0) instanceof CurrentWeatherView cwv ? cwv : null;
 
+        // Widget scelto dall'utente: solo sul blocco, l'AOD tiene la pillola (schermo sempre acceso)
+        if (state != UI_STATE_AOD && !mLsWidget.isEmpty()) {
+            if (mWeatherView != null) mWidgetContainer.removeView(mWeatherView);
+            mWeatherView = null;
+            if (mAppWidget.show(mWidgetContainer, mLsWidget, mLsWidgetW, mLsWidgetH)) {
+                placeContainer(mLsCentered, mLsMarginsOn, mLsMarginTop, mLsMarginLeft);
+                return;
+            }
+        }
+        mAppWidget.hide();
+
+        if (mWeatherView == null) {
+            mWeatherView = new CurrentWeatherView(mContext);
+            mWidgetContainer.addView(mWeatherView);
+        }
         refreshView(state);
         requestWeatherIfStale();
     }
@@ -313,6 +342,10 @@ public class LockscreenWeather extends XposedMods {
         // Solo SdB — l'AOD non ha questa impostazione, resta senza sfondo come finora.
         mWeatherView.updateWeatherBg(isAod ? 0 : mLsBackground, appAccentColor(), appAccent2Color());
 
+        placeContainer(centered, marginsOn, marginTop, marginLeft);
+    }
+
+    private void placeContainer(boolean centered, boolean marginsOn, int marginTop, int marginLeft) {
         if (mWidgetContainer != null) {
             mWidgetContainer.setGravity(centered ? Gravity.CENTER_HORIZONTAL : Gravity.START);
             ViewGroup.LayoutParams lpRaw = mWidgetContainer.getLayoutParams();

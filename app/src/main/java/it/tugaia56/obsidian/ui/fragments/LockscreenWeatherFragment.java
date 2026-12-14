@@ -1,6 +1,12 @@
 package it.tugaia56.obsidian.ui.fragments;
 
 import android.app.AlertDialog;
+import android.appwidget.AppWidgetManager;
+import android.appwidget.AppWidgetProviderInfo;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.pm.PackageManager;
+import android.graphics.drawable.Drawable;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
@@ -10,12 +16,14 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
+import android.widget.BaseAdapter;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.RadioButton;
+import android.widget.RemoteViews;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -87,6 +95,9 @@ public class LockscreenWeatherFragment extends Fragment {
     private static final String KEY_BACKGROUND     = "weather_background";        // "0".."2"
     private static final String KEY_FONT_SWITCH    = "ls_weather_custom_font_enabled";
     private static final String KEY_ICON_PACK      = "weather_icon_pack";         // shared
+    private static final String KEY_WIDGET         = "lockscreen_weather_widget";   // "" = meteo Oxydian
+    private static final String KEY_WIDGET_W       = "lockscreen_weather_widget_w"; // dp
+    private static final String KEY_WIDGET_H       = "lockscreen_weather_widget_h";
 
     private RecyclerView mRv;
     private final List<DarkShadowItem> mColorItems = new ArrayList<>();
@@ -154,7 +165,14 @@ public class LockscreenWeatherFragment extends Fragment {
         weatherSwitch.onRowClick = () -> { mWeatherExpanded = !mWeatherExpanded; rebuild(); };
         topRows.add(weatherSwitch);
 
-        if (mWeatherExpanded) {
+        // con un widget al posto della pillola, le opzioni della pillola non servono
+        boolean widget = !ObsidianPrefs.getString(KEY_WIDGET, "").isEmpty();
+        if (mWeatherExpanded) topRows.add(widgetChoiceItem());
+        if (mWeatherExpanded && widget) {
+            topRows.add(sliderItem(getString(R.string.weather_widget_width), KEY_WIDGET_W, 80, 360, 200, "dp", 5));
+            topRows.add(sliderItem(getString(R.string.weather_widget_height), KEY_WIDGET_H, 60, 360, 185, "dp", 5));
+        }
+        if (mWeatherExpanded && !widget) {
             topRows.add(singleChoiceItem(getString(R.string.weather_update_interval_title),
                     KEY_UPDATE_INTERVAL, R.array.weather_update_interval_entries));
             topRows.add(lastUpdateItem());
@@ -170,7 +188,7 @@ public class LockscreenWeatherFragment extends Fragment {
         }
         it.tugaia56.obsidian.ui.adapters.GroupUtils.addGroup(chain, topRows);
 
-        if (mWeatherExpanded) {
+        if (mWeatherExpanded && !widget) {
             chain.add(new SectionTitleAdapter(List.of(getString(R.string.lockscreen_weather_selection_title))));
             List<Object> displayRows = new ArrayList<>(List.of(
                     prefSwitch(getString(R.string.weather_show_location), getString(R.string.weather_show_location_summary), KEY_SHOW_LOCATION),
@@ -182,9 +200,9 @@ public class LockscreenWeatherFragment extends Fragment {
             it.tugaia56.obsidian.ui.adapters.GroupUtils.addGroup(chain, displayRows);
         }
 
-        chain.add(colorRow());
+        if (!widget) chain.add(colorRow());
 
-        if (mWeatherExpanded) {
+        if (mWeatherExpanded && !widget) {
             List<Object> locRows = new ArrayList<>();
             boolean manual = ObsidianPrefs.getBoolean(KEY_LOC_SWITCH, false);
             SwitchWidgetAdapter.SwitchItem locSwitch = new SwitchWidgetAdapter.SwitchItem(
@@ -222,7 +240,7 @@ public class LockscreenWeatherFragment extends Fragment {
             bottomRows.add(sliderItem(getString(R.string.weather_margin_top), KEY_MARGIN_TOP, -400, 400, 0, "dp", 10));
             bottomRows.add(sliderItem(getString(R.string.weather_margin_left), KEY_MARGIN_LEFT, 0, 100, 0, "dp"));
         }
-        if (mWeatherExpanded) {
+        if (mWeatherExpanded && !widget) {
             bottomRows.add(backgroundItem());
         }
         it.tugaia56.obsidian.ui.adapters.GroupUtils.addGroup(chain, bottomRows);
@@ -237,7 +255,7 @@ public class LockscreenWeatherFragment extends Fragment {
         fontSwitch.onRowClick = () -> { mFontExpanded = !mFontExpanded; rebuild(); };
         fontRows.add(fontSwitch);
         if (mFontExpanded) fontRows.add(stubItem(getString(R.string.pick_font_title), getString(R.string.pick_font_summary)));
-        it.tugaia56.obsidian.ui.adapters.GroupUtils.addGroup(chain, fontRows);
+        if (!widget) it.tugaia56.obsidian.ui.adapters.GroupUtils.addGroup(chain, fontRows);
 
         android.os.Parcelable scrollState = mRv.getLayoutManager() != null
                 ? mRv.getLayoutManager().onSaveInstanceState() : null;
@@ -504,6 +522,103 @@ public class LockscreenWeatherFragment extends Fragment {
                 })
                 .setNegativeButton(R.string.cancel, null)
                 .show());
+    }
+
+    // ── Widget di un'altra app al posto della pillola ───────────────────────────
+
+    private ListWidgetAdapter.ListItem widgetChoiceItem() {
+        String title = getString(R.string.weather_style_title);
+        ComponentName chosen = ComponentName.unflattenFromString(ObsidianPrefs.getString(KEY_WIDGET, ""));
+        String label = getString(R.string.weather_style_oxydian);
+        if (chosen != null) {
+            for (AppWidgetProviderInfo info : AppWidgetManager.getInstance(requireContext()).getInstalledProviders()) {
+                if (chosen.equals(info.provider)) { label = widgetLabel(info); break; }
+            }
+        }
+        return new ListWidgetAdapter.ListItem(title, label, () -> showWidgetDialog(title));
+    }
+
+    private String appLabel(String packageName) {
+        PackageManager pm = requireContext().getPackageManager();
+        try { return pm.getApplicationLabel(pm.getApplicationInfo(packageName, 0)).toString(); }
+        catch (PackageManager.NameNotFoundException e) { return packageName; }
+    }
+
+    private String widgetLabel(AppWidgetProviderInfo info) {
+        String app = appLabel(info.provider.getPackageName());
+        String name = info.loadLabel(requireContext().getPackageManager());
+        return name.equals(app) ? app : app + " - " + name;
+    }
+
+    /** Anteprima del widget: immagine dell'app, oppure il suo layout di anteprima, oppure l'icona. */
+    private View widgetPreview(AppWidgetProviderInfo info, ViewGroup parent) {
+        Context context = requireContext();
+        try {
+            Drawable image = info.loadPreviewImage(context, 0);
+            if (image == null && info.previewLayout != 0) {
+                return new RemoteViews(info.provider.getPackageName(), info.previewLayout).apply(context, parent);
+            }
+            ImageView view = new ImageView(context);
+            view.setImageDrawable(image != null ? image : info.loadIcon(context, 0));
+            view.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            return view;
+        } catch (Throwable t) {
+            ImageView view = new ImageView(context);
+            view.setImageDrawable(info.loadIcon(context, 0));
+            return view;
+        }
+    }
+
+    private void showWidgetDialog(String title) {
+        List<AppWidgetProviderInfo> widgets = new ArrayList<>(
+                AppWidgetManager.getInstance(requireContext()).getInstalledProviders());
+        widgets.sort((a, b) -> widgetLabel(a).compareToIgnoreCase(widgetLabel(b)));
+        AlertDialog[] dialog = new AlertDialog[1];
+
+        ListView listView = new ListView(requireContext());
+        listView.setAdapter(new BaseAdapter() {
+            @Override public int getCount() { return widgets.size() + 1; }
+            @Override public Object getItem(int position) { return position; }
+            @Override public long getItemId(int position) { return position; }
+            @Override public View getView(int position, View convertView, ViewGroup parent) {
+                LinearLayout row = new LinearLayout(requireContext());
+                row.setOrientation(LinearLayout.VERTICAL);
+                row.setGravity(Gravity.CENTER_HORIZONTAL);
+                row.setPadding(dp(16), dp(12), dp(16), dp(12));
+                TextView text = new TextView(requireContext());
+                text.setTextColor(ObsidianTheme.systemDialogTextColor(requireContext()));
+                text.setTextSize(16);
+                text.setGravity(Gravity.CENTER_HORIZONTAL);
+                if (position == 0) {
+                    text.setText(R.string.weather_style_oxydian);
+                } else {
+                    AppWidgetProviderInfo info = widgets.get(position - 1);
+                    FrameLayout frame = new FrameLayout(requireContext());
+                    frame.addView(widgetPreview(info, frame), new FrameLayout.LayoutParams(dp(240), dp(130), Gravity.CENTER));
+                    row.addView(frame, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(130)));
+                    text.setText(widgetLabel(info));
+                }
+                row.addView(text);
+                // il tocco va alla riga, non ai pulsanti disegnati nell'anteprima
+                return new FrameLayout(requireContext()) {
+                    { addView(row); }
+                    @Override public boolean onInterceptTouchEvent(android.view.MotionEvent ev) { return true; }
+                };
+            }
+        });
+        listView.setOnItemClickListener((parent, v, position, id) -> {
+            ObsidianPrefs.putString(KEY_WIDGET,
+                    position == 0 ? "" : widgets.get(position - 1).provider.flattenToString());
+            dialog[0].dismiss();
+            rebuild();
+        });
+
+        dialog[0] = new AlertDialog.Builder(requireContext())
+                .setTitle(title)
+                .setView(listView)
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+        ObsidianTheme.themeDialog(dialog[0]);
     }
 
     private String choiceLabel(String key, int entriesArrayRes) {
