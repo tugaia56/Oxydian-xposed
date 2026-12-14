@@ -20,3 +20,4 @@ Changed:
 
 Fixed:
 - Notification shade: the date no longer shows on top of the time (Quick Settings clock turned off)
+- Red One: with “Default” the Android red 1 now shows; “Disabled” shows the plain time

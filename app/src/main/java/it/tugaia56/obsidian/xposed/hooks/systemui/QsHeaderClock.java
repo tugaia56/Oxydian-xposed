@@ -455,20 +455,23 @@ public class QsHeaderClock extends XposedMods {
         if (p.args.length < 2 || !(p.args[0] instanceof TextView)) return;
         TextView textView = (TextView) p.args[0];
 
-        if (mEnabled || mRedOneMode == 1) {
+        if (mEnabled) {
             p.setResult(true);
-            if (mEnabled) {
-                textView.setText("");
-                textView.setTextColor(Color.TRANSPARENT);
-            }
+            textView.setText("");
+            textView.setTextColor(Color.TRANSPARENT);
+            return;
+        }
+        if (mRedOneMode == 1) {
+            // Disattivato: ora semplice; false = l'orologio stock mette poi il suo colore.
+            textView.setText((CharSequence) p.args[1]);
+            p.setResult(false);
             return;
         }
         if (mRedOneMode == 2 || mRedOneMode == 3) {
             applyRedOneSpan(textView, (CharSequence) p.args[1]);
             p.setResult(true);
-            return;
         }
-        p.setResult(false); // mode 0: lascia fare allo stock
+        // Predefinito: non si tocca nulla, gira il metodo stock (setResult qui lo salterebbe).
     }
 
     private void applyRedOneSpan(TextView textView, CharSequence charSequence) {

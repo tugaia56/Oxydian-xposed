@@ -23,16 +23,45 @@ public class ChipStyleHelper {
 
     private ChipStyleHelper() {}
 
+    /**
+     * 2026-12-14: con il chip spento la vista non si tocca. Azzerare sfondo, spazi e margini "per
+     * sicurezza" cancellava i margini dello stock e metteva la data sopra l'ora nella tendina.
+     * Si ricorda com'era solo cio' che abbiamo decorato, e solo quello si ripristina.
+     */
+    private static final java.util.Map<View, Original> sOriginals = new java.util.WeakHashMap<>();
+
+    private record Original(android.graphics.drawable.Drawable background,
+                            int left, int top, int right, int bottom,
+                            int[] margins) {}
+
+    private static void remember(View view) {
+        if (sOriginals.containsKey(view)) return;
+        int[] margins = view.getLayoutParams() instanceof ViewGroup.MarginLayoutParams m
+                ? new int[]{m.leftMargin, m.topMargin, m.rightMargin, m.bottomMargin} : null;
+        sOriginals.put(view, new Original(view.getBackground(), view.getPaddingLeft(), view.getPaddingTop(),
+                view.getPaddingRight(), view.getPaddingBottom(), margins));
+    }
+
+    private static void restore(View view) {
+        Original o = sOriginals.remove(view);
+        if (o == null) return;
+        view.setBackground(o.background());
+        view.setPadding(o.left(), o.top(), o.right(), o.bottom());
+        if (o.margins() != null && view.getLayoutParams() instanceof ViewGroup.MarginLayoutParams m) {
+            m.setMargins(o.margins()[0], o.margins()[1], o.margins()[2], o.margins()[3]);
+            view.setLayoutParams(m);
+        }
+    }
+
     public static void apply(View view, Context context, String prefix) {
         if (view == null || Xprefs == null) return;
 
         boolean on = Xprefs.getBoolean(prefix + "_switch", false);
         if (!on) {
-            view.setBackground(null);
-            view.setPadding(0, 0, 0, 0);
-            applyMargins(view, context, 0, 0, 0, 0);
+            restore(view);
             return;
         }
+        remember(view);
 
         int style             = parseIntSafe(Xprefs.getString(prefix + "_style", "0"), 0);
         boolean fillAccent    = Xprefs.getBoolean(prefix + "_fill_accent", true);

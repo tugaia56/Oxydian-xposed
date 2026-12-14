@@ -20,3 +20,4 @@ Aggiornato:
 
 Corretto:
 - Tendina: la data non compare più sopra l’ora (Orologio Impostazioni Rapide spento)
+- Uno rosso: con «Predefinito» l’1 rosso di Android ora compare; «Disattivato» mostra l’ora normale
