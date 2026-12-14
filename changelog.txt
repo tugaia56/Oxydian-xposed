@@ -9,6 +9,7 @@ Aggiunto:
 - Nova Launcher: menu dell'icona premuta e finestra «Modifica collegamento» con sfondo del tema e bordo accento (spunta Nova in LSPosed per Oxydian)
 - All’avvio i colori del modulo si caricano dopo il PIN, a telefono più calmo: la schermata del PIN non si blocca più per questo
 Aggiornato:
+- Anteprime degli stili orologio: usano il colore accento di adesso, non quello salvato tempo fa
 - Blocco schermo: interruttore «Sotto l'orologio», meteo e pulsanti partono sotto l'orologio con qualsiasi stile
 - Nova: nella pagina dei widget le schede «Personale» e «Lavoro» sono pillole del tema, leggibili
 - Meteo sul blocco: al posto della pillola puoi mettere il widget di un'altra app (con anteprima e misura)

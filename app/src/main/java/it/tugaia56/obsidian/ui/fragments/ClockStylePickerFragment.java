@@ -304,14 +304,14 @@ public class ClockStylePickerFragment extends Fragment {
     private int accentColor() {
         boolean customColor = colorSwitchKey != null && ObsidianPrefs.getBoolean(colorSwitchKey, false);
         return (customColor && accentKey != null)
-                ? (ObsidianPrefs.getInt(accentKey, 0xFF006781) | 0xFF000000)
+                ? (ObsidianTheme.colorPref(accentKey, 0xFF006781) | 0xFF000000)
                 : (defaultAccentIsTheme ? ObsidianTheme.accentColor() : 0xFFFFFFFF);
     }
 
     private int textColor() {
         boolean customColor = colorSwitchKey != null && ObsidianPrefs.getBoolean(colorSwitchKey, false);
         return (customColor && textKey != null)
-                ? (ObsidianPrefs.getInt(textKey, 0xFFFFFFFF) | 0xFF000000)
+                ? (ObsidianTheme.colorPref(textKey, 0xFFFFFFFF) | 0xFF000000)
                 : 0xFFFFFFFF;
     }
 
