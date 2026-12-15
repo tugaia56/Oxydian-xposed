@@ -17,8 +17,8 @@ android {
         applicationId  = "it.tugaia56.oxydian"
         minSdk         = 31
         targetSdk      = 34
-        versionCode    = 118
-        versionName    = "1.1.16"
+        versionCode    = 119
+        versionName    = "1.1.17"
         buildConfigField("int", "MIN_SDK_VERSION", "$minSdk")
     }
     // Due file dello stesso modulo (stesso pacchetto e stessa firma, non si installano insieme): l'elenco "consigliate" di
