@@ -1600,4 +1600,10 @@
         <item>Cantos pequenos</item>
         <item>Quadrado</item>
     </string-array>
+    <string name="weather_below_clock">Abaixo do relógio</string>
+    <string name="weather_below_clock_summary">O clima e os botões começam abaixo do relógio, seja qual for o estilo</string>
+    <string name="weather_style_title">Aparência do clima</string>
+    <string name="weather_style_oxydian">Clima do Oxydian</string>
+    <string name="weather_widget_width">Largura do widget</string>
+    <string name="weather_widget_height">Altura do widget</string>
 </resources>

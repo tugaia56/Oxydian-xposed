@@ -1600,4 +1600,10 @@
         <item>Esquinas pequeñas</item>
         <item>Cuadrado</item>
     </string-array>
+    <string name="weather_below_clock">Debajo del reloj</string>
+    <string name="weather_below_clock_summary">El tiempo y los botones empiezan debajo del reloj, sea cual sea su estilo</string>
+    <string name="weather_style_title">Aspecto del tiempo</string>
+    <string name="weather_style_oxydian">Tiempo de Oxydian</string>
+    <string name="weather_widget_width">Ancho del widget</string>
+    <string name="weather_widget_height">Alto del widget</string>
 </resources>

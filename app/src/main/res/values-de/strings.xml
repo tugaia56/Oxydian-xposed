@@ -1600,4 +1600,10 @@
         <item>Kleine Ecken</item>
         <item>Quadrat</item>
     </string-array>
+    <string name="weather_below_clock">Unter der Uhr</string>
+    <string name="weather_below_clock_summary">Wetter und Schaltflächen beginnen unter der Uhr, egal welcher Stil</string>
+    <string name="weather_style_title">Wetter-Darstellung</string>
+    <string name="weather_style_oxydian">Oxydian-Wetter</string>
+    <string name="weather_widget_width">Widget-Breite</string>
+    <string name="weather_widget_height">Widget-Höhe</string>
 </resources>

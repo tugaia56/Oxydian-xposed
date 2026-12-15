@@ -1600,4 +1600,10 @@
         <item>Góc nhỏ</item>
         <item>Vuông</item>
     </string-array>
+    <string name="weather_below_clock">Bên dưới đồng hồ</string>
+    <string name="weather_below_clock_summary">Thời tiết và các nút bắt đầu bên dưới đồng hồ, bất kể kiểu nào</string>
+    <string name="weather_style_title">Giao diện thời tiết</string>
+    <string name="weather_style_oxydian">Thời tiết Oxydian</string>
+    <string name="weather_widget_width">Chiều rộng widget</string>
+    <string name="weather_widget_height">Chiều cao widget</string>
 </resources>

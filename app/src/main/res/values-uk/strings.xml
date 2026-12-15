@@ -1600,4 +1600,10 @@
         <item>Малі кути</item>
         <item>Квадрат</item>
     </string-array>
+    <string name="weather_below_clock">Під годинником</string>
+    <string name="weather_below_clock_summary">Погода й кнопки починаються під годинником за будь-якого стилю</string>
+    <string name="weather_style_title">Вигляд погоди</string>
+    <string name="weather_style_oxydian">Погода Oxydian</string>
+    <string name="weather_widget_width">Ширина віджета</string>
+    <string name="weather_widget_height">Висота віджета</string>
 </resources>

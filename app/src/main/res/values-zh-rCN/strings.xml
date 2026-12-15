@@ -1600,4 +1600,10 @@
         <item>小圆角</item>
         <item>方形</item>
     </string-array>
+    <string name="weather_below_clock">时钟下方</string>
+    <string name="weather_below_clock_summary">无论时钟样式如何，天气和按钮都从时钟下方开始</string>
+    <string name="weather_style_title">天气外观</string>
+    <string name="weather_style_oxydian">Oxydian 天气</string>
+    <string name="weather_widget_width">小部件宽度</string>
+    <string name="weather_widget_height">小部件高度</string>
 </resources>

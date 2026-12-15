@@ -1600,4 +1600,10 @@
         <item>Küçük köşeler</item>
         <item>Kare</item>
     </string-array>
+    <string name="weather_below_clock">Saatin altında</string>
+    <string name="weather_below_clock_summary">Hava durumu ve düğmeler, stili ne olursa olsun saatin altından başlar</string>
+    <string name="weather_style_title">Hava durumu görünümü</string>
+    <string name="weather_style_oxydian">Oxydian hava durumu</string>
+    <string name="weather_widget_width">Widget genişliği</string>
+    <string name="weather_widget_height">Widget yüksekliği</string>
 </resources>

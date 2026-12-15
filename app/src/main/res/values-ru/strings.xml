@@ -1600,4 +1600,10 @@
         <item>Малые углы</item>
         <item>Квадрат</item>
     </string-array>
+    <string name="weather_below_clock">Под часами</string>
+    <string name="weather_below_clock_summary">Погода и кнопки начинаются под часами при любом стиле</string>
+    <string name="weather_style_title">Вид погоды</string>
+    <string name="weather_style_oxydian">Погода Oxydian</string>
+    <string name="weather_widget_width">Ширина виджета</string>
+    <string name="weather_widget_height">Высота виджета</string>
 </resources>

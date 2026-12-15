@@ -1600,4 +1600,10 @@
         <item>Sudut kecil</item>
         <item>Persegi</item>
     </string-array>
+    <string name="weather_below_clock">Di bawah jam</string>
+    <string name="weather_below_clock_summary">Cuaca dan tombol mulai di bawah jam, apa pun gayanya</string>
+    <string name="weather_style_title">Tampilan cuaca</string>
+    <string name="weather_style_oxydian">Cuaca Oxydian</string>
+    <string name="weather_widget_width">Lebar widget</string>
+    <string name="weather_widget_height">Tinggi widget</string>
 </resources>
