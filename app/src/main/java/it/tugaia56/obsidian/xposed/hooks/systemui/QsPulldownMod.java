@@ -47,6 +47,19 @@ public class QsPulldownMod extends XposedMods {
     private Object mNotificationPanelViewController;
     private String mQsExpandMethodName;
 
+    /**
+     * Con i QS "separati" il sistema apre gia' le Impostazioni Rapide dal lato destro della status bar: la tirata
+     * veloce di Oxydian si sommava e il pannello si richiudeva da solo subito dopo l'apertura (2026-12-18).
+     * ColorOS 17 non ha piu' OplusSeparateNotificationAndQSState.getSeparateNotificationAndQSStateBySettings (che usa OC):
+     * si legge l'impostazione di sistema separate_noti_and_qs_enable ("true" = separati).
+     */
+    private boolean isSeparateStyle() {
+        try {
+            String v = android.provider.Settings.System.getString(mContext.getContentResolver(), "separate_noti_and_qs_enable");
+            return "true".equals(v) || "1".equals(v);
+        } catch (Throwable t) { return false; }
+    }
+
     public QsPulldownMod(Context context) { super(context); }
 
     @Override
@@ -109,7 +122,7 @@ public class QsPulldownMod extends XposedMods {
                 if (e1 == null || mNotificationPanelViewController == null) return false;
                 try {
                     int barState = (int) getObjectField(mNotificationPanelViewController, "mBarState");
-                    if (barState == STATUSBAR_MODE_SHADE && isValidFling(e1, e2, velocityY, .15f, 0.01f)) {
+                    if (barState == STATUSBAR_MODE_SHADE && !isSeparateStyle() && isValidFling(e1, e2, velocityY, .15f, 0.01f)) {
                         callMethod(mNotificationPanelViewController, mQsExpandMethodName);
                         return true;
                     }
