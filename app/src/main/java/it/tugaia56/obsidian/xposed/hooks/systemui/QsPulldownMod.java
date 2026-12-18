@@ -46,6 +46,17 @@ public class QsPulldownMod extends XposedMods {
 
     private Object mNotificationPanelViewController;
     private String mQsExpandMethodName;
+    private Object mSeparateState;   // OplusSeparateNotificationAndQSState (ColorOS 15+)
+
+    /**
+     * Con i QS "separati" il sistema apre gia' le Impostazioni Rapide dal lato destro della status bar: la tirata
+     * veloce di Oxydian si sommava e il pannello si richiudeva da solo subito dopo l'apertura (2026-12-18).
+     */
+    private boolean isSeparateStyle() {
+        if (mSeparateState == null) return false;
+        try { return (boolean) callMethod(mSeparateState, "getSeparateNotificationAndQSStateBySettings"); }
+        catch (Throwable t) { return false; }
+    }
 
     public QsPulldownMod(Context context) { super(context); }
 
@@ -67,6 +78,13 @@ public class QsPulldownMod extends XposedMods {
                 "com.android.systemui.shade.NotificationPanelViewController", lp.classLoader);
         Class<?> phoneStatusBarViewControllerClass = findClass(
                 "com.android.systemui.statusbar.phone.PhoneStatusBarViewController", lp.classLoader);
+
+        try {
+            Class<?> sepState = findClass("com.oplus.systemui.separate.OplusSeparateNotificationAndQSState", lp.classLoader);
+            hookAllConstructors(sepState, new XC_MethodHook() {
+                @Override protected void afterHookedMethod(MethodHookParam p) { mSeparateState = p.thisObject; }
+            });
+        } catch (Throwable ignored) {}
 
         mQsExpandMethodName = Arrays.stream(panelControllerClass.getMethods())
                 .anyMatch(m -> m.getName().equals("expandToQs"))
@@ -109,7 +127,7 @@ public class QsPulldownMod extends XposedMods {
                 if (e1 == null || mNotificationPanelViewController == null) return false;
                 try {
                     int barState = (int) getObjectField(mNotificationPanelViewController, "mBarState");
-                    if (barState == STATUSBAR_MODE_SHADE && isValidFling(e1, e2, velocityY, .15f, 0.01f)) {
+                    if (barState == STATUSBAR_MODE_SHADE && !isSeparateStyle() && isValidFling(e1, e2, velocityY, .15f, 0.01f)) {
                         callMethod(mNotificationPanelViewController, mQsExpandMethodName);
                         return true;
                     }
