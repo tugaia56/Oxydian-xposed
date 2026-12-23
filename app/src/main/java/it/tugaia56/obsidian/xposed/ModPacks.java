@@ -238,6 +238,9 @@ public class ModPacks {
         if (it.tugaia56.obsidian.xposed.hooks.alexa.AlexaColorMod.PKG.equals(packageName)) {
             mods.add(it.tugaia56.obsidian.xposed.hooks.alexa.AlexaColorMod.class);
         }
+        if (it.tugaia56.obsidian.xposed.hooks.colorremap.PayloadDumperMod.PKG.equals(packageName)) {
+            mods.add(it.tugaia56.obsidian.xposed.hooks.colorremap.PayloadDumperMod.class);   // card e tab attivo (Compose, colori di sistema)
+        }
         if (LogFoxMod.PKG.equals(packageName)) {
             mods.add(LogFoxMod.class);
         }
