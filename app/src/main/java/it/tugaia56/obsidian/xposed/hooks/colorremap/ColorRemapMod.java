@@ -1032,9 +1032,20 @@ public class ColorRemapMod extends XposedMods {
                             }
                             if (!ok) return;
                             if (!sReady) load();
-                            if (!sReady || sColors[ACCENT] < 0 || sBorderless) return;
+                            if (!sReady || sColors[ACCENT] < 0) return;
                             float dens = v.getResources().getDisplayMetrics().density;
                             android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+                            if (sBorderless) {
+                                // I miei file: senza il bordo i riquadri non avrebbero forma, prendono la tinta delle card
+                                // (I miei dispositivi ha gia' le sue fasce colorate)
+                                if (!"com.oneplus.filemanager".equals(lp.packageName)) return;
+                                g.setColor(0xFF000000 | sColors[CARDFILL]);
+                                g.setCornerRadius(12 * dens);
+                                v.setForceDarkAllowed(false);
+                                v.setBackground(g);
+                                v.post(() -> v.setBackground(g));   // le sei categorie rimettono il loro sfondo dopo l'aggancio
+                                return;
+                            }
                             g.setColor(0);
                             it.tugaia56.obsidian.xposed.utils.GradientBorder.setStroke(g, Math.round(1.5f * dens), 0xFF000000 | sColors[ACCENT]);
                             g.setCornerRadius((FRAME_RADIUS.containsKey(lp.packageName) ? FRAME_RADIUS.get(lp.packageName) : 12) * dens);
