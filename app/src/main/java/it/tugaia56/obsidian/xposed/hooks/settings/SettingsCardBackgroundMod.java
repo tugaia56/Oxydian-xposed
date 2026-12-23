@@ -454,6 +454,9 @@ public class SettingsCardBackgroundMod extends XposedMods {
                 View card = (id != 0) ? activity.findViewById(id) : null;
                 if (card == null) continue;
                 applyAccentBorder(card);
+                boolean borderless = it.tugaia56.obsidian.xposed.utils.CardStyle.borderless(activity);
+                int tileFill = borderless ? it.tugaia56.obsidian.xposed.utils.CardStyle.fill(activity) : cardColor();
+                if (borderless) roundedFill(card, tileFill);
                 // aod/icon/more restavano #262626 anche dopo il tint sopra — trovato il vero
                 // motivo via dumpsys activity --views dal vivo: ogni card esterna ha UN SOLO
                 // figlio, un RoundedConstraintLayout senza id stabile (id generati a runtime,
@@ -472,8 +475,9 @@ public class SettingsCardBackgroundMod extends XposedMods {
                 if ((needsInnerFix || layerCard) && card instanceof android.view.ViewGroup cardGroup
                         && cardGroup.getChildCount() > 0) {
                     View inner = cardGroup.getChildAt(0);
-                    inner.setBackgroundColor(cardColor());
-                    if (layerCard) tintCardImageLayer(inner);
+                    if (borderless) roundedFill(inner, tileFill);
+                    else inner.setBackgroundColor(tileFill);
+                    if (layerCard) tintCardImageLayer(inner, tileFill);
                 }
             } catch (Throwable ignored) {}
         }
@@ -562,8 +566,21 @@ public class SettingsCardBackgroundMod extends XposedMods {
      *  E COUICardListSelectedItemLayout). Il raggio prova a leggere getCardRoundCornerRadius() per
      *  riflessione (presente su COUICardView, non su COUICardListSelectedItemLayout — fallback
      *  silenzioso a 16dp in quel caso). */
+    /** Riquadro pieno senza bordo, con gli angoli tondi (la tinta e' diversa dalla pagina: niente spigoli). */
+    private void roundedFill(View v, int color) {
+        float radius = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 16, v.getResources().getDisplayMetrics());
+        try {
+            Object r = callMethod(v, "getCardRoundCornerRadius");
+            if (r instanceof Float && (Float) r > 0f) radius = (Float) r;
+        } catch (Throwable ignored) {}
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(color);
+        bg.setCornerRadius(radius);
+        v.setBackground(bg);
+    }
+
     /** Colora lo strato 0 (il fondo nero) del LayerDrawable dell'immagine di una card di com.oplus.wallpapers. */
-    private void tintCardImageLayer(View inner) {
+    private void tintCardImageLayer(View inner, int color) {
         try {
             if (!(inner instanceof android.view.ViewGroup g)) return;
             for (int i = 0; i < g.getChildCount(); i++) {
@@ -573,7 +590,7 @@ public class SettingsCardBackgroundMod extends XposedMods {
                 if (ld.getNumberOfLayers() < 1) continue;
                 android.graphics.drawable.Drawable base = ld.getDrawable(0);
                 if (base != null) {
-                    base.setColorFilter(new android.graphics.PorterDuffColorFilter(cardColor() | 0xFF000000,
+                    base.setColorFilter(new android.graphics.PorterDuffColorFilter(color | 0xFF000000,
                             android.graphics.PorterDuff.Mode.SRC_IN));
                     iv.invalidate();
                 }
@@ -607,6 +624,7 @@ public class SettingsCardBackgroundMod extends XposedMods {
 
     private void applyAccentBorder(View v) {
         try {
+            if (it.tugaia56.obsidian.xposed.utils.CardStyle.borderless(v.getContext())) return;
             float radius = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 16,
                     v.getResources().getDisplayMetrics());
             try {
@@ -645,9 +663,13 @@ public class SettingsCardBackgroundMod extends XposedMods {
                     activity.getResources().getDisplayMetrics());
             android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
             bg.setShape(android.graphics.drawable.GradientDrawable.RECTANGLE);
-            bg.setColor(0x00000000);
             bg.setCornerRadius(radius);
-            it.tugaia56.obsidian.xposed.utils.GradientBorder.setStroke(bg, (int) stroke, mAccentColor);
+            if (it.tugaia56.obsidian.xposed.utils.CardStyle.borderless(activity)) {
+                bg.setColor(it.tugaia56.obsidian.xposed.utils.CardStyle.fill(activity));
+            } else {
+                bg.setColor(0x00000000);
+                it.tugaia56.obsidian.xposed.utils.GradientBorder.setStroke(bg, (int) stroke, mAccentColor);
+            }
             v.setBackground(bg);
         } catch (Throwable ignored) {}
     }
