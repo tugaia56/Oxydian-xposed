@@ -1290,7 +1290,7 @@ public class MainActivity extends AppCompatActivity implements ColorPickerDialog
 
             int strokeColor = Color.argb(204,
                     Color.red(accent), Color.green(accent), Color.blue(accent));
-            h.card.setStrokeColor(strokeColor);
+            ObsidianTheme.styleCard(h.card, strokeColor, h.itemView.getContext().getColor(R.color.obs_surface));
 
             GradientDrawable bg = new GradientDrawable();
             bg.setShape(GradientDrawable.RECTANGLE);

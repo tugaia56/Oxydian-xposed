@@ -72,10 +72,8 @@ public class SystemColorsFragment extends Fragment {
 
         int cardColor  = ObsidianTheme.cardColor();
         int borderColor = ObsidianTheme.textColor(0x33);
-        previewCard.setCardBackgroundColor(cardColor);
-        previewCard.setStrokeColor(borderColor);
-        infoCard.setCardBackgroundColor(cardColor);
-        infoCard.setStrokeColor(borderColor);
+        ObsidianTheme.styleCard(previewCard, borderColor, cardColor);
+        ObsidianTheme.styleCard(infoCard, borderColor, cardColor);
         mHexLabel.setTextColor(ObsidianTheme.textColor(0xCC));
         tapHint.setTextColor(ObsidianTheme.textColor(0x55));
         infoTitle.setTextColor(ObsidianTheme.textColor());

@@ -145,7 +145,7 @@ public class NavAdapter extends RecyclerView.Adapter<NavAdapter.VH> {
 
         // Card border: accent color at ~35% alpha
         int strokeColor = Color.argb(204, Color.red(accent), Color.green(accent), Color.blue(accent));
-        h.card.setStrokeColor(strokeColor);
+        it.tugaia56.obsidian.utils.ObsidianTheme.styleCard(h.card, strokeColor, it.tugaia56.obsidian.utils.ObsidianTheme.cardColor());
 
         // Icon container: rounded square, 18% alpha fill + accent stroke
         GradientDrawable bg = new GradientDrawable();
@@ -158,7 +158,6 @@ public class NavAdapter extends RecyclerView.Adapter<NavAdapter.VH> {
         h.icon.setImageResource(item.iconRes);
         h.icon.setImageTintList(android.content.res.ColorStateList.valueOf(accent));
 
-        h.card.setCardBackgroundColor(it.tugaia56.obsidian.utils.ObsidianTheme.cardColor());
         h.title.setText(item.title);
         h.title.setTextColor(it.tugaia56.obsidian.utils.ObsidianTheme.textColor());
 

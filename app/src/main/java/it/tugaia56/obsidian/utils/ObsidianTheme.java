@@ -268,6 +268,15 @@ public class ObsidianTheme {
         return (a & 0x00FFFFFF) | (77 << 24);  // ~30 % opacity
     }
 
+    /** Card con bordo dell'app, secondo la scelta unica: col bordo (colori dati) oppure senza, piena nella tinta scelta. */
+    public static void styleCard(com.google.android.material.card.MaterialCardView card, int strokeColor, int background) {
+        Context ctx = card.getContext();
+        boolean borderless = it.tugaia56.obsidian.xposed.utils.CardStyle.borderless(ctx);
+        card.setStrokeWidth(borderless ? 0 : dp(ctx, 1));
+        card.setStrokeColor(strokeColor);
+        card.setCardBackgroundColor(borderless ? it.tugaia56.obsidian.xposed.utils.CardStyle.fill(ctx) : background);
+    }
+
     // ── Dialogs ──────────────────────────────────────────────────────────────
 
     /** Background for in-app dialogs that used to set the static, always-dark
