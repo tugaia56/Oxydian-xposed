@@ -32,6 +32,10 @@ public class SdMaidMod extends XposedMods {
     public static final String PROP_BUTTONS = "persist.obsidian.sdm_buttons";  // pulsanti; di serie 0
 
     private int mAccent = 0xFF908DFF, mBackground = 0xFF1B2029, mCard = 0xFF232936, mBar = 1, mButtons = 0;
+    // scelta unica "Bordo delle card": senza bordo card e pannello sono pieni nella tinta scelta, la barra resta
+    // scura (per non confondersi con le card) e i pulsanti prendono il viola leggero
+    private boolean mBorderless;
+    private int mCardFill, mBarFill, mButtonFill = 0x80908DFF;
     // rosa del pulsante tondo mentre scansiona e il suo testo/icona (colori fissi dell'app, misurati sullo schermo)
     private static final int TERTIARY = 0xFFF180BF, ON_TERTIARY = 0xFF520039, PINK_TEXT = 0xFFFF8FCC, OUTLINE = 0xFF7A6F9B;
     private long mAt = 0;
@@ -70,6 +74,15 @@ public class SdMaidMod extends XposedMods {
         mButtons = number(PROP_BUTTONS, 0);
         android.app.Application app = it.tugaia56.obsidian.xposed.bridge.AndroidAppHelper.currentApplication();
         Resources r = app != null ? app.getResources() : Resources.getSystem();
+        mBorderless = app != null && it.tugaia56.obsidian.xposed.utils.CardStyle.borderless(app);
+        if (mBorderless) {
+            mCardFill = it.tugaia56.obsidian.xposed.utils.CardStyle.fill(app);
+            // con le card "Scuro" la barra scura si confonderebbe: in quel caso e' un gradino piu' chiara
+            mBarFill = color(r, it.tugaia56.obsidian.xposed.utils.CardStyle.mode(app) == 1
+                    ? "holo_light_primary_dark" : "button_material_dark", 0xFF242832);
+            int ripple = r.getIdentifier("ripple_material_dark", "color", "android");
+            if (ripple != 0) mButtonFill = r.getColor(ripple, null);
+        }
         mBackground = color(r, "background_dark", mBackground);
         mCard = color(r, "button_material_dark", mCard);
         mAccent = color(r, "accent_material_dark", mAccent);
@@ -295,6 +308,10 @@ public class SdMaidMod extends XposedMods {
                     } else {                     // accento leggero; le card: sfondo del Theme con il bordo
                         fill = card || panel ? mBackground : mix(mAccent, mBackground, 0.22f);
                         border = card || panel;
+                    }
+                    if (mBorderless) {
+                        fill = bar ? mBarFill : card || panel ? mCardFill : mButtonFill;
+                        border = false;
                     }
                     if (bar && a[0] instanceof Path) {
                         // prima si copre tutta la fascia con lo sfondo: cosi' i bordi delle card dietro non spuntano

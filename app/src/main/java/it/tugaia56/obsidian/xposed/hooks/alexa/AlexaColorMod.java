@@ -34,6 +34,9 @@ public class AlexaColorMod extends XposedMods {
     private static volatile int sAccent;
     private static volatile int sSheet, sTile, sPage;
     private static volatile boolean sReady;
+    // scelta unica "Bordo delle card": senza bordo le tessere sono piene nella tinta scelta
+    private static volatile boolean sBorderless;
+    private static volatile int sCardFill;
 
     public AlexaColorMod(Context context) {
         super(context);
@@ -59,6 +62,8 @@ public class AlexaColorMod extends XposedMods {
             sSheet = color(res, "holo_light_primary_dark");
             sTile = color(res, "button_material_dark");
             sPage = color(res, "background_dark");
+            sBorderless = it.tugaia56.obsidian.xposed.utils.CardStyle.borderless(app);
+            sCardFill = it.tugaia56.obsidian.xposed.utils.CardStyle.fill(app) & 0xFFFFFF;
             sReady = true;
         } catch (Throwable ignored) {}
     }
@@ -86,6 +91,7 @@ public class AlexaColorMod extends XposedMods {
                 return !sReady || sPage < 0 ? c : (c & 0xFF000000) | sPage;
             case 0x121C23:   // card con il bordo (vedi hookTileBorder): sfondo del Theme
                 if (!sReady) load();
+                if (sReady && sBorderless) return (c & 0xFF000000) | sCardFill;
                 return !sReady || sPage < 0 ? c : (c & 0xFF000000) | sPage;
             case 0x05A0D1:   // card azzurra "Completa il tuo profilo": come le tessere
             case 0x00173B:   // riempimento blu scuro dei pulsanti secondari e di altri riquadri: come le tessere
@@ -206,7 +212,7 @@ public class AlexaColorMod extends XposedMods {
                     try {
                         if (!night()) return;
                         if (!sReady) load();
-                        if (!sReady) return;
+                        if (!sReady || sBorderless) return;
                         Object col = XposedHelpers.getObjectField(p.thisObject, "backgroundColor");
                         if (!(col instanceof Integer) || ((Integer) col & 0xFFFFFF) != 0x121C23) return;
                         Drawable d = (Drawable) p.thisObject;
