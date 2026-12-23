@@ -1052,7 +1052,9 @@
     <string name="nav_contacts_summary">Çerçeveli veya çerçevesiz kişi kartları, + düğmesinde ve seçili sekmede vurgu rengi</string>
     <string name="ct_note">Yalnızca Google Kişiler uygulamasında çalışır ve LSPosed\'de Oxydian kapsamında Kişiler\'in işaretlenmesini gerektirir. Değişiklikleri görmek için Kişiler\'i kapatıp yeniden açın.</string>
     <string name="ct_card_title">Kart çerçevesi (tüm uygulamalar)</string>
-    <string name="ct_card_default">Çerçevesiz</string>
+    <string name="ct_card_default">Çerçevesiz, koyu</string>
+    <string name="ct_card_mid">Çerçevesiz, orta</string>
+    <string name="ct_card_light">Çerçevesiz, açık</string>
     <string name="ct_card_border">Çerçeveli</string>
     <string name="aod_clock_switch_summary">Yerel AOD saatini özel bir stille değiştirir</string>
     <string name="weather_elements_section">Hava durumu öğeleri</string>

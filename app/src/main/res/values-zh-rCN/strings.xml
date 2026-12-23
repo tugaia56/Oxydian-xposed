@@ -1052,7 +1052,9 @@
     <string name="nav_contacts_summary">带边框或无边框的联系人卡片，加号按钮和所选标签页使用强调色</string>
     <string name="ct_note">仅在 Google 通讯录应用中有效，并需要在 LSPosed 的 Oxydian 作用域中勾选通讯录。关闭并重新打开通讯录即可看到更改。</string>
     <string name="ct_card_title">卡片边框（所有应用）</string>
-    <string name="ct_card_default">无边框</string>
+    <string name="ct_card_default">无边框，深色</string>
+    <string name="ct_card_mid">无边框，中等</string>
+    <string name="ct_card_light">无边框，浅色</string>
     <string name="ct_card_border">带边框</string>
     <string name="aod_clock_switch_summary">用自定义样式替换原生息屏显示时钟</string>
     <string name="weather_elements_section">天气元素</string>

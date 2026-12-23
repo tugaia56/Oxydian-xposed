@@ -38,7 +38,7 @@ import it.tugaia56.obsidian.xposed.utils.AccentUtil;
  */
 public class ColorRemapMod extends XposedMods {
 
-    private static final int ACCENT = 0, PAGE = 1, TILE = 2, CARD = 3, PILL = 4, WHITE = 5, RED = 6, A30 = 7, RIPPLE = 8;
+    private static final int ACCENT = 0, PAGE = 1, TILE = 2, CARD = 3, PILL = 4, WHITE = 5, RED = 6, A30 = 7, RIPPLE = 8, CARDFILL = 9;
 
     private static final Map<String, Map<Integer, Integer>> RULES = new HashMap<>();
 
@@ -289,7 +289,7 @@ public class ColorRemapMod extends XposedMods {
     }
 
     private static volatile boolean sReady;
-    private static final int[] sColors = new int[9];
+    private static final int[] sColors = new int[10];
     private static int sRippleAlpha = 0xFF;
     /** load() legge colori con getColor, che e' agganciato: senza guardia si richiamerebbe all'infinito. */
     private static final ThreadLocal<Boolean> sBusy = new ThreadLocal<>();
@@ -313,6 +313,9 @@ public class ColorRemapMod extends XposedMods {
         return id == 0 ? -1 : (res.getColor(id, null) & 0xFFFFFF);
     }
 
+    /** Scelta unica per tutte le app: card e pillole senza bordo, piene nella tinta scelta. */
+    private static volatile boolean sBorderless;
+
     private static void load() {
         if (sReady || sBusy.get() != null) return;
         sBusy.set(Boolean.TRUE);
@@ -320,6 +323,8 @@ public class ColorRemapMod extends XposedMods {
             Application app = AndroidAppHelper.currentApplication();
             if (app == null) return;
             Resources res = app.getResources();
+            sBorderless = it.tugaia56.obsidian.xposed.utils.CardStyle.borderless(app);
+            sColors[CARDFILL] = it.tugaia56.obsidian.xposed.utils.CardStyle.fill(app) & 0xFFFFFF;
             sColors[ACCENT] = AccentUtil.systemAccent() & 0xFFFFFF;
             sColors[PAGE] = resColor(res, "background_dark");
             sColors[TILE] = resColor(res, "button_material_dark");
@@ -604,7 +609,7 @@ public class ColorRemapMod extends XposedMods {
                                 if (!sReady) load();
                                 if (!sReady || sColors[role] < 0) return;
                                 p.setObjectExtra("old", c);
-                                paint.setColor((c & 0xFF000000) | sColors[role]);
+                                paint.setColor((c & 0xFF000000) | sColors[sBorderless ? CARDFILL : role]);
                             } catch (Throwable ignored) {}
                         }
 
@@ -614,6 +619,7 @@ public class ColorRemapMod extends XposedMods {
                                 if (old == null) return;
                                 Paint paint = (Paint) p.args[p.args.length - 1];
                                 paint.setColor((Integer) old);
+                                if (sBorderless) return;
                                 Canvas cv = (Canvas) p.thisObject;
                                 float w = 1.5f * dens;
                                 stroke.setStrokeWidth(w);
@@ -667,12 +673,12 @@ public class ColorRemapMod extends XposedMods {
                                 float w = 1.5f * dens;
                                 box.set(w / 2f, w / 2f, v.getWidth() - w / 2f, v.getHeight() - w / 2f);
                                 float r = box.height() / 2f;
-                                fillP.setColor(0xFF000000 | sColors[PAGE]);
+                                fillP.setColor(0xFF000000 | sColors[sBorderless ? CARDFILL : PAGE]);
                                 strokeP.setStrokeWidth(w);
                                 strokeP.setColor(0xFF000000 | sColors[ACCENT]);
                                 Canvas c = (Canvas) p.args[0];
                                 c.drawRoundRect(box, r, r, fillP);
-                                c.drawRoundRect(box, r, r, strokeP);
+                                if (!sBorderless) c.drawRoundRect(box, r, r, strokeP);
                             } catch (Throwable ignored) {}
                         }
                     });
@@ -707,13 +713,15 @@ public class ColorRemapMod extends XposedMods {
                                 // come le altre card: sfondo del Theme e bordo accento
                                 float line = 1.5f * d, radius = 12 * d;
                                 Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-                                paint.setColor(0xFF000000 | sColors[PAGE]);
+                                paint.setColor(0xFF000000 | sColors[sBorderless ? CARDFILL : PAGE]);
                                 android.graphics.RectF box = new android.graphics.RectF(line / 2f, line / 2f, w - line / 2f, h - line / 2f);
                                 canvas.drawRoundRect(box, radius, radius, paint);
-                                paint.setStyle(Paint.Style.STROKE);
-                                paint.setStrokeWidth(line);
-                                paint.setColor(0xFF000000 | sColors[ACCENT]);
-                                canvas.drawRoundRect(box, radius, radius, paint);
+                                if (!sBorderless) {
+                                    paint.setStyle(Paint.Style.STROKE);
+                                    paint.setStrokeWidth(line);
+                                    paint.setColor(0xFF000000 | sColors[ACCENT]);
+                                    canvas.drawRoundRect(box, radius, radius, paint);
+                                }
                             }
                             p.setResult(null);
                         } catch (Throwable ignored) {}
@@ -882,8 +890,8 @@ public class ColorRemapMod extends XposedMods {
                             if (v.getBackground() instanceof PillBg) return;   // gia' fatta
                             float dens = v.getResources().getDisplayMetrics().density;
                             PillBg gd = new PillBg();
-                            gd.setColor(0xFF000000 | sColors[PAGE]);
-                            it.tugaia56.obsidian.xposed.utils.GradientBorder.setStroke(gd, Math.max(1, Math.round(1.5f * dens)), 0xFF000000 | sColors[ACCENT]);
+                            gd.setColor(0xFF000000 | sColors[sBorderless ? CARDFILL : PAGE]);
+                            if (!sBorderless) it.tugaia56.obsidian.xposed.utils.GradientBorder.setStroke(gd, Math.max(1, Math.round(1.5f * dens)), 0xFF000000 | sColors[ACCENT]);
                             gd.setCornerRadius(200f * dens);
                             v.setBackground(gd);
                         } catch (Throwable ignored) {}
@@ -1024,7 +1032,7 @@ public class ColorRemapMod extends XposedMods {
                             }
                             if (!ok) return;
                             if (!sReady) load();
-                            if (!sReady || sColors[ACCENT] < 0) return;
+                            if (!sReady || sColors[ACCENT] < 0 || sBorderless) return;
                             float dens = v.getResources().getDisplayMetrics().density;
                             android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
                             g.setColor(0);
@@ -1118,6 +1126,8 @@ public class ColorRemapMod extends XposedMods {
                             if (v.getBackground() instanceof PillBg) return;
                             if (!sReady) load();
                             int role = Integer.parseInt(sp[1]);
+                            boolean accentBorder = "1".equals(sp[4]) && Float.parseFloat(sp[3]) > 0;
+                            if (accentBorder && sBorderless && role == PAGE) role = CARDFILL;
                             if (!sReady || sColors[role] < 0) return;
                             float dens = v.getResources().getDisplayMetrics().density;
                             PillBg gd = new PillBg();
@@ -1126,7 +1136,7 @@ public class ColorRemapMod extends XposedMods {
                             if (rad <= 0) gd.setShape(android.graphics.drawable.GradientDrawable.OVAL);
                             else gd.setCornerRadius(rad * dens);
                             float sw = Float.parseFloat(sp[3]);
-                            if (sw > 0) it.tugaia56.obsidian.xposed.utils.GradientBorder.setStroke(gd, Math.max(1, Math.round(sw * dens)), 0xFF000000 | ("1".equals(sp[4]) ? sColors[ACCENT] : sColors[PAGE]));
+                            if (sw > 0 && !(accentBorder && sBorderless)) it.tugaia56.obsidian.xposed.utils.GradientBorder.setStroke(gd, Math.max(1, Math.round(sw * dens)), 0xFF000000 | ("1".equals(sp[4]) ? sColors[ACCENT] : sColors[PAGE]));
                             v.setBackground(gd);
                         } catch (Throwable ignored) {}
                     }

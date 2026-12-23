@@ -20,7 +20,7 @@ import it.tugaia56.obsidian.xposed.bridge.AndroidAppHelper;
 
 /**
  * Payload Dumper (Compose): usa i colori di sistema, che un overlay dell'app non puo' cambiare.
- * Card (surfaceVariant) -> sfondo del Theme con bordo accento, oppure button_material_dark senza bordo;
+ * Card (surfaceVariant) -> sfondo del Theme con bordo accento, oppure senza bordo nella tinta scelta;
  * pillola del tab attivo (secondaryContainer) -> accento al 20%; la sua icona (onSecondaryContainer) -> accento.
  * I colori si leggono al momento, cosi' la regola resta giusta se si cambia tema.
  */
@@ -61,7 +61,7 @@ public class PayloadDumperMod extends XposedMods {
             sCard = color(res, "system_surface_variant_dark");
             sPill = color(res, "system_secondary_container_dark");
             sPage = color(res, "background_dark");
-            sTile = color(res, "button_material_dark");
+            sTile = CardStyle.fill(app) & 0xFFFFFF;
             sAccent = AccentUtil.systemAccent() & 0xFFFFFF;
             sBorderless = CardStyle.borderless(app);
             sReady = true;

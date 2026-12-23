@@ -1357,7 +1357,9 @@
     <string name="nav_contacts_summary">Contact cards with or without a border, accent colour on the + button and the selected tab</string>
     <string name="ct_note">Works only in the Google Contacts app and needs Contacts ticked in Oxydian\'s scope in LSPosed. Close and reopen Contacts to see the changes.</string>
     <string name="ct_card_title">Card border (all apps)</string>
-    <string name="ct_card_default">No border</string>
+    <string name="ct_card_default">No border, Dark</string>
+    <string name="ct_card_mid">No border, Medium</string>
+    <string name="ct_card_light">No border, Light</string>
     <string name="ct_card_border">With border</string>
     <string name="color_mode_ripple">Touch opacity</string>
     <string name="lockscreen_fp_color_title">Icon colour</string>

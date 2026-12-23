@@ -116,16 +116,17 @@ public class ContactsMod extends XposedMods {
         mPropsAt = now;
         try {
             android.app.Application app = it.tugaia56.obsidian.xposed.bridge.AndroidAppHelper.currentApplication();
-            if (app != null) mBorder = !it.tugaia56.obsidian.xposed.utils.CardStyle.borderless(app);
+            if (app != null) {
+                mBorder = !it.tugaia56.obsidian.xposed.utils.CardStyle.borderless(app);
+                mFillNoBorder = it.tugaia56.obsidian.xposed.utils.CardStyle.fill(app);
+            }
         } catch (Throwable ignored) {}
         mAccent = accent();
         try {
             Resources r = appResources();
             mDensity = r.getDisplayMetrics().density;
             mScreenW = r.getDisplayMetrics().widthPixels;
-            int id = r.getIdentifier("button_material_dark", "color", "android");
-            if (id != 0) mFillNoBorder = r.getColor(id, null);
-            id = r.getIdentifier("system_background_dark", "color", "android");
+            int id = r.getIdentifier("system_background_dark", "color", "android");
             if (id != 0) mBg = 0xFF000000 | (r.getColor(id, null) & 0xFFFFFF);
             id = r.getIdentifier("system_surface_container_dark", "color", "android");
             if (id != 0) mContainer = 0xFF000000 | (r.getColor(id, null) & 0xFFFFFF);

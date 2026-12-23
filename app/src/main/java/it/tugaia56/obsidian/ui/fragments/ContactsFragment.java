@@ -61,13 +61,16 @@ public class ContactsFragment extends Fragment {
         mRv.setAdapter(new ConcatAdapter(chain.toArray(new RecyclerView.Adapter<?>[0])));
     }
 
+    private static final int[] LABELS = {R.string.ct_card_border, R.string.ct_card_default, R.string.ct_card_mid, R.string.ct_card_light};
+
     private String cardLabel() {
-        return getString(CardStyle.borderless(requireContext()) ? R.string.ct_card_default : R.string.ct_card_border);
+        return getString(LABELS[CardStyle.mode(requireContext())]);
     }
 
     private void showCardDialog() {
-        String[] entries = {getString(R.string.ct_card_border), getString(R.string.ct_card_default)};
-        final int[] sel = {CardStyle.borderless(requireContext()) ? 1 : 0};
+        String[] entries = new String[LABELS.length];
+        for (int i = 0; i < LABELS.length; i++) entries[i] = getString(LABELS[i]);
+        final int[] sel = {CardStyle.mode(requireContext())};
         ObsidianTheme.themeDialog(new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.ct_card_title)
                 .setSingleChoiceItems(entries, sel[0], (d, which) -> sel[0] = which)
@@ -76,9 +79,9 @@ public class ContactsFragment extends Fragment {
                 .show());
     }
 
-    private void save(int borderless) {
+    private void save(int mode) {
         new Thread(() -> {
-            Shell.cmd("settings put global " + CardStyle.KEY + " " + borderless).exec();
+            Shell.cmd("settings put global " + CardStyle.KEY + " " + mode).exec();
             mRv.post(() -> { if (isAdded()) rebuild(); });
         }).start();
     }
