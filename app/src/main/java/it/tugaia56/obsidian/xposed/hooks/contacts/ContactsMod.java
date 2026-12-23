@@ -34,6 +34,8 @@ import it.tugaia56.obsidian.xposed.XposedMods;
  *  - il lilla "secondary" di sistema (scritte e stella di "Preferiti", lettere) non passa da getColor:
  *    si sostituisce al momento del disegno, come il blu fisso; lo stesso per il rosa "tertiary" (nuvoletta
  *    della sincronizzazione nella scheda Organizza);
+ *  - la card "E' il compleanno di..." nella scheda di un contatto (rosa "tertiary container") diventa una card come le
+ *    altre, il suo pulsante accento al 20% e le scritte scure sopra il rosa diventano chiare;
  *  - le righe di "Recenti" (scheda In evidenza) sono rettangoli semplici in surface_bright: prendono lo stesso
  *    fondo delle card, e il bordo si mette come primo piano della riga, con gli angoli del gruppo.
  *
@@ -56,6 +58,9 @@ public class ContactsMod extends XposedMods {
     private volatile int mSecondary = 0;                // lilla "secondary" di sistema (scritte e stella dell'elenco)
     private volatile int mBright = 0;                   // surface_bright di sistema (righe di "Recenti")
     private volatile int mTertiary = 0;                 // rosa "tertiary" di sistema (nuvoletta in Organizza)
+    private volatile int mTertiaryBox = 0;              // rosa pieno della card del compleanno (tertiary container)
+    private volatile int mOnTertiary = 0, mOnTertiaryBox = 0;   // scritte scure sopra il rosa
+    private volatile int mText = 0xFFEAE1FF;            // scritte normali (on_surface)
     private float mDensity = 3f;
     private float mScreenW = 1080f;
     private Paint mStroke;
@@ -126,6 +131,14 @@ public class ContactsMod extends XposedMods {
             if (id != 0) mBright = 0xFF000000 | (r.getColor(id, null) & 0xFFFFFF);
             id = r.getIdentifier("system_tertiary_dark", "color", "android");
             if (id != 0) mTertiary = 0xFF000000 | (r.getColor(id, null) & 0xFFFFFF);
+            id = r.getIdentifier("system_tertiary_container_dark", "color", "android");
+            if (id != 0) mTertiaryBox = 0xFF000000 | (r.getColor(id, null) & 0xFFFFFF);
+            id = r.getIdentifier("system_on_tertiary_dark", "color", "android");
+            if (id != 0) mOnTertiary = 0xFF000000 | (r.getColor(id, null) & 0xFFFFFF);
+            id = r.getIdentifier("system_on_tertiary_container_dark", "color", "android");
+            if (id != 0) mOnTertiaryBox = 0xFF000000 | (r.getColor(id, null) & 0xFFFFFF);
+            id = r.getIdentifier("system_on_surface_dark", "color", "android");
+            if (id != 0) mText = 0xFF000000 | (r.getColor(id, null) & 0xFFFFFF);
             id = r.getIdentifier("system_secondary_dark", "color", "android");
             if (id != 0) mSecondary = 0xFF000000 | (r.getColor(id, null) & 0xFFFFFF);
         } catch (Throwable ignored) {}
@@ -136,6 +149,26 @@ public class ContactsMod extends XposedMods {
         int rgb = c & 0xFFFFFF;
         return rgb == (APP_BLUE & 0xFFFFFF) || (mSecondary != 0 && rgb == (mSecondary & 0xFFFFFF))
                 || (mTertiary != 0 && rgb == (mTertiary & 0xFFFFFF));
+    }
+
+    /** Scritte e icone scure pensate per stare sopra il rosa: senza il rosa diventano chiare. */
+    private boolean toText(int c) {
+        int rgb = c & 0xFFFFFF;
+        return (mOnTertiary != 0 && rgb == (mOnTertiary & 0xFFFFFF))
+                || (mOnTertiaryBox != 0 && rgb == (mOnTertiaryBox & 0xFFFFFF));
+    }
+
+    /** Card "E' il compleanno di..." nella scheda di un contatto. */
+    private boolean isBirthdayCard(Paint p, float w, float h) {
+        return mTertiaryBox != 0 && p.getStyle() == Paint.Style.FILL && p.getShader() == null
+                && (p.getColor() & 0xFFFFFF) == (mTertiaryBox & 0xFFFFFF) && w >= mScreenW * 0.7f && h >= 40 * mDensity;
+    }
+
+    /** Il suo pulsante "Aggiungi notifica". */
+    private boolean isBirthdayButton(Paint p, float w, float h) {
+        return mTertiary != 0 && p.getStyle() == Paint.Style.FILL && p.getShader() == null
+                && (p.getColor() & 0xFFFFFF) == (mTertiary & 0xFFFFFF)
+                && w >= 80 * mDensity && h >= 32 * mDensity && h <= 72 * mDensity;
     }
 
     private static float luma(int c) {
@@ -242,7 +275,12 @@ public class ContactsMod extends XposedMods {
                         p.setColor(mAccent);
                         return;
                     }
-                    if (!isCard(p, w, h)) return;
+                    if (isBirthdayButton(p, w, h)) {
+                        param.setObjectExtra("oc", p.getColor());
+                        p.setColor(0x33000000 | (mAccent & 0xFFFFFF));
+                        return;
+                    }
+                    if (!isBirthdayCard(p, w, h) && !isCard(p, w, h)) return;
                     param.setObjectExtra("oc", p.getColor());
                     param.setObjectExtra("card", Boolean.TRUE);
                     p.setColor(fill());
@@ -285,6 +323,18 @@ public class ContactsMod extends XposedMods {
                     Path path = (Path) param.args[0];
                     Paint p = (Paint) param.args[1];
                     if (p.getStyle() != Paint.Style.FILL || p.getShader() != null) return;
+                    RectF box = new RectF();
+                    path.computeBounds(box, true);
+                    if (isBirthdayButton(p, box.width(), box.height())) {
+                        param.setObjectExtra("oc", p.getColor());
+                        p.setColor(0x33000000 | (mAccent & 0xFFFFFF));
+                        return;
+                    }
+                    if (toText(p.getColor())) {
+                        param.setObjectExtra("oc", p.getColor());
+                        p.setColor((p.getColor() & 0xFF000000) | (mText & 0xFFFFFF));
+                        return;
+                    }
                     if (toAccent(p.getColor())) {
                         param.setObjectExtra("oc", p.getColor());
                         p.setColor((p.getColor() & 0xFF000000) | (mAccent & 0xFFFFFF));
@@ -308,7 +358,7 @@ public class ContactsMod extends XposedMods {
                         p.setColor(mAccent);
                         return;
                     }
-                    if (!isCard(p, b.width(), b.height())) return;
+                    if (!isBirthdayCard(p, b.width(), b.height()) && !isCard(p, b.width(), b.height())) return;
                     param.setObjectExtra("oc", p.getColor());
                     param.setObjectExtra("card", Boolean.TRUE);
                     p.setColor(fill());
@@ -348,6 +398,11 @@ public class ContactsMod extends XposedMods {
                     if (p == null) return;
                     refreshProps();
                     int c = p.getColor();
+                    if (toText(c)) {
+                        param.setObjectExtra("oc", c);
+                        p.setColor((c & 0xFF000000) | (mText & 0xFFFFFF));
+                        return;
+                    }
                     if (toAccent(c)) {
                         param.setObjectExtra("oc", c);
                         p.setColor((c & 0xFF000000) | (mAccent & 0xFFFFFF));
@@ -424,6 +479,8 @@ public class ContactsMod extends XposedMods {
                     if (param.args.length > 0 && param.args[0] instanceof Integer && toAccent((Integer) param.args[0])) {
                         refreshProps();
                         param.args[0] = (((Integer) param.args[0]) & 0xFF000000) | (mAccent & 0xFFFFFF);
+                    } else if (param.args.length > 0 && param.args[0] instanceof Integer && toText((Integer) param.args[0])) {
+                        param.args[0] = (((Integer) param.args[0]) & 0xFF000000) | (mText & 0xFFFFFF);
                     }
                 } catch (Throwable ignored) {}
             }
