@@ -1051,8 +1051,8 @@
     <string name="nav_contacts">Google Kontakte</string>
     <string name="nav_contacts_summary">Kontaktkarten mit oder ohne Rahmen, Akzentfarbe auf der +-Schaltfläche und dem ausgewählten Tab</string>
     <string name="ct_note">Funktioniert nur in der Google-Kontakte-App und erfordert, dass Kontakte im Oxydian-Bereich in LSPosed aktiviert ist. Kontakte schließen und neu öffnen, um die Änderungen zu sehen.</string>
-    <string name="ct_card_title">Kontaktkarten</string>
-    <string name="ct_card_default">Standard (ohne Rahmen)</string>
+    <string name="ct_card_title">Kartenrahmen (alle Apps)</string>
+    <string name="ct_card_default">Ohne Rahmen</string>
     <string name="ct_card_border">Mit Rahmen</string>
     <string name="aod_clock_switch_summary">Ersetzt die native AOD-Uhr durch einen eigenen Stil</string>
     <string name="weather_elements_section">Wetterelemente</string>

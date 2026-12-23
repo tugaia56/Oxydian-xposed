@@ -1061,8 +1061,8 @@
     <string name="nav_contacts">Danh bạ Google</string>
     <string name="nav_contacts_summary">Thẻ liên hệ có hoặc không có viền, màu nhấn trên nút + và tab đang chọn</string>
     <string name="ct_note">Chỉ hoạt động trong ứng dụng Danh bạ Google và cần chọn Danh bạ trong phạm vi của Oxydian trong LSPosed. Đóng và mở lại Danh bạ để thấy thay đổi.</string>
-    <string name="ct_card_title">Thẻ liên hệ</string>
-    <string name="ct_card_default">Mặc định (không viền)</string>
+    <string name="ct_card_title">Viền thẻ (mọi ứng dụng)</string>
+    <string name="ct_card_default">Không viền</string>
     <string name="ct_card_border">Có viền</string>
     <string name="aod_clock_switch_summary">Thay đồng hồ AOD gốc bằng một kiểu tùy chỉnh</string>
     <string name="weather_elements_section">Thành phần thời tiết</string>

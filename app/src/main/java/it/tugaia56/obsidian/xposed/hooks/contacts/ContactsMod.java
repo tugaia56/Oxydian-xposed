@@ -39,16 +39,15 @@ import it.tugaia56.obsidian.xposed.XposedMods;
  *  - le righe di "Recenti" (scheda In evidenza) sono rettangoli semplici in surface_bright: prendono lo stesso
  *    fondo delle card, e il bordo si mette come primo piano della riga, con gli angoli del gruppo.
  *
- * La scelta delle card (con/senza bordo) arriva da una proprieta' di sistema, perche' Contatti non
- * vede le preferenze di Oxydian. Serve la spunta su Contatti nell'ambito di Oxydian in LSPosed.
+ * La scelta delle card (con/senza bordo) e' quella unica per tutte le app ({@link it.tugaia56.obsidian.xposed.utils.CardStyle}).
+ * Serve la spunta su Contatti nell'ambito di Oxydian in LSPosed.
  */
 public class ContactsMod extends XposedMods {
 
     public static final String PKG = "com.google.android.contacts";
-    public static final String PROP_BORDER = "persist.obsidian.ct_border";   // "1" con bordo, "0" senza bordo (predefinito)
     private static final int BLUE_GRAY_DARK = 0xFF1B2029;
 
-    private volatile boolean mBorder = false;
+    private volatile boolean mBorder = true;
     private volatile int mAccent = it.tugaia56.obsidian.xposed.utils.AccentUtil.themeAccent(0xFF908DFF);
     private volatile int mFillNoBorder = 0xFF2B2F3A;
     private long mPropsAt = 0;
@@ -115,7 +114,10 @@ public class ContactsMod extends XposedMods {
         long now = SystemClock.elapsedRealtime();
         if (now - mPropsAt < 2000) return;
         mPropsAt = now;
-        mBorder = "1".equals(prop(PROP_BORDER, "0"));
+        try {
+            android.app.Application app = it.tugaia56.obsidian.xposed.bridge.AndroidAppHelper.currentApplication();
+            if (app != null) mBorder = !it.tugaia56.obsidian.xposed.utils.CardStyle.borderless(app);
+        } catch (Throwable ignored) {}
         mAccent = accent();
         try {
             Resources r = appResources();

@@ -1051,8 +1051,8 @@
     <string name="nav_contacts">Contatos do Google</string>
     <string name="nav_contacts_summary">Cartões de contato com ou sem borda, cor de destaque no botão + e na aba selecionada</string>
     <string name="ct_note">Funciona apenas no app Contatos do Google e exige marcar Contatos no escopo do Oxydian no LSPosed. Feche e reabra o Contatos para ver as alterações.</string>
-    <string name="ct_card_title">Cartões de contato</string>
-    <string name="ct_card_default">Padrão (sem borda)</string>
+    <string name="ct_card_title">Borda dos cartões (todos os apps)</string>
+    <string name="ct_card_default">Sem borda</string>
     <string name="ct_card_border">Com borda</string>
     <string name="aod_clock_switch_summary">Substitui o relógio AOD nativo por um estilo personalizado</string>
     <string name="weather_elements_section">Elementos do clima</string>

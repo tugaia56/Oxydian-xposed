@@ -1051,8 +1051,8 @@
     <string name="nav_contacts">Google Контакты</string>
     <string name="nav_contacts_summary">Карточки контактов с рамкой или без, цвет акцента на кнопке + и выбранной вкладке</string>
     <string name="ct_note">Работает только в приложении Google Контакты и требует, чтобы Контакты были отмечены в области действия Oxydian в LSPosed. Закройте и снова откройте Контакты, чтобы увидеть изменения.</string>
-    <string name="ct_card_title">Карточки контактов</string>
-    <string name="ct_card_default">По умолчанию (без рамки)</string>
+    <string name="ct_card_title">Рамка карточек (все приложения)</string>
+    <string name="ct_card_default">Без рамки</string>
     <string name="ct_card_border">С рамкой</string>
     <string name="aod_clock_switch_summary">Заменяет стандартные часы AOD собственным стилем</string>
     <string name="weather_elements_section">Элементы погоды</string>

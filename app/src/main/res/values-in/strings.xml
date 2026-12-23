@@ -1051,8 +1051,8 @@
     <string name="nav_contacts">Kontak Google</string>
     <string name="nav_contacts_summary">Kartu kontak dengan atau tanpa bingkai, warna aksen pada tombol + dan tab yang dipilih</string>
     <string name="ct_note">Hanya berfungsi di aplikasi Kontak Google dan perlu mencentang Kontak di cakupan Oxydian di LSPosed. Tutup lalu buka kembali Kontak untuk melihat perubahan.</string>
-    <string name="ct_card_title">Kartu kontak</string>
-    <string name="ct_card_default">Default (tanpa bingkai)</string>
+    <string name="ct_card_title">Bingkai kartu (semua aplikasi)</string>
+    <string name="ct_card_default">Tanpa bingkai</string>
     <string name="ct_card_border">Dengan bingkai</string>
     <string name="aod_clock_switch_summary">Mengganti jam AOD bawaan dengan gaya kustom</string>
     <string name="weather_elements_section">Elemen cuaca</string>

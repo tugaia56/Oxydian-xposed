@@ -1328,8 +1328,8 @@
     <string name="nav_contacts">Google Contatti</string>
     <string name="nav_contacts_summary">Card dei contatti con o senza bordo, accento su pulsante + e scheda selezionata</string>
     <string name="ct_note">Funziona solo nell\'app Google Contatti e serve la spunta su Contatti nell\'ambito di Oxydian in LSPosed. Chiudi e riapri Contatti per vedere le modifiche.</string>
-    <string name="ct_card_title">Card dei contatti</string>
-    <string name="ct_card_default">Predefinito (senza bordo)</string>
+    <string name="ct_card_title">Bordo delle card (tutte le app)</string>
+    <string name="ct_card_default">Senza bordo</string>
     <string name="ct_card_border">Con bordo</string>
     <string name="color_mode_ripple">Opacità tocco</string>
     <string name="lockscreen_fp_color_title">Colore icona</string>

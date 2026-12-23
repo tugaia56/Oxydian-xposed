@@ -22,18 +22,14 @@ import it.tugaia56.obsidian.R;
 import it.tugaia56.obsidian.ui.adapters.GroupUtils;
 import it.tugaia56.obsidian.ui.adapters.ListWidgetAdapter;
 import it.tugaia56.obsidian.ui.adapters.SectionTitleAdapter;
-import it.tugaia56.obsidian.utils.ObsidianPrefs;
 import it.tugaia56.obsidian.utils.ObsidianTheme;
+import it.tugaia56.obsidian.xposed.utils.CardStyle;
 
 /**
- * Google Contatti: card dell'elenco con o senza bordo. L'app Contatti non vede le preferenze di Oxydian,
- * quindi la scelta (salvata qui) viene anche scritta come proprieta' di sistema, che la mod
- * {@link it.tugaia56.obsidian.xposed.hooks.contacts.ContactsMod} legge. Serve la spunta su Contatti
- * nell'ambito di Oxydian in LSPosed.
+ * Google Contatti. Il bordo delle card e' la scelta unica per tutte le app (la stessa di Oxydian Theme, valore di sistema
+ * {@link CardStyle#KEY}). Serve la spunta su Contatti nell'ambito di Oxydian in LSPosed.
  */
 public class ContactsFragment extends Fragment {
-
-    private static final String PREF_BORDER = "ct_card_border";   // false = predefinito (senza bordo), true = con bordo
 
     private RecyclerView mRv;
 
@@ -66,26 +62,24 @@ public class ContactsFragment extends Fragment {
     }
 
     private String cardLabel() {
-        return getString(ObsidianPrefs.getBoolean(PREF_BORDER, false) ? R.string.ct_card_border : R.string.ct_card_default);
+        return getString(CardStyle.borderless(requireContext()) ? R.string.ct_card_default : R.string.ct_card_border);
     }
 
     private void showCardDialog() {
-        String[] entries = {getString(R.string.ct_card_default), getString(R.string.ct_card_border)};
-        final int[] sel = {ObsidianPrefs.getBoolean(PREF_BORDER, false) ? 1 : 0};
+        String[] entries = {getString(R.string.ct_card_border), getString(R.string.ct_card_default)};
+        final int[] sel = {CardStyle.borderless(requireContext()) ? 1 : 0};
         ObsidianTheme.themeDialog(new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.ct_card_title)
                 .setSingleChoiceItems(entries, sel[0], (d, which) -> sel[0] = which)
-                .setPositiveButton(R.string.apply, (d, w) -> {
-                    ObsidianPrefs.putBoolean(PREF_BORDER, sel[0] == 1);
-                    applyProps();
-                    rebuild();
-                })
+                .setPositiveButton(R.string.apply, (d, w) -> save(sel[0]))
                 .setNegativeButton(R.string.cancel, null)
                 .show());
     }
 
-    private static void applyProps() {
-        final String v = ObsidianPrefs.getBoolean(PREF_BORDER, false) ? "1" : "0";
-        new Thread(() -> Shell.cmd("setprop persist.obsidian.ct_border " + v).exec()).start();
+    private void save(int borderless) {
+        new Thread(() -> {
+            Shell.cmd("settings put global " + CardStyle.KEY + " " + borderless).exec();
+            mRv.post(() -> { if (isAdded()) rebuild(); });
+        }).start();
     }
 }
