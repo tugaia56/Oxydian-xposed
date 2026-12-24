@@ -1043,7 +1043,8 @@ public class DialerKeypadMod extends XposedMods {
                     android.graphics.RectF size = bounds(p.args);
                     if (size == null) return;
                     int to;
-                    if (c == 0xFFEE675C && Math.abs(size.width() - 152 * dp) < 4 * dp && Math.abs(size.height() - 72 * dp) < 4 * dp) {
+                    // la larghezza di Chiudi segue quella dello schermo (152dp su OP12, 177dp su OP10)
+                    if (c == 0xFFEE675C && size.width() > 140 * dp && size.width() < 240 * dp && Math.abs(size.height() - 72 * dp) < 4 * dp) {
                         if (!readCardColours()) return;
                         to = 0xFF000000 | mAccent;                                   // Chiudi (in chiamata): accento
                     } else if (Math.abs(size.width() - 88 * dp) < 6 * dp && Math.abs(size.height() - 72 * dp) < 6 * dp) {
