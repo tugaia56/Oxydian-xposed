@@ -763,6 +763,10 @@ public class VolumePanelMod extends XposedMods {
             XposedBridge.log("[ Obsidian ] VolumePanelMod: button bg skip: " + t);
         }
 
+        // ColorOS 17: icone dei pulsanti sotto la barra ("...", Sottotitoli) e dell'ingranaggio
+        hookButtonIcons(cl, "com.oplus.systemui.volume.view.OplusVolumeSideAccessoryButton", false);
+        hookButtonIcons(cl, "com.oplus.systemui.volume.view.OplusVolumeSettingsButton", true);
+
         // Background blur color via onPreDraw
         try {
             Class<?> seekBar = findClass("com.oplus.systemui.volume.OplusVolumeSeekBar", cl);
@@ -779,6 +783,53 @@ public class VolumePanelMod extends XposedMods {
         } catch (Throwable t) {
             XposedBridge.log("[ Obsidian ] VolumePanelMod: seekBar bg skip: " + t);
         }
+    }
+
+    /** Ricolora dopo che ColorOS ha rimesso la sua tinta (o ha aggiunto l'icona). */
+    private void hookButtonIcons(ClassLoader cl, String className, boolean gear) {
+        try {
+            Class<?> button = findClass(className, cl);
+            XC_MethodHook hook = new XC_MethodHook() {
+                @Override protected void afterHookedMethod(MethodHookParam p) {
+                    try {
+                        applyButtonIconColor((android.view.View) p.thisObject, gear);
+                    } catch (Throwable t) {
+                        XposedBridge.log("[ Obsidian ] VolumePanelMod: button icon: " + t);
+                    }
+                }
+            };
+            for (String method : new String[]{"refreshIconTintForPlatformBlur", "onAttachedToWindow",
+                    "onViewAdded", "onVisibilityChanged"}) {
+                hookAllMethods(button, method, hook);
+            }
+        } catch (Throwable t) {
+            XposedBridge.log("[ Obsidian ] VolumePanelMod: button icon skip: " + t);
+        }
+    }
+
+    /** L'ingranaggio si colora solo quando e' "Come i pulsanti". */
+    private void applyButtonIconColor(android.view.View button, boolean gear) {
+        int mode = Xprefs.getInt("DST_VOL_BTN_ICON_MODE", 0);
+        if (mode == 0 || (gear && !Xprefs.getBoolean("DST_VOL_GEAR_COLOR", false))) return;
+        int color = mode == 1 ? appAccentColor() : Xprefs.getInt("DST_VOL_BTN_ICON_COLOR", 0xFFFFFFFF);
+        if (button instanceof ImageView) {
+            tintIcon((ImageView) button, color);
+        } else if (button instanceof android.view.ViewGroup) {
+            android.view.ViewGroup group = (android.view.ViewGroup) button;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                if (group.getChildAt(i) instanceof ImageView) tintIcon((ImageView) group.getChildAt(i), color);
+            }
+        }
+    }
+
+    private void tintIcon(ImageView icon, int color) {
+        for (Class<?> c = icon.getClass(); c != null; c = c.getSuperclass()) {
+            if (c.getName().endsWith("EffectiveAnimationView")) {   // animazione: la tinta normale non basta
+                applyLottieColorFilter(icon, color);
+                break;
+            }
+        }
+        icon.setImageTintList(ColorStateList.valueOf(color));
     }
 
     /** Apply progress/bg colors to a single VolumeRow. */

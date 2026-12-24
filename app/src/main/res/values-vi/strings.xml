@@ -1574,9 +1574,10 @@
     <string name="dial_fav_border_summary">Vẽ viền quanh ảnh tròn Yêu thích (mặc định tắt; dùng viền chuyển màu nếu đang bật). Đóng rồi mở lại Điện thoại.</string>
     <string name="dial_fav_big_title">Ảnh Yêu thích lớn hơn</string>
     <string name="dial_fav_big_summary">Phóng ảnh Yêu thích lớn gấp rưỡi (mặc định tắt). Đóng rồi mở lại Điện thoại.</string>
-    <string name="vol_btn_gear">Nút bánh răng</string>
+    <string name="vol_btn_gear">Nút Cài đặt (bánh răng)</string>
+    <string name="vol_btn_icon_color">Màu biểu tượng</string>
     <string name="vol_btn_gear_stock">Mặc định</string>
-    <string name="vol_btn_gear_like">Giống các nút khác</string>
+    <string name="vol_btn_gear_like">Giống các nút dưới thanh</string>
     <string name="dial_section_calls">Cuộc gọi</string>
     <string name="dial_full_call_title">Cuộc gọi đến toàn màn hình</string>
     <string name="dial_full_call_summary">Khi điện thoại đang bật và đã mở khoá, cuộc gọi đến sẽ mở toàn bộ màn hình cuộc gọi (Trả lời / Từ chối) thay vì chỉ hiện thông báo ở trên (mặc định tắt).</string>

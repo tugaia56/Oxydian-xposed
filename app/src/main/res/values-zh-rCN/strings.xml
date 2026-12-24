@@ -1574,9 +1574,10 @@
     <string name="dial_fav_border_summary">在圆形收藏照片周围绘制边框（默认关闭；如已开启渐变边框则使用渐变边框）。关闭并重新打开“电话”。</string>
     <string name="dial_fav_big_title">放大收藏照片</string>
     <string name="dial_fav_big_summary">将收藏照片放大到 1.5 倍（默认关闭）。关闭并重新打开“电话”。</string>
-    <string name="vol_btn_gear">齿轮按钮</string>
+    <string name="vol_btn_gear">“设置”按钮（齿轮）</string>
+    <string name="vol_btn_icon_color">图标颜色</string>
     <string name="vol_btn_gear_stock">原版</string>
-    <string name="vol_btn_gear_like">与其他按钮一致</string>
+    <string name="vol_btn_gear_like">与滑块下方按钮一致</string>
     <string name="dial_section_calls">通话</string>
     <string name="dial_full_call_title">来电全屏显示</string>
     <string name="dial_full_call_summary">当手机亮屏且已解锁时，来电会打开完整的通话界面（接听 / 拒接），而不只是顶部通知（默认关闭）。</string>

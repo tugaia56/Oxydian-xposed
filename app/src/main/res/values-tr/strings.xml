@@ -1574,9 +1574,10 @@
     <string name="dial_fav_border_summary">Yuvarlak favori fotoğraflarının çevresine kenarlık çizer (varsayılan olarak kapalı; açıksa degrade kenarlığı kullanır). Telefon\'u kapatıp yeniden açın.</string>
     <string name="dial_fav_big_title">Daha büyük favori fotoğrafları</string>
     <string name="dial_fav_big_summary">Favori fotoğraflarını bir buçuk kat büyütür (varsayılan olarak kapalı). Telefon\'u kapatıp yeniden açın.</string>
-    <string name="vol_btn_gear">Dişli düğmesi</string>
+    <string name="vol_btn_gear">Ayarlar düğmesi (dişli)</string>
+    <string name="vol_btn_icon_color">Simge rengi</string>
     <string name="vol_btn_gear_stock">Varsayılan</string>
-    <string name="vol_btn_gear_like">Diğer düğmeler gibi</string>
+    <string name="vol_btn_gear_like">Çubuğun altındaki düğmeler gibi</string>
     <string name="dial_section_calls">Aramalar</string>
     <string name="dial_full_call_title">Gelen arama tam ekran</string>
     <string name="dial_full_call_summary">Telefon açık ve kilitsizken gelen arama, yalnızca üstte bir bildirim yerine tam arama ekranını (Yanıtla / Reddet) açar (varsayılan olarak kapalı).</string>

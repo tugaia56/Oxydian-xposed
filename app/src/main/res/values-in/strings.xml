@@ -1574,9 +1574,10 @@
     <string name="dial_fav_border_summary">Menggambar garis tepi di sekeliling foto bulat Favorit (nonaktif secara bawaan; memakai garis tepi gradasi jika aktif). Tutup dan buka lagi Telepon.</string>
     <string name="dial_fav_big_title">Foto Favorit lebih besar</string>
     <string name="dial_fav_big_summary">Membuat foto Favorit satu setengah kali lebih besar (nonaktif secara bawaan). Tutup dan buka lagi Telepon.</string>
-    <string name="vol_btn_gear">Tombol roda gigi</string>
+    <string name="vol_btn_gear">Tombol Setelan (roda gigi)</string>
+    <string name="vol_btn_icon_color">Warna ikon</string>
     <string name="vol_btn_gear_stock">Bawaan</string>
-    <string name="vol_btn_gear_like">Seperti tombol lain</string>
+    <string name="vol_btn_gear_like">Seperti tombol di bawah bilah</string>
     <string name="dial_section_calls">Panggilan</string>
     <string name="dial_full_call_title">Panggilan masuk layar penuh</string>
     <string name="dial_full_call_summary">Saat ponsel menyala dan tidak terkunci, panggilan masuk membuka layar panggilan penuh (Jawab / Tolak), bukan hanya notifikasi di atas (nonaktif secara bawaan).</string>

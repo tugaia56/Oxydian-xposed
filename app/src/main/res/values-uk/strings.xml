@@ -1574,9 +1574,10 @@
     <string name="dial_fav_border_summary">Малює рамку навколо круглих фото обраних (типово вимкнено; використовує градієнтну рамку, якщо її ввімкнено). Закрийте й знову відкрийте «Телефон».</string>
     <string name="dial_fav_big_title">Більші фото обраних</string>
     <string name="dial_fav_big_summary">Збільшує фото обраних у півтора раза (типово вимкнено). Закрийте й знову відкрийте «Телефон».</string>
-    <string name="vol_btn_gear">Кнопка із шестірнею</string>
+    <string name="vol_btn_gear">Кнопка «Налаштування» (шестерня)</string>
+    <string name="vol_btn_icon_color">Колір значків</string>
     <string name="vol_btn_gear_stock">Стандартна</string>
-    <string name="vol_btn_gear_like">Як інші кнопки</string>
+    <string name="vol_btn_gear_like">Як кнопки під повзунком</string>
     <string name="dial_section_calls">Виклики</string>
     <string name="dial_full_call_title">Вхідний виклик на весь екран</string>
     <string name="dial_full_call_summary">Коли телефон увімкнений і розблокований, вхідний виклик відкриває повний екран виклику (Відповісти / Відхилити), а не лише сповіщення вгорі (типово вимкнено).</string>

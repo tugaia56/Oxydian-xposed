@@ -27,7 +27,12 @@ import java.util.List;
 
 import it.tugaia56.obsidian.R;
 import it.tugaia56.obsidian.ui.adapters.GroupUtils;
+import org.greenrobot.eventbus.EventBus;
+import org.greenrobot.eventbus.Subscribe;
+
+import it.tugaia56.obsidian.ui.activity.MainActivity;
 import it.tugaia56.obsidian.ui.adapters.ListWidgetAdapter;
+import it.tugaia56.obsidian.ui.events.ColorSelectedEvent;
 import it.tugaia56.obsidian.utils.AppUtils;
 import it.tugaia56.obsidian.utils.DstFabricatedUtil;
 import it.tugaia56.obsidian.utils.ObsidianPrefs;
@@ -40,6 +45,9 @@ public class VolumeButtonsFragment extends Fragment {
     private static final String PREF_SVD = "DST_PRESET_SVD";   // il colore scelto si salva qui
     private static final String PREF_SHAPE = "DST_VOL_BTN_SHAPE";
     private static final String PREF_GEAR = "DST_VOL_GEAR_COLOR";
+    private static final String PREF_ICON_MODE = "DST_VOL_BTN_ICON_MODE";     // 0 originale, 1 accento, 2 scelto
+    private static final String PREF_ICON_COLOR = "DST_VOL_BTN_ICON_COLOR";
+    private static final int DIALOG_ICON = PREF_ICON_COLOR.hashCode();
     private static final String[] COLORS = {"Accent", "AccentShade", "DarkGray", "LightGray",
             "White", "Outlined", "SemiTrasp", "OutlinedTrasp"};
 
@@ -108,6 +116,12 @@ public class VolumeButtonsFragment extends Fragment {
         String[] gearNames = {getString(R.string.vol_btn_gear_stock), getString(R.string.vol_btn_gear_like)};
         rows.add(new ListWidgetAdapter.ListItem(getString(R.string.vol_btn_gear), gearNames[gearLike ? 1 : 0],
                 () -> chooseGear(gearNames, gearLike ? 1 : 0)));
+
+        int iconMode = Math.max(0, Math.min(2, ObsidianPrefs.getInt(PREF_ICON_MODE, 0)));
+        String[] iconNames = {getString(R.string.vol_btn_original), getString(R.string.pin_style_accent),
+                getString(R.string.pin_style_custom)};
+        rows.add(new ListWidgetAdapter.ListItem(getString(R.string.vol_btn_icon_color), iconNames[iconMode],
+                () -> chooseIcon(iconNames, iconMode)));
 
         List<RecyclerView.Adapter<?>> chain = new ArrayList<>();
         GroupUtils.addGroup(chain, rows);
@@ -225,6 +239,46 @@ public class VolumeButtonsFragment extends Fragment {
                 })
                 .setNegativeButton(R.string.close, null)
                 .show());
+    }
+
+    private void chooseIcon(String[] names, int current) {
+        final int[] selected = {current};
+        ObsidianTheme.themeDialog(new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.vol_btn_icon_color)
+                .setSingleChoiceItems(names, current, (d, which) -> selected[0] = which)
+                .setPositiveButton(R.string.apply, (d, w) -> {
+                    if (selected[0] == 2) {   // il colore si salva quando e' scelto nel selettore
+                        if (getActivity() instanceof MainActivity) {
+                            ((MainActivity) getActivity()).showColorPickerDialog(DIALOG_ICON,
+                                    ObsidianPrefs.getInt(PREF_ICON_COLOR, Color.WHITE), false, true, true);
+                        }
+                        return;
+                    }
+                    ObsidianPrefs.putInt(PREF_ICON_MODE, selected[0]);
+                    saved();
+                })
+                .setNegativeButton(R.string.close, null)
+                .show());
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        EventBus.getDefault().register(this);
+    }
+
+    @Override
+    public void onStop() {
+        EventBus.getDefault().unregister(this);
+        super.onStop();
+    }
+
+    @Subscribe
+    public void onColorSelected(ColorSelectedEvent event) {
+        if (event.dialogId() != DIALOG_ICON || mRv == null) return;
+        ObsidianPrefs.putInt(PREF_ICON_COLOR, event.color());
+        ObsidianPrefs.putInt(PREF_ICON_MODE, 2);
+        saved();
     }
 
     private void saved() {

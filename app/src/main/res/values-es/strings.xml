@@ -1574,9 +1574,10 @@
     <string name="dial_fav_border_summary">Dibuja un borde alrededor de las fotos redondas de Favoritos (desactivado por defecto; usa el borde degradado si está activado). Cierra Teléfono y vuelve a abrirlo.</string>
     <string name="dial_fav_big_title">Fotos de Favoritos más grandes</string>
     <string name="dial_fav_big_summary">Hace las fotos de Favoritos una vez y media más grandes (desactivado por defecto). Cierra Teléfono y vuelve a abrirlo.</string>
-    <string name="vol_btn_gear">Botón de ajustes</string>
+    <string name="vol_btn_gear">Botón Ajustes (engranaje)</string>
+    <string name="vol_btn_icon_color">Color de los iconos</string>
     <string name="vol_btn_gear_stock">De serie</string>
-    <string name="vol_btn_gear_like">Como los botones</string>
+    <string name="vol_btn_gear_like">Como los botones bajo la barra</string>
     <string name="dial_section_calls">Llamadas</string>
     <string name="dial_full_call_title">Llamada entrante a pantalla completa</string>
     <string name="dial_full_call_summary">Con el teléfono encendido y desbloqueado, una llamada entrante abre la pantalla de llamada completa (Responder / Rechazar) en lugar de solo una notificación arriba (desactivado por defecto).</string>

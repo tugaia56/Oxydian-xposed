@@ -1574,9 +1574,10 @@
     <string name="dial_fav_border_summary">Zeichnet einen Rahmen um die runden Favoritenfotos (standardmäßig aus; nutzt den Verlaufsrahmen, wenn er aktiv ist). Telefon schließen und neu öffnen.</string>
     <string name="dial_fav_big_title">Größere Favoritenfotos</string>
     <string name="dial_fav_big_summary">Macht die Favoritenfotos eineinhalbmal so groß (standardmäßig aus). Telefon schließen und neu öffnen.</string>
-    <string name="vol_btn_gear">Zahnrad-Taste</string>
+    <string name="vol_btn_gear">Einstellungen-Taste (Zahnrad)</string>
+    <string name="vol_btn_icon_color">Symbolfarbe</string>
     <string name="vol_btn_gear_stock">Standard</string>
-    <string name="vol_btn_gear_like">Wie die Tasten</string>
+    <string name="vol_btn_gear_like">Wie die Tasten unter der Leiste</string>
     <string name="dial_section_calls">Anrufe</string>
     <string name="dial_full_call_title">Eingehender Anruf im Vollbild</string>
     <string name="dial_full_call_summary">Wenn das Telefon an und entsperrt ist, öffnet ein eingehender Anruf den ganzen Anrufbildschirm (Annehmen / Ablehnen) statt nur eine Benachrichtigung oben (standardmäßig aus).</string>
