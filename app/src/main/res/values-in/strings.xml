@@ -1425,6 +1425,9 @@
     <string name="nav_dialer">Telepon Google</string>
     <string name="nav_dialer_summary">Tombol angka: latar, garis tepi, dan warna angka</string>
     <string name="dial_note">Hanya berfungsi di aplikasi Telepon Google dan Telepon harus dicentang dalam cakupan Oxydian di LSPosed. Tutup lalu buka lagi.</string>
+    <string name="dial_section_slider">Panggilan masuk</string>
+    <string name="dial_slider_title">Penggeser Tolak/Jawab</string>
+    <string name="dial_slider_dark">Gelap dengan bingkai</string>
     <string name="dial_section_keys">Tombol angka</string>
     <string name="dial_fill_title">Latar tombol</string>
     <string name="dial_border_title">Garis tepi tombol</string>

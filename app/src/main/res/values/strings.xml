@@ -1454,6 +1454,9 @@
     <string name="nav_dialer_summary">Keypad keys: background, border and number colour</string>
     <string name="dial_note">Works only in the Google Phone app and needs Phone ticked in Oxydian\'s scope in LSPosed. Close and reopen Phone to see changes.</string>
     <string name="dial_section_favs">Favourites photos</string>
+    <string name="dial_section_slider">Incoming call</string>
+    <string name="dial_slider_title">Decline/Answer slider</string>
+    <string name="dial_slider_dark">Dark with border</string>
     <string name="dial_section_keys">Keypad keys</string>
     <string name="dial_fill_title">Key background</string>
     <string name="dial_border_title">Key border</string>

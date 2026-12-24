@@ -1425,6 +1425,9 @@
     <string name="nav_dialer">Google Телефон</string>
     <string name="nav_dialer_summary">Клавіші набору: тло, рамка й колір цифр</string>
     <string name="dial_note">Працює лише в застосунку Google Телефон; позначте його в області дії Oxydian у LSPosed. Закрийте та знову відкрийте.</string>
+    <string name="dial_section_slider">Вхідний виклик</string>
+    <string name="dial_slider_title">Повзунок «Відхилити/Відповісти»</string>
+    <string name="dial_slider_dark">Темний з рамкою</string>
     <string name="dial_section_keys">Клавіші набору</string>
     <string name="dial_fill_title">Тло клавіш</string>
     <string name="dial_border_title">Рамка клавіш</string>

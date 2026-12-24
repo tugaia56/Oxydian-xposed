@@ -1425,6 +1425,9 @@
     <string name="nav_dialer">Google 电话</string>
     <string name="nav_dialer_summary">拨号键：背景、边框和数字颜色</string>
     <string name="dial_note">仅在 Google 电话应用中生效，需在 LSPosed 的 Oxydian 作用域中勾选电话。关闭后重新打开即可看到变化。</string>
+    <string name="dial_section_slider">来电</string>
+    <string name="dial_slider_title">拒接/接听滑块</string>
+    <string name="dial_slider_dark">深色带边框</string>
     <string name="dial_section_keys">拨号键</string>
     <string name="dial_fill_title">按键背景</string>
     <string name="dial_border_title">按键边框</string>

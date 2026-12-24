@@ -1425,6 +1425,9 @@
     <string name="nav_dialer">Điện thoại của Google</string>
     <string name="nav_dialer_summary">Phím số: nền, viền và màu chữ số</string>
     <string name="dial_note">Chỉ hoạt động trong ứng dụng Điện thoại của Google; cần đánh dấu Điện thoại trong phạm vi của Oxydian trong LSPosed. Đóng rồi mở lại.</string>
+    <string name="dial_section_slider">Cuộc gọi đến</string>
+    <string name="dial_slider_title">Thanh trượt Từ chối/Trả lời</string>
+    <string name="dial_slider_dark">Tối có viền</string>
     <string name="dial_section_keys">Phím số</string>
     <string name="dial_fill_title">Nền phím</string>
     <string name="dial_border_title">Viền phím</string>

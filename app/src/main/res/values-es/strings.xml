@@ -1425,6 +1425,9 @@
     <string name="nav_dialer">Teléfono de Google</string>
     <string name="nav_dialer_summary">Teclas del teclado: fondo, borde y color de los números</string>
     <string name="dial_note">Solo funciona en la app Teléfono de Google y requiere marcar Teléfono en el ámbito de Oxydian en LSPosed. Cierra y vuelve a abrir Teléfono.</string>
+    <string name="dial_section_slider">Llamada entrante</string>
+    <string name="dial_slider_title">Deslizador Rechazar/Responder</string>
+    <string name="dial_slider_dark">Oscuro con borde</string>
     <string name="dial_section_keys">Teclas del teclado</string>
     <string name="dial_fill_title">Fondo de las teclas</string>
     <string name="dial_border_title">Borde de las teclas</string>

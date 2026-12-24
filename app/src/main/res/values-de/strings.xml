@@ -1425,6 +1425,9 @@
     <string name="nav_dialer">Google Telefon</string>
     <string name="nav_dialer_summary">Wähltasten: Hintergrund, Rahmen und Ziffernfarbe</string>
     <string name="dial_note">Funktioniert nur in der Google-Telefon-App; Telefon muss in LSPosed im Bereich von Oxydian angehakt sein. App schließen und neu öffnen.</string>
+    <string name="dial_section_slider">Eingehender Anruf</string>
+    <string name="dial_slider_title">Schieberegler Ablehnen/Annehmen</string>
+    <string name="dial_slider_dark">Dunkel mit Rand</string>
     <string name="dial_section_keys">Wähltasten</string>
     <string name="dial_fill_title">Tastenhintergrund</string>
     <string name="dial_border_title">Tastenrahmen</string>

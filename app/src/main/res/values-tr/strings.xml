@@ -1425,6 +1425,9 @@
     <string name="nav_dialer">Google Telefon</string>
     <string name="nav_dialer_summary">Tuş takımı: arka plan, kenarlık ve rakam rengi</string>
     <string name="dial_note">Yalnızca Google Telefon uygulamasında çalışır; LSPosed’de Oxydian kapsamında Telefon işaretli olmalı. Uygulamayı kapatıp yeniden açın.</string>
+    <string name="dial_section_slider">Gelen arama</string>
+    <string name="dial_slider_title">Reddet/Yanıtla kaydırıcısı</string>
+    <string name="dial_slider_dark">Kenarlıklı koyu</string>
     <string name="dial_section_keys">Tuş takımı</string>
     <string name="dial_fill_title">Tuş arka planı</string>
     <string name="dial_border_title">Tuş kenarlığı</string>
