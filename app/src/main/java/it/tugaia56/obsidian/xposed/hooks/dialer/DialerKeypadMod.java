@@ -581,6 +581,45 @@ public class DialerKeypadMod extends XposedMods {
         }
     }
 
+    /**
+     * Dal Telefono 250 la Home e' un solo riquadro Compose: la foto di un Preferito e' disegnata da vlh.a, che le da'
+     * la misura con azj.g(modificatore, 56dp). Solo mentre gira vlh.a i 56dp diventano 84. I nomi sono offuscati e
+     * cambiano a ogni versione del Telefono: senza la versione giusta non si aggancia niente.
+     */
+    private static final long NEW_HOME_VERSION = 20310948L;
+
+    private void favBigNewHome(ClassLoader loader) {
+        if (!"1".equals(prop(PROP_FAV_BIG, "0"))) return;
+        try {
+            if (mContext.getPackageManager().getPackageInfo(PKG, 0).getLongVersionCode() != NEW_HOME_VERSION) return;
+            final ThreadLocal<Boolean> inPhoto = new ThreadLocal<>();
+            Class<?> photo = XposedHelpers.findClass("vlh", loader);
+            XposedBridge.hookAllMethods(photo, "a", new XC_MethodHook() {
+                @Override protected void beforeHookedMethod(MethodHookParam p) { inPhoto.set(Boolean.TRUE); }
+                @Override protected void afterHookedMethod(MethodHookParam p) { inPhoto.set(Boolean.FALSE); }
+            });
+            final boolean[] logged = new boolean[1];
+            XC_MethodHook size = new XC_MethodHook() {
+                @Override protected void beforeHookedMethod(MethodHookParam p) {
+                    if (inPhoto.get() != Boolean.TRUE || (Float) p.args[1] != 56f) return;
+                    p.args[1] = 84f;
+                    if (logged[0]) return;
+                    logged[0] = true;
+                    XposedBridge.log("[ Obsidian ] DialerKeypadMod: favourite photo 56 -> 84");
+                }
+            };
+            for (java.lang.reflect.Method m : XposedHelpers.findClass("azj", loader).getDeclaredMethods()) {
+                Class<?>[] t = m.getParameterTypes();
+                if ("g".equals(m.getName()) && t.length == 2 && t[1] == float.class) XposedBridge.hookMethod(m, size);
+            }
+            for (java.lang.reflect.Method m : photo.getDeclaredMethods()) {
+                if ("a".equals(m.getName())) XposedBridge.deoptimizeMethod(m);
+            }
+        } catch (Throwable t) {
+            XposedBridge.log("[ Obsidian ] DialerKeypadMod favBigNewHome: " + t);
+        }
+    }
+
     /** La striscia dei Preferiti: un riquadro Compose dentro l'elenco chiamate. */
     private static boolean isFavourites(View v) {
         if (!"androidx.compose.ui.platform.ComposeView".equals(v.getClass().getName())) return false;
@@ -1132,6 +1171,7 @@ public class DialerKeypadMod extends XposedMods {
         XposedHelpers.findAndHookMethod(android.app.Activity.class, "onWindowFocusChanged", boolean.class, act);
         fullScreenCall();
         favBorder(lpparam.classLoader);
+        favBigNewHome(lpparam.classLoader);
         cards(lpparam.classLoader);
         inCallButtons(lpparam.classLoader);
         pinkCalls(lpparam.classLoader);
