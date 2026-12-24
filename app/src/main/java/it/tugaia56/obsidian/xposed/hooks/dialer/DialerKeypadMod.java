@@ -583,8 +583,8 @@ public class DialerKeypadMod extends XposedMods {
 
     /**
      * Dal Telefono 250 la Home e' un solo riquadro Compose: la foto di un Preferito e' disegnata da vlh.a, che le da'
-     * la misura con azj.g(modificatore, 56dp). Solo mentre gira vlh.a i 56dp diventano 84, con 6dp di spazio ai lati
-     * (dlz.cB e' il padding) perche' le foto non si tocchino. I nomi sono offuscati e
+     * la misura con azj.g(modificatore, 56dp). Solo mentre gira vlh.a i 56dp diventano 84, con ai lati (dlz.cB e' il padding)
+     * lo spazio che serve perche' sullo schermo ce ne stiano 3. I nomi sono offuscati e
      * cambiano a ogni versione del Telefono: senza la versione giusta non si aggancia niente.
      */
     private static final long NEW_HOME_VERSION = 20310948L;
@@ -603,9 +603,15 @@ public class DialerKeypadMod extends XposedMods {
             final Class<?> padding = XposedHelpers.findClass("dlz", loader);
             XC_MethodHook size = new XC_MethodHook() {
                 @Override protected void beforeHookedMethod(MethodHookParam p) {
-                    if (inPhoto.get() != Boolean.TRUE || (Float) p.args[1] != 56f) return;
-                    inPhoto.set(Boolean.FALSE);
-                    p.args[0] = XposedHelpers.callStaticMethod(padding, "cB", p.args[0], 6f, 0f, 6f, 0f);
+                    float dp = (Float) p.args[1];
+                    if (inPhoto.get() != Boolean.TRUE || (dp != 56f && dp != 20f)) return;
+                    // 3 Preferiti per schermata (16dp sono i margini della fila, 84 la foto)
+                    int width = mContext.getResources().getConfiguration().smallestScreenWidthDp;
+                    float side = Math.max(6f, ((width - 16) / 3f - 84f) / 2f);
+                    // 56 = la foto; 20 = il pallino con la cornetta, che va tenuto attaccato alla foto
+                    float start = dp == 56f ? side : 0f;
+                    p.args[0] = XposedHelpers.callStaticMethod(padding, "cB", p.args[0], start, 0f, side, 0f);
+                    if (dp != 56f) return;
                     p.args[1] = 84f;
                     if (logged[0]) return;
                     logged[0] = true;
