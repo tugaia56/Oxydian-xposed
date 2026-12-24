@@ -662,8 +662,22 @@ public class QsFolderMod extends XposedMods {
                 top.addView(inside, new FrameLayout.LayoutParams(
                         ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
                 button.addView(top, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-                iconSize.bottomMargin = Math.round(13 * dp);
-                button.addView(icon, iconSize);
+                if (border == 0) {
+                    iconSize.bottomMargin = Math.round(13 * dp);
+                    button.addView(icon, iconSize);
+                } else {
+                    // col bordo, l'icona ha il suo cerchio come nei riquadri (stesso centro di prima)
+                    GradientDrawable ring = new GradientDrawable();
+                    ring.setShape(GradientDrawable.OVAL);
+                    ring.setColor(0);
+                    it.tugaia56.obsidian.xposed.utils.GradientBorder.setStroke(ring, Math.round(1.5f * dp), border);
+                    FrameLayout circle = new FrameLayout(context);
+                    circle.setBackground(ring);
+                    circle.addView(icon, new FrameLayout.LayoutParams(iconSize.width, iconSize.height, Gravity.CENTER));
+                    LinearLayout.LayoutParams around = new LinearLayout.LayoutParams(Math.round(40 * dp), Math.round(40 * dp));
+                    around.bottomMargin = Math.round(8 * dp);
+                    button.addView(circle, around);
+                }
             }
 
             button.setOnClickListener(v -> {
