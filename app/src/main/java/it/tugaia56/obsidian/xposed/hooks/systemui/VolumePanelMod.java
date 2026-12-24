@@ -705,7 +705,7 @@ public class VolumePanelMod extends XposedMods {
         // rimette il colore (e subito anche il fondo, senza aspettare il primo onPreDraw).
         try {
             Class<?> seekBar = findClass("com.oplus.systemui.volume.OplusVolumeSeekBar", cl);
-            hookAllMethods(seekBar, "ensureProgressPlatformBlur", new XC_MethodHook() {
+            XC_MethodHook progressHook = new XC_MethodHook() {
                 @Override protected void afterHookedMethod(MethodHookParam p) {
                     try {
                         if (mProgressLineOn || mCustomProgress) {
@@ -721,10 +721,13 @@ public class VolumePanelMod extends XposedMods {
                             if (blur != null) callMethod(blur, "setColor", mBgColor);
                         }
                     } catch (Throwable t) {
-                        XposedBridge.log("[ Obsidian ] VolumePanelMod: ensureProgressPlatformBlur: " + t);
+                        XposedBridge.log("[ Obsidian ] VolumePanelMod: progress blur: " + t);
                     }
                 }
-            });
+            };
+            // ColorOS 17.0.2 ha rinominato ensure... in assign...: si agganciano tutti e due i nomi
+            hookAllMethods(seekBar, "ensureProgressPlatformBlur", progressHook);
+            hookAllMethods(seekBar, "assignProgressPlatformBlur", progressHook);
             XposedBridge.log("[ Obsidian ] VolumePanelMod: ColorOS 17 progress blur hooked");
         } catch (Throwable t) {
             XposedBridge.log("[ Obsidian ] VolumePanelMod: progress blur skip: " + t);
