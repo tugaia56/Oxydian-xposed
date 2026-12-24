@@ -45,6 +45,8 @@ public class DialerKeypadMod extends XposedMods {
 
     public static final String PROP_SLIDER = "persist.obsidian.dial_slider";          // tasto Rifiuta/Rispondi: "0" originale, "1" accento, "2" scuro con bordo
 
+    public static final String PROP_SLIDER_BG = "persist.obsidian.dial_slider_bg";     // striscia dietro il tasto (Android puro): "0" originale, "1" bordo, "2" scura con bordo
+
     private static final String ORIGINAL = "oxy_dial_original_bg";
     private static final String ORIGINAL_TEXT = "oxy_dial_original_text";
     private static final String WATCHED = "oxy_dial_watched";
@@ -1098,10 +1100,16 @@ public class DialerKeypadMod extends XposedMods {
             @Override protected void beforeHookedMethod(MethodHookParam p) {
                 try {
                     int style = intProp(PROP_SLIDER, 0);
-                    if (style != 1 && style != 2) return;
+                    int strip = intProp(PROP_SLIDER_BG, 0);
+                    boolean stripOn = strip == 1 || strip == 2;
+                    if (style != 1 && style != 2) {
+                        if (!stripOn) return;
+                    }
                     String m = p.method.getName();
                     Object last = p.args[p.args.length - 1];
                     android.graphics.Paint paint = last instanceof android.graphics.Paint ? (android.graphics.Paint) last : null;
+                    if (stripOn && "drawRoundRect".equals(m) && paintStrip(p, paint, strip, dp)) return;
+                    if (style != 1 && style != 2) return;
                     if (m.startsWith("drawText")) {
                         String text = drawnText(p.args);
                         if (paint == null || text == null || !SLIDER_WORDS.contains(text) || !readCardColours()) return;
@@ -1164,6 +1172,10 @@ public class DialerKeypadMod extends XposedMods {
                         XposedBridge.invokeOriginalMethod(p.method, p.thisObject, args);
                     }
                 } catch (Throwable ignored) {}
+                try {
+                    Object strip = p.getObjectExtra("strip");
+                    if (strip != null) outlineStrip(p, (float[]) strip, dp);
+                } catch (Throwable ignored) {}
                 Object paint = p.getObjectExtra("slider");
                 if (paint != null) {
                     ((android.graphics.Paint) paint).setShader((android.graphics.Shader) p.getObjectExtra("sliderShader"));
@@ -1181,6 +1193,37 @@ public class DialerKeypadMod extends XposedMods {
         } catch (Throwable t) {
             XposedBridge.log("[ Obsidian ] DialerKeypadMod slider: " + t);
         }
+    }
+
+    /**
+     * La striscia dietro il tasto (alta 96dp, a capsula, si allarga mentre compare): su Android puro e' grigia e
+     * senza bordo. Scelta 1: solo il bordo accento; scelta 2: fondo scuro come la pagina e bordo.
+     */
+    private boolean paintStrip(XC_MethodHook.MethodHookParam p, android.graphics.Paint paint, int strip, float dp) {
+        if (paint == null || paint.getStyle() != android.graphics.Paint.Style.FILL) return false;
+        int c = paint.getColor();
+        if ((c >>> 24) < 0x80 || ((c >> 16) & 0xFF) > 0x70 || ((c >> 8) & 0xFF) > 0x70 || (c & 0xFF) > 0x70) return false;
+        android.graphics.RectF r = bounds(p.args);
+        if (r == null || Math.abs(r.height() - 96 * dp) > 3 * dp || r.width() < 90 * dp || r.width() > 380 * dp) return false;   // compare con un piccolo rimbalzo oltre la misura
+        Object radius = p.args[p.args.length - 3];
+        if (!(radius instanceof Float) || (Float) radius < 40 * dp || !readCardColours()) return false;
+        if (strip == 2) {
+            keep(p, paint);
+            paint.setColor((c & 0xFF000000) | mPage);
+        }
+        p.setObjectExtra("strip", new float[]{r.left, r.top, r.right, r.bottom, (Float) radius, c >>> 24});
+        sliderFound("strip");
+        return true;
+    }
+
+    private void outlineStrip(XC_MethodHook.MethodHookParam p, float[] s, float dp) {
+        android.graphics.Paint stroke = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        stroke.setStyle(android.graphics.Paint.Style.STROKE);
+        stroke.setStrokeWidth(1.5f * dp);
+        stroke.setColor((((int) s[5]) << 24) | mAccent);
+        float in = 0.75f * dp;
+        ((android.graphics.Canvas) p.thisObject).drawRoundRect(s[0] + in, s[1] + in, s[2] - in, s[3] - in,
+                s[4] - in, s[4] - in, stroke);
     }
 
     private static void keep(XC_MethodHook.MethodHookParam p, android.graphics.Paint paint) {

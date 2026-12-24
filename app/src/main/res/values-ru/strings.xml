@@ -1428,6 +1428,8 @@
     <string name="dial_section_slider">Входящий вызов</string>
     <string name="dial_slider_title">Ползунок «Отклонить/Ответить»</string>
     <string name="dial_slider_dark">Тёмный с рамкой</string>
+    <string name="dial_strip_title">Полоса ползунка</string>
+    <string name="dial_strip_border">С рамкой</string>
     <string name="dial_section_keys">Клавиши набора</string>
     <string name="dial_fill_title">Фон клавиш</string>
     <string name="dial_border_title">Рамка клавиш</string>

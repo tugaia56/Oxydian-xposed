@@ -1428,6 +1428,8 @@
     <string name="dial_section_slider">Gelen arama</string>
     <string name="dial_slider_title">Reddet/Yanıtla kaydırıcısı</string>
     <string name="dial_slider_dark">Kenarlıklı koyu</string>
+    <string name="dial_strip_title">Kaydırıcının arkasındaki şerit</string>
+    <string name="dial_strip_border">Kenarlıklı</string>
     <string name="dial_section_keys">Tuş takımı</string>
     <string name="dial_fill_title">Tuş arka planı</string>
     <string name="dial_border_title">Tuş kenarlığı</string>

@@ -1428,6 +1428,8 @@
     <string name="dial_section_slider">Llamada entrante</string>
     <string name="dial_slider_title">Deslizador Rechazar/Responder</string>
     <string name="dial_slider_dark">Oscuro con borde</string>
+    <string name="dial_strip_title">Barra del deslizador</string>
+    <string name="dial_strip_border">Con borde</string>
     <string name="dial_section_keys">Teclas del teclado</string>
     <string name="dial_fill_title">Fondo de las teclas</string>
     <string name="dial_border_title">Borde de las teclas</string>

@@ -51,6 +51,7 @@ public class DialerFragment extends Fragment {
     private static final String PREF_PHOTO = "dial_call_photo3";               // 0 normale, 1 molto grande, 2 enorme, 3 gigante
     private static final String PREF_CALL_BTN = "dial_call_buttons";
     private static final String PREF_SLIDER = "dial_slider_style";            // 0 originale, 1 accento, 2 scuro con bordo
+    private static final String PREF_SLIDER_BG = "dial_slider_strip";         // Android puro: 0 originale, 1 bordo, 2 scura con bordo
     private static final String PREF_FAV_BORDER = "dial_fav_border";
     private static final String PREF_BORDER_W = "dial_key_border_width";     // mezzi dp, 1..8
     private static final String PREF_BORDER_MODE = "dial_key_border_mode";   // 0 accento, 1 colore scelto
@@ -185,6 +186,9 @@ public class DialerFragment extends Fragment {
         chain.add(new SectionTitleAdapter(List.of(getString(R.string.dial_section_slider))));
         rows = new ArrayList<>();
         rows.add(new ListWidgetAdapter.ListItem(getString(R.string.dial_slider_title), sliderEntries()[sliderStyle()], this::showSliderDialog));
+        if (it.tugaia56.obsidian.ui.PureAndroidFilter.active()) {   // su ColorOS la striscia ha gia' il bordo
+            rows.add(new ListWidgetAdapter.ListItem(getString(R.string.dial_strip_title), stripEntries()[stripStyle()], this::showStripDialog));
+        }
         GroupUtils.addGroup(chain, rows);
 
         android.os.Parcelable state = mRv.getLayoutManager() != null
@@ -216,6 +220,29 @@ public class DialerFragment extends Fragment {
                 .setSingleChoiceItems(sliderEntries(), sel[0], (d, which) -> sel[0] = which)
                 .setPositiveButton(R.string.apply, (d, w) -> {
                     ObsidianPrefs.putInt(PREF_SLIDER, sel[0]);
+                    applyProps();
+                    rebuild();
+                })
+                .setNegativeButton(R.string.close, null)
+                .show());
+    }
+
+    private static int stripStyle() {
+        return Math.max(0, Math.min(2, ObsidianPrefs.getInt(PREF_SLIDER_BG, 0)));
+    }
+
+    private String[] stripEntries() {
+        return new String[]{getString(R.string.msg_in_original), getString(R.string.dial_strip_border),
+                getString(R.string.dial_slider_dark)};
+    }
+
+    private void showStripDialog() {
+        final int[] sel = {stripStyle()};
+        ObsidianTheme.themeDialog(new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.dial_strip_title)
+                .setSingleChoiceItems(stripEntries(), sel[0], (d, which) -> sel[0] = which)
+                .setPositiveButton(R.string.apply, (d, w) -> {
+                    ObsidianPrefs.putInt(PREF_SLIDER_BG, sel[0]);
                     applyProps();
                     rebuild();
                 })
@@ -368,6 +395,7 @@ public class DialerFragment extends Fragment {
                 "setprop " + DialerKeypadMod.PROP_FAV_BORDER + " " + (ObsidianPrefs.getBoolean(PREF_FAV_BORDER, false) ? "1" : "0"),
                 "setprop " + DialerKeypadMod.PROP_PHOTO + " " + (it.tugaia56.obsidian.ui.PureAndroidFilter.active() ? 0 : Math.max(0, Math.min(3, ObsidianPrefs.getInt(PREF_PHOTO, 0)))),
                 "setprop " + DialerKeypadMod.PROP_SLIDER + " " + sliderStyle(),
+                "setprop " + DialerKeypadMod.PROP_SLIDER_BG + " " + stripStyle(),
                 "setprop " + DialerKeypadMod.PROP_CALL_BTN + " " + (ObsidianPrefs.getBoolean(PREF_CALL_BTN, false) ? "1" : "0"),
                 "setprop " + DialerKeypadMod.PROP_FULL_CALL + " " + (ObsidianPrefs.getBoolean(PREF_FULL_CALL, false) ? "1" : "0"),
                 "setprop " + DialerKeypadMod.PROP_FAV_BIG + " " + (!it.tugaia56.obsidian.ui.PureAndroidFilter.active() && ObsidianPrefs.getBoolean(PREF_FAV_BIG, false) ? "1" : "0"),

@@ -1429,6 +1429,8 @@
     <string name="dial_section_slider">Chiamata in arrivo</string>
     <string name="dial_slider_title">Tasto Rifiuta/Rispondi</string>
     <string name="dial_slider_dark">Scuro con bordo</string>
+    <string name="dial_strip_title">Striscia Rifiuta/Rispondi</string>
+    <string name="dial_strip_border">Con bordo</string>
     <string name="dial_section_keys">Tasti del tastierino</string>
     <string name="dial_fill_title">Sfondo dei tasti</string>
     <string name="dial_border_title">Bordo dei tasti</string>

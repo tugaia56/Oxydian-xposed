@@ -1428,6 +1428,8 @@
     <string name="dial_section_slider">Вхідний виклик</string>
     <string name="dial_slider_title">Повзунок «Відхилити/Відповісти»</string>
     <string name="dial_slider_dark">Темний з рамкою</string>
+    <string name="dial_strip_title">Смуга повзунка</string>
+    <string name="dial_strip_border">З рамкою</string>
     <string name="dial_section_keys">Клавіші набору</string>
     <string name="dial_fill_title">Тло клавіш</string>
     <string name="dial_border_title">Рамка клавіш</string>

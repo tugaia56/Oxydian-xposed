@@ -1428,6 +1428,8 @@
     <string name="dial_section_slider">Panggilan masuk</string>
     <string name="dial_slider_title">Penggeser Tolak/Jawab</string>
     <string name="dial_slider_dark">Gelap dengan bingkai</string>
+    <string name="dial_strip_title">Bilah di belakang penggeser</string>
+    <string name="dial_strip_border">Dengan bingkai</string>
     <string name="dial_section_keys">Tombol angka</string>
     <string name="dial_fill_title">Latar tombol</string>
     <string name="dial_border_title">Garis tepi tombol</string>
