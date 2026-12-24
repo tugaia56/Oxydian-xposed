@@ -829,7 +829,13 @@ public class VolumePanelMod extends XposedMods {
                 break;
             }
         }
-        icon.setImageTintList(ColorStateList.valueOf(color));
+        // Queste icone sono semitrasparenti di suo (0.6-0.7): con la sola tinta il colore usciva sbiadito.
+        // Il filtro mette il colore scelto e riporta l'opacita' al pieno (1.75 x 0.6, poi si ferma a 1).
+        icon.setColorFilter(new android.graphics.ColorMatrixColorFilter(new float[]{
+                0, 0, 0, 0, android.graphics.Color.red(color),
+                0, 0, 0, 0, android.graphics.Color.green(color),
+                0, 0, 0, 0, android.graphics.Color.blue(color),
+                0, 0, 0, 1.75f, 0}));
     }
 
     /** Apply progress/bg colors to a single VolumeRow. */
