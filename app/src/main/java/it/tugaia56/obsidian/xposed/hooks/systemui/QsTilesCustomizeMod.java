@@ -2070,10 +2070,61 @@ public class QsTilesCustomizeMod extends XposedMods {
                         float borderRadius = Math.max(0f, radius - inset);
                         canvas.drawRoundRect(rect.left + inset, rect.top + inset, rect.right - inset, rect.bottom - inset,
                                 borderRadius, borderRadius, paint);
+                        drawSliderIconRing((View) p.thisObject, canvas, rect, strokeWidth);
                     } catch (Throwable t) { dbg("slider border draw failed: " + t); }
                 }
             });
         } catch (Throwable t) { dbg("hookSliderBorder install failed: " + t); }
+    }
+
+    /** L'anello attorno a sole/altoparlante, come quello dei riquadri: bianco dove il cursore è pieno
+     *  (color accento, il bordo non si vedrebbe), colore del bordo dove è vuoto. */
+    private void drawSliderIconRing(View sb, android.graphics.Canvas canvas, android.graphics.Rect rect,
+                                    float strokeWidth) {
+        float dp = sb.getResources().getDisplayMetrics().density;
+        float cx = rect.exactCenterX(), cy = rect.bottom - 27.5f * dp;
+        View icon = sliderIcon(sb);
+        // il centro vero dell'icona, se la sua vista e' piccola (non copre tutto il cursore)
+        if (icon != null && icon.getWidth() > 0 && icon.getHeight() > 0 && icon.getHeight() < sb.getHeight() / 2) {
+            cx = icon.getLeft() + icon.getTranslationX() + icon.getWidth() / 2f - sb.getLeft() - sb.getTranslationX();
+            cy = icon.getTop() + icon.getTranslationY() + icon.getHeight() / 2f - sb.getTop() - sb.getTranslationY();
+        }
+        float radius = 20f * dp - strokeWidth / 2f;
+        int min = 0;
+        try { min = (int) callMethod(sb, "getMin"); } catch (Throwable ignored) {}
+        int max = (int) callMethod(sb, "getMax");
+        int progress = (int) callMethod(sb, "getProgress");
+        float level = max > min ? Math.max(0f, Math.min(1f, (progress - min) / (float) (max - min))) : 0f;
+        float fillTop = rect.bottom - level * rect.height();
+
+        android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        paint.setStyle(android.graphics.Paint.Style.STROKE);
+        paint.setStrokeWidth(strokeWidth);
+        // parte sopra il livello: colore del bordo
+        canvas.save();
+        canvas.clipRect(rect.left, rect.top, rect.right, fillTop);
+        paint.setColor(mTileBorderColor);
+        it.tugaia56.obsidian.xposed.utils.GradientBorder.tint(paint, cx - radius, cy - radius, cx + radius, cy + radius);
+        canvas.drawCircle(cx, cy, radius, paint);
+        canvas.restore();
+        // parte dentro il riempimento: bianca
+        canvas.save();
+        canvas.clipRect(rect.left, fillTop, rect.right, rect.bottom);
+        paint.setShader(null);
+        paint.setColor(0xFFFFFFFF);
+        canvas.drawCircle(cx, cy, radius, paint);
+        canvas.restore();
+    }
+
+    /** La vista dell'icona (sole o altoparlante) accanto a questo cursore. */
+    private View sliderIcon(View sb) {
+        if (!(sb.getParent() instanceof android.view.ViewGroup parent)) return null;
+        for (int i = 0; i < parent.getChildCount(); i++) {
+            View child = parent.getChildAt(i);
+            String name = child.getClass().getName();
+            if (name.contains("OplusQsVolumeIconView") || name.contains("ClipBrightnessView")) return child;
+        }
+        return null;
     }
 
     // ── Cursore Luminosità: icona scura ──────────────────────────────────────
