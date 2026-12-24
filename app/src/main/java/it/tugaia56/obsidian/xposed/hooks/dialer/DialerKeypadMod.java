@@ -728,15 +728,14 @@ public class DialerKeypadMod extends XposedMods {
     /** Il rosa "errore" di Material con cui l'app scrive le chiamate perse e bloccate. */
     private static final int PINK = 0xF2B8B5;
 
-    private int mRipple;
+    private int mRippleId;
 
+    /** Letto ogni volta (cambia col Theme): serve solo per le poche scritte rosa e per "Rifiuta". */
     private int ripple() {
-        if (mRipple != 0) return mRipple;
         android.app.Application app = it.tugaia56.obsidian.xposed.bridge.AndroidAppHelper.currentApplication();
         if (app == null) return 0;
-        int id = app.getResources().getIdentifier("ripple_material_dark", "color", "android");
-        mRipple = id == 0 ? 0 : app.getResources().getColor(id, null);
-        return mRipple;
+        if (mRippleId == 0) mRippleId = app.getResources().getIdentifier("ripple_material_dark", "color", "android");
+        return mRippleId == 0 ? 0 : app.getResources().getColor(mRippleId, null);
     }
 
     /**
@@ -805,14 +804,21 @@ public class DialerKeypadMod extends XposedMods {
 
     private int mCard, mPage, mAccent;
     private boolean mCardColours;
+    private long mColoursRead;
 
+    /**
+     * I colori cambiano mentre l'app e' aperta (al riavvio il Telefono parte prima che il Theme rimetta i suoi):
+     * si rileggono, al massimo cinque volte al secondo perche' i disegni sono tantissimi.
+     */
     private boolean readCardColours() {
-        if (mCardColours) return true;
+        long now = android.os.SystemClock.uptimeMillis();
+        if (mColoursRead != 0 && now - mColoursRead < 200) return mCardColours;
         android.app.Application app = it.tugaia56.obsidian.xposed.bridge.AndroidAppHelper.currentApplication();
         if (app == null) return false;
         Resources r = app.getResources();
         int id = r.getIdentifier("system_surface_container_high_dark", "color", "android");
         if (id == 0) return false;
+        mColoursRead = now;
         mCard = r.getColor(id, null) & 0xFFFFFF;
         mPage = page(app) & 0xFFFFFF;
         mAccent = accent(app) & 0xFFFFFF;
