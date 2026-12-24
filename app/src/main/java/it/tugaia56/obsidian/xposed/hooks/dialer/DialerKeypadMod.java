@@ -988,8 +988,8 @@ public class DialerKeypadMod extends XposedMods {
     }
 
     /**
-     * Pulsanti della chiamata: il rosso di "Chiudi" diventa accento con la cornetta bianca. (Rifiuta/Rispondi della
-     * chiamata in arrivo: da misurare con una chiamata vera.)
+     * Pulsanti della chiamata: il rosso di "Chiudi" diventa accento con la cornetta bianca. In arrivo, l'onda scura
+     * dello slider Rifiuta/Rispondi diventa accento.
      */
     private void callButtons(ClassLoader loader) {
         final float dp = Resources.getSystem().getDisplayMetrics().density;
@@ -1022,6 +1022,17 @@ public class DialerKeypadMod extends XposedMods {
                     android.graphics.Paint paint = (android.graphics.Paint) last;
                     if (paint.getStyle() != android.graphics.Paint.Style.FILL) return;
                     int c = paint.getColor();
+                    if ((c & 0x00FFFFFF) == 0 && (c >>> 24) != 0) {
+                        // Chiamata in arrivo: l'onda nera dietro il tasto da far scorrere (alta 72dp, parte dal centro
+                        // di uno slider largo 288dp e sfuma allargandosi). Diventa accento, piu' tenue.
+                        android.graphics.RectF wave = bounds(p.args);
+                        if (wave == null || Math.abs(wave.height() - 72 * dp) > 2 * dp || wave.width() > 292 * dp
+                                || Math.abs(wave.centerX() - 144 * dp) > 3 * dp || !readCardColours()) return;
+                        p.setObjectExtra("button", paint);
+                        p.setObjectExtra("buttonColor", c);
+                        paint.setColor((((c >>> 24) / 2) << 24) | (mAccent & 0x00FFFFFF));
+                        return;
+                    }
                     if (c != 0xFFEE675C && c != 0xFF5BB974) return;
                     android.graphics.RectF size = bounds(p.args);
                     if (size == null) return;
