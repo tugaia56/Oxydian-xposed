@@ -719,9 +719,9 @@
     <string name="settings_backup_summary">Alle Einstellungen in eine JSON-Datei exportieren</string>
     <string name="settings_restore">Wiederherstellen</string>
     <string name="settings_restore_summary">Einstellungen aus einer Sicherungsdatei importieren</string>
-    <string name="settings_clear">Alles zurücksetzen</string>
-    <string name="settings_clear_summary">Alle gespeicherten Einstellungen entfernen</string>
-    <string name="settings_clear_confirm">Alle gespeicherten Einstellungen entfernen? Das kann nicht rückgängig gemacht werden.</string>
+    <string name="settings_clear">⚠ ALLE Einstellungen löschen</string>
+    <string name="settings_clear_summary">Achtung: löscht alle deine Einstellungen. Nicht rückgängig zu machen.</string>
+    <string name="settings_clear_confirm">Du verlierst ALLE Einstellungen und das kann nicht rückgängig gemacht werden. Zum Behalten zuerst ein Backup erstellen.</string>
     <string name="settings_restore_not_found">Sicherungsdatei nicht gefunden — erstelle zuerst eine Sicherung</string>
     <string name="settings_folder">Sicherungsordner</string>
     <string name="settings_folder_default">App-Speicher (Standard)</string>

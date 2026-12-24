@@ -719,9 +719,9 @@
     <string name="settings_backup_summary">Ekspor semua pengaturan ke file JSON</string>
     <string name="settings_restore">Pulihkan</string>
     <string name="settings_restore_summary">Impor pengaturan dari file cadangan</string>
-    <string name="settings_clear">Atur ulang semua</string>
-    <string name="settings_clear_summary">Hapus semua preferensi tersimpan</string>
-    <string name="settings_clear_confirm">Hapus semua preferensi tersimpan? Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="settings_clear">⚠ Hapus SEMUA setelan</string>
+    <string name="settings_clear_summary">Awas: menghapus semua pilihan Anda. Tidak bisa dibatalkan.</string>
+    <string name="settings_clear_confirm">Anda akan kehilangan SEMUA pilihan dan tidak bisa dibatalkan. Untuk menyimpannya, buat Cadangan dulu.</string>
     <string name="settings_restore_not_found">File cadangan tidak ditemukan — jalankan pencadangan terlebih dahulu</string>
     <string name="settings_folder">Folder Cadangan</string>
     <string name="settings_folder_default">Penyimpanan aplikasi (default)</string>

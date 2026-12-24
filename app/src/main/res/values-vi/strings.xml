@@ -729,9 +729,9 @@
     <string name="settings_backup_summary">Xuất tất cả cài đặt ra tệp JSON</string>
     <string name="settings_restore">Khôi phục</string>
     <string name="settings_restore_summary">Nhập cài đặt từ tệp sao lưu</string>
-    <string name="settings_clear">Đặt lại tất cả</string>
-    <string name="settings_clear_summary">Xóa tất cả tùy chọn đã lưu</string>
-    <string name="settings_clear_confirm">Xóa tất cả tùy chọn đã lưu? Thao tác này không thể hoàn tác.</string>
+    <string name="settings_clear">⚠ Xóa TẤT CẢ cài đặt</string>
+    <string name="settings_clear_summary">Cẩn thận: xóa mọi lựa chọn của bạn. Không thể hoàn tác.</string>
+    <string name="settings_clear_confirm">Bạn sẽ mất TẤT CẢ lựa chọn và không thể hoàn tác. Muốn giữ lại, hãy Sao lưu trước.</string>
     <string name="settings_restore_not_found">Không tìm thấy tệp sao lưu — hãy sao lưu trước</string>
     <string name="settings_folder">Thư mục sao lưu</string>
     <string name="settings_folder_default">Bộ nhớ ứng dụng (mặc định)</string>

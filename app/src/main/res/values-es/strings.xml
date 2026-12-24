@@ -719,9 +719,9 @@
     <string name="settings_backup_summary">Exportar todos los ajustes a un archivo JSON</string>
     <string name="settings_restore">Restaurar</string>
     <string name="settings_restore_summary">Importar ajustes desde un archivo de copia de seguridad</string>
-    <string name="settings_clear">Restablecer todo</string>
-    <string name="settings_clear_summary">Eliminar todas las preferencias guardadas</string>
-    <string name="settings_clear_confirm">¿Eliminar todas las preferencias guardadas? Esto no se puede deshacer.</string>
+    <string name="settings_clear">⚠ Borrar TODOS los ajustes</string>
+    <string name="settings_clear_summary">Atención: borra todas tus opciones. No se puede deshacer.</string>
+    <string name="settings_clear_confirm">Perderás TODAS tus opciones y no se puede deshacer. Para conservarlas, haz antes una copia de seguridad.</string>
     <string name="settings_restore_not_found">Archivo de copia de seguridad no encontrado — realiza una copia de seguridad primero</string>
     <string name="settings_folder">Carpeta de copia de seguridad</string>
     <string name="settings_folder_default">Almacenamiento de la app (predeterminado)</string>

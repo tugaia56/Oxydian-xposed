@@ -869,9 +869,9 @@
     <string name="settings_backup_summary">Esporta tutte le impostazioni in un file JSON</string>
     <string name="settings_restore">Ripristino</string>
     <string name="settings_restore_summary">Importa le impostazioni da un file di backup</string>
-    <string name="settings_clear">Cancella tutto</string>
-    <string name="settings_clear_summary">Rimuovi tutte le preferenze salvate</string>
-    <string name="settings_clear_confirm">Rimuovere tutte le preferenze salvate? L\'operazione non è reversibile.</string>
+    <string name="settings_clear">⚠ Azzera TUTTE le impostazioni</string>
+    <string name="settings_clear_summary">Attenzione: cancella tutte le tue scelte. Non si può annullare.</string>
+    <string name="settings_clear_confirm">Perdi TUTTE le tue scelte e non si può annullare. Se vuoi tenerle, fai prima un Backup.</string>
     <string name="settings_restore_not_found">File di backup non trovato — esegui prima un backup</string>
     <string name="settings_backup_date">Formato data del backup</string>
     <string name="settings_backup_time">Formato ora del backup</string>

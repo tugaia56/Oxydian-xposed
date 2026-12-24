@@ -719,9 +719,9 @@
     <string name="settings_backup_summary">Tüm ayarları bir JSON dosyasına aktar</string>
     <string name="settings_restore">Geri Yükle</string>
     <string name="settings_restore_summary">Bir yedekleme dosyasından ayarları içe aktar</string>
-    <string name="settings_clear">Tümünü sıfırla</string>
-    <string name="settings_clear_summary">Kaydedilen tüm tercihleri kaldır</string>
-    <string name="settings_clear_confirm">Kaydedilen tüm tercihler kaldırılsın mı? Bu geri alınamaz.</string>
+    <string name="settings_clear">⚠ TÜM ayarları sıfırla</string>
+    <string name="settings_clear_summary">Dikkat: tüm seçimlerinizi siler. Geri alınamaz.</string>
+    <string name="settings_clear_confirm">TÜM seçimlerinizi kaybedeceksiniz ve geri alınamaz. Saklamak için önce Yedek alın.</string>
     <string name="settings_restore_not_found">Yedekleme dosyası bulunamadı — önce bir yedekleme çalıştırın</string>
     <string name="settings_folder">Yedekleme Klasörü</string>
     <string name="settings_folder_default">Uygulama depolaması (varsayılan)</string>

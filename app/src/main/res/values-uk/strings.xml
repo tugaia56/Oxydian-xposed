@@ -729,9 +729,9 @@
     <string name="settings_backup_summary">Експортувати всі налаштування у файл JSON</string>
     <string name="settings_restore">Відновити</string>
     <string name="settings_restore_summary">Імпортувати налаштування з файлу резервної копії</string>
-    <string name="settings_clear">Скинути все</string>
-    <string name="settings_clear_summary">Видалити всі збережені налаштування</string>
-    <string name="settings_clear_confirm">Видалити всі збережені налаштування? Це неможливо скасувати.</string>
+    <string name="settings_clear">⚠ Скинути ВСІ налаштування</string>
+    <string name="settings_clear_summary">Увага: видаляє всі ваші налаштування. Скасувати неможливо.</string>
+    <string name="settings_clear_confirm">Ви втратите ВСІ налаштування, і це не можна скасувати. Щоб зберегти їх, спершу зробіть резервну копію.</string>
     <string name="settings_restore_not_found">Файл резервної копії не знайдено — спочатку виконайте резервне копіювання</string>
     <string name="settings_folder">Папка резервних копій</string>
     <string name="settings_folder_default">Сховище додатку (за замовчуванням)</string>

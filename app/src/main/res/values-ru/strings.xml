@@ -719,9 +719,9 @@
     <string name="settings_backup_summary">Экспорт всех настроек в файл JSON</string>
     <string name="settings_restore">Восстановить</string>
     <string name="settings_restore_summary">Импорт настроек из файла резервной копии</string>
-    <string name="settings_clear">Сбросить всё</string>
-    <string name="settings_clear_summary">Удалить все сохранённые настройки</string>
-    <string name="settings_clear_confirm">Удалить все сохранённые настройки? Это действие нельзя отменить.</string>
+    <string name="settings_clear">⚠ Сбросить ВСЕ настройки</string>
+    <string name="settings_clear_summary">Внимание: удаляет все ваши настройки. Отменить нельзя.</string>
+    <string name="settings_clear_confirm">Вы потеряете ВСЕ настройки, и это нельзя отменить. Чтобы сохранить их, сначала сделайте резервную копию.</string>
     <string name="settings_restore_not_found">Файл резервной копии не найден — сначала сделайте резервную копию</string>
     <string name="settings_folder">Папка резервной копии</string>
     <string name="settings_folder_default">Хранилище приложения (по умолчанию)</string>
