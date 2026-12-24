@@ -661,30 +661,18 @@ public class LauncherMod extends XposedMods {
         } catch (Throwable t) {
             log("TaskViewTouchController hook failed: " + t);
         }
-        // ColorOS 17.0.1 (OC dfacce0b): lo swipe passa da SlideController.onDragEnd
-        try {
-            Class<?> slide = it.tugaia56.obsidian.xposed.bridge.XposedHelpers.findClassIfExists(
-                    "com.android.quickstep.uioverrides.touchcontrollers.controller.SlideController", cl);
-            if (slide != null) hookAllMethods(slide, "onDragEnd", new XC_MethodHook() {
-                @Override protected void beforeHookedMethod(MethodHookParam p) { mSlideDragEnd = mReplaceLock; }
-                @Override protected void afterHookedMethod(MethodHookParam p) { mSlideDragEnd = false; }
-            });
-        } catch (Throwable t) {
-            log("SlideController hook failed: " + t);
-        }
-
         XC_MethodHook killHook = new XC_MethodHook() {
             @Override
             protected void beforeHookedMethod(MethodHookParam param) {
                 if (!mReplaceLock) return;
                 try {
                     Object taskView = param.args[0];
-                    boolean shouldKill = mSlideDragEnd;
-                    if (!shouldKill) try {
+                    boolean shouldKill = false;
+                    try {
                         shouldKill = (boolean) getAdditionalInstanceField(taskView, "mShouldKill");
-                    } catch (Throwable ignored) {
-                        shouldKill = false;
-                    }
+                    } catch (Throwable ignored) {}
+                    // ColorOS 17.0.1: lo swipe puo' passare da altre classi, ma sempre da un onDragEnd
+                    if (!shouldKill) shouldKill = calledFromDragEnd();
                     if (!shouldKill) return;
                     param.setResult(null);
                     Object task = callMethod(taskView, "getTask");
@@ -696,16 +684,62 @@ public class LauncherMod extends XposedMods {
             }
         };
         try {
-            Class<?> lockManager = findClass("com.oplus.quickstep.applock.OplusLockManager", cl);
-            hookAllMethods(lockManager, "unLockForPullDown", killHook);
-            hookAllMethods(lockManager, "lockForPullDown", killHook);
+            Class<?> lockManager = it.tugaia56.obsidian.xposed.bridge.XposedHelpers.findClassIfExists(
+                    "com.oplus.quickstep.applock.OplusLockManager", cl);
+            if (lockManager != null) {
+                hookAllMethods(lockManager, "unLockForPullDown", killHook);
+                hookAllMethods(lockManager, "lockForPullDown", killHook);
+            } else {
+                // ColorOS 17.0.1 (OC fb484fe8): la classe e' offuscata e i due metodi sono
+                // statici, void, con la scheda (una View) come unico argomento
+                int hooked = 0;
+                for (java.lang.reflect.Method m : findPullDownLockMethods(cl)) {
+                    XposedBridge.hookMethod(m, killHook);
+                    hooked++;
+                }
+                log("lock manager offuscato: " + hooked + " metodi agganciati");
+            }
         } catch (Throwable t) {
             log("OplusLockManager not found: " + t);
         }
     }
 
     private volatile boolean mDragEndHooked = false;
-    private volatile boolean mSlideDragEnd = false;
+
+    private static boolean calledFromDragEnd() {
+        for (StackTraceElement e : Thread.currentThread().getStackTrace()) {
+            if ("onDragEnd".equals(e.getMethodName())) return true;
+        }
+        return false;
+    }
+
+    /** La classe offuscata del blocco app e' quella che restituisce un IAppLockDataHandler. */
+    private static java.util.List<java.lang.reflect.Method> findPullDownLockMethods(ClassLoader cl) {
+        java.util.List<java.lang.reflect.Method> found = new ArrayList<>();
+        for (char c = 'a'; c <= 'z'; c++) {
+            Class<?> cls = it.tugaia56.obsidian.xposed.bridge.XposedHelpers.findClassIfExists(
+                    "com.oplus.quickstep.applock." + c, cl);
+            if (cls == null) continue;
+            boolean isLockManager = false;
+            for (java.lang.reflect.Method m : cls.getDeclaredMethods()) {
+                if ("IAppLockDataHandler".equals(m.getReturnType().getSimpleName())) {
+                    isLockManager = true;
+                    break;
+                }
+            }
+            if (!isLockManager) continue;
+            for (java.lang.reflect.Method m : cls.getDeclaredMethods()) {
+                Class<?>[] types = m.getParameterTypes();
+                if (java.lang.reflect.Modifier.isStatic(m.getModifiers())
+                        && m.getReturnType() == void.class
+                        && types.length == 1 && View.class.isAssignableFrom(types[0])) {
+                    found.add(m);
+                }
+            }
+            break;
+        }
+        return found;
+    }
 
     private static java.lang.reflect.Method findDragEnd(Class<?> cls) {
         for (Class<?> c = cls; c != null && c != Object.class; c = c.getSuperclass()) {
