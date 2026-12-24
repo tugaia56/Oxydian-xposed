@@ -583,7 +583,8 @@ public class DialerKeypadMod extends XposedMods {
 
     /**
      * Dal Telefono 250 la Home e' un solo riquadro Compose: la foto di un Preferito e' disegnata da vlh.a, che le da'
-     * la misura con azj.g(modificatore, 56dp). Solo mentre gira vlh.a i 56dp diventano 84. I nomi sono offuscati e
+     * la misura con azj.g(modificatore, 56dp). Solo mentre gira vlh.a i 56dp diventano 84, con 6dp di spazio ai lati
+     * (dlz.cB e' il padding) perche' le foto non si tocchino. I nomi sono offuscati e
      * cambiano a ogni versione del Telefono: senza la versione giusta non si aggancia niente.
      */
     private static final long NEW_HOME_VERSION = 20310948L;
@@ -599,9 +600,12 @@ public class DialerKeypadMod extends XposedMods {
                 @Override protected void afterHookedMethod(MethodHookParam p) { inPhoto.set(Boolean.FALSE); }
             });
             final boolean[] logged = new boolean[1];
+            final Class<?> padding = XposedHelpers.findClass("dlz", loader);
             XC_MethodHook size = new XC_MethodHook() {
                 @Override protected void beforeHookedMethod(MethodHookParam p) {
                     if (inPhoto.get() != Boolean.TRUE || (Float) p.args[1] != 56f) return;
+                    inPhoto.set(Boolean.FALSE);
+                    p.args[0] = XposedHelpers.callStaticMethod(padding, "cB", p.args[0], 6f, 0f, 6f, 0f);
                     p.args[1] = 84f;
                     if (logged[0]) return;
                     logged[0] = true;
