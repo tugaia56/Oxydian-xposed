@@ -188,6 +188,7 @@ public class LauncherMod extends XposedMods {
         hookOpenAppDetails(lpparam);
         hookDisablePreviousRecents(lpparam);
         hookReplaceLock(lpparam);
+        hookSwipeHomeCrash(lpparam);
         hookRemovePagination(lpparam);
         hookHideScroller(lpparam);
         hookSwipeRightBehavior(lpparam);
@@ -560,6 +561,79 @@ public class LauncherMod extends XposedMods {
     }
 
     // ── Sostituisci Blocco: lo swipe-up-e-tieni in Recenti chiude l'app invece di bloccarla ──
+    /**
+     * Launcher OnePlus 17.6.5 (OOS 17): nel gesto "torna alla Home" il dato dell'animazione
+     * $toHomeAnimRecord a volte e' null e onUpdate va in NullPointerException, chiudendo il launcher
+     * (a raffica ColorOS riavvia il telefono). Successo con Nova come Home, anche senza il modulo.
+     * Se il dato manca se ne presta uno vuoto per la sola durata del fotogramma: il codice del launcher
+     * gestisce gia' "nessuna superficie icona" e "nessun animatore", e l'animazione va avanti.
+     * Se non basta, l'errore viene comunque fermato qui (si perde solo quel fotogramma).
+     */
+    private void hookSwipeHomeCrash(XC_LoadPackage.LoadPackageParam lpparam) {
+        try {
+            Class<?> update = findClass("com.android.launcher3.anim.engine.creator.SwipeToHomeAnimCreator$Companion$buildSpringAnimation$7",
+                    lpparam.classLoader);
+            hookAllMethods(update, "onUpdate", new XC_MethodHook() {
+                @Override protected void beforeHookedMethod(MethodHookParam p) {
+                    try {
+                        if (getObjectField(p.thisObject, RECORD) != null) return;
+                        Object empty = emptyRecord(p.thisObject.getClass());
+                        if (empty == null) return;
+                        setObjectField(p.thisObject, RECORD, empty);
+                        p.setObjectExtra("lent", Boolean.TRUE);
+                        noteSwipeFix("missing animation record replaced");
+                    } catch (Throwable ignored) {}
+                }
+
+                @Override protected void afterHookedMethod(MethodHookParam p) {
+                    if (p.getObjectExtra("lent") != null) {
+                        try {
+                            setObjectField(p.thisObject, RECORD, null);
+                        } catch (Throwable ignored) {}
+                    }
+                    if (p.getThrowable() instanceof NullPointerException) {
+                        noteSwipeFix("crash stopped: " + p.getThrowable().getMessage());
+                        p.setResult(null);
+                    }
+                }
+            });
+        } catch (Throwable t) {
+            log("swipe-home fix not installed: " + t);
+        }
+    }
+
+    private static final String RECORD = "$toHomeAnimRecord";
+    private static Object sEmptyRecord;
+    private long mSwipeFixNoted;
+
+    private static Object emptyRecord(Class<?> update) {
+        if (sEmptyRecord != null) return sEmptyRecord;
+        try {
+            java.lang.reflect.Field field = update.getDeclaredField(RECORD);
+            Class<?> record = field.getType();
+            java.lang.reflect.Field slot = record.getDeclaredField("iconLayerSlot");
+            slot.setAccessible(true);
+            Class<?> unsafeClass = Class.forName("sun.misc.Unsafe");
+            java.lang.reflect.Field one = unsafeClass.getDeclaredField("theUnsafe");
+            one.setAccessible(true);
+            java.lang.reflect.Method allocate = unsafeClass.getMethod("allocateInstance", Class.class);
+            Object empty = allocate.invoke(one.get(null), record);   // senza costruttore: tutti i campi null
+            slot.set(empty, allocate.invoke(one.get(null), slot.getType()));
+            sEmptyRecord = empty;
+        } catch (Throwable t) {
+            XposedBridge.log("[ Obsidian ] LauncherMod: no empty record: " + t);
+        }
+        return sEmptyRecord;
+    }
+
+    /** Una riga nel log per ogni episodio, non una per fotogramma. */
+    private void noteSwipeFix(String what) {
+        long now = android.os.SystemClock.uptimeMillis();
+        if (now - mSwipeFixNoted < 2000) return;
+        mSwipeFixNoted = now;
+        XposedBridge.log("[ Obsidian ] LauncherMod swipe-home: " + what);
+    }
+
     private void hookReplaceLock(XC_LoadPackage.LoadPackageParam lpparam) {
         ClassLoader cl = lpparam.classLoader;
 
