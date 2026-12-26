@@ -98,6 +98,10 @@ public class ModPacks {
 
     private static List<Class<? extends XposedMods>> allMods(String packageName) {
         List<Class<? extends XposedMods>> mods = new ArrayList<>();
+        if (it.tugaia56.obsidian.xposed.hooks.youtube.YouTubeTabMod.handles(packageName)) {
+            mods.add(it.tugaia56.obsidian.xposed.hooks.youtube.YouTubeTabMod.class);   // YouTube e YT Music: tab selezionato in accento (e nient'altro)
+            return mods;
+        }
         if (Constants.Packages.SYSTEM_UI.equals(packageName) && XPLauncher.isOplusRom()) {
             // tra i primi: aspetta il caricamento del plugin dell'orologio di blocco
             mods.add(it.tugaia56.obsidian.xposed.hooks.systemui.LockRedOneMod.class);

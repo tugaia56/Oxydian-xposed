@@ -19,6 +19,7 @@ public class MainHook extends XposedModule {
 
     private String  processName;
     private boolean enabled;
+    private String  tabsOnly;   // YouTube / YT Music: li' solo i tab in basso, niente stili del modulo (finestre, misure, disegni)
 
     @Override
     public void onModuleLoaded(ModuleLoadedParam param) {
@@ -31,7 +32,9 @@ public class MainHook extends XposedModule {
             XposedBridge.log("[ Obsidian ] getModuleApplicationInfo failed: " + t);
         }
         SafeGuard.init(processName);                                   // protezione ciclo SystemUI (vedi SafeGuard)
-        enabled = XPLauncher.isOplusRom() && SafeGuard.level() < 3;    // altre ROM: niente hook globali
+        String base = processName.split(":")[0];
+        if (it.tugaia56.obsidian.xposed.hooks.youtube.YouTubeTabMod.handles(base)) tabsOnly = base;
+        enabled = XPLauncher.isOplusRom() && SafeGuard.level() < 3 && tabsOnly == null;    // altre ROM: niente hook globali
         if (!enabled) return;
         try {
             resourceManager.init(ResourceManager.modulePath);           // hook comuni a tutti i processi
@@ -56,11 +59,12 @@ public class MainHook extends XposedModule {
     public void onPackageReady(PackageReadyParam param) {
         XC_LoadPackage.LoadPackageParam lp = new XC_LoadPackage.LoadPackageParam();
         lp.packageName = param.getPackageName();
+        if (tabsOnly != null && !tabsOnly.equals(lp.packageName)) return;   // webview, gms... caricati dentro YouTube
         lp.processName = processName;
         lp.classLoader = param.getClassLoader();
         lp.appInfo = param.getApplicationInfo();
         lp.isFirstApplication = param.isFirstPackage();
-        applyResources(lp.packageName);
+        if (tabsOnly == null) applyResources(lp.packageName);
         load(lp);
     }
 
