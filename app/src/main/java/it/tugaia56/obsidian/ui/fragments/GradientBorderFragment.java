@@ -31,6 +31,7 @@ import it.tugaia56.obsidian.ui.adapters.SwitchWidgetAdapter;
 import it.tugaia56.obsidian.ui.events.ColorSelectedEvent;
 import it.tugaia56.obsidian.utils.ObsidianPrefs;
 import it.tugaia56.obsidian.utils.ObsidianTheme;
+import it.tugaia56.obsidian.utils.OxydianThemeLauncher;
 
 /**
  * Bordo sfumato (accento + 1 o 2 colori scelti) per dialog, popup, notifiche, toast e finestre.
@@ -58,6 +59,8 @@ public class GradientBorderFragment extends Fragment {
 
     private RecyclerView mRv;
     private PreviewView mPreview;
+    private static final String KEY_BUILT = "grad_border_built_look";   // bordo con cui sono stati fatti i temi
+    private com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton mFab;
 
     /** Riquadro di anteprima: scheda scura con il bordo sfumato dei colori e dello spessore scelti. */
     private final class PreviewAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
@@ -122,6 +125,45 @@ public class GradientBorderFragment extends Fragment {
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EventBus.getDefault().register(this);
+        if (ObsidianPrefs.getString(KEY_BUILT, "").isEmpty()) ObsidianPrefs.putString(KEY_BUILT, look());
+    }
+
+    /** Cio' che finisce dentro i temi delle app (lo spessore no): se cambia, vanno rifatti. */
+    private static String look() {
+        if (!ObsidianPrefs.getBoolean(KEY_ON, false)) return "off";
+        return (ObsidianPrefs.getBoolean(KEY_C1_ON, false) ? hex(c1()) : "acc")
+                + (ObsidianPrefs.getBoolean(KEY_C2_ACC, false) ? "acc" : hex(c2()))
+                + (!ObsidianPrefs.getBoolean(KEY_C3_ON, true) ? "-"
+                        : ObsidianPrefs.getBoolean(KEY_C3_ACC, false) ? "acc" : hex(c3()))
+                + ObsidianPrefs.getInt(KEY_DIR, 0);
+    }
+
+    private boolean needsRebuild() {
+        return !look().equals(ObsidianPrefs.getString(KEY_BUILT, ""))
+                && OxydianThemeLauncher.isInstalled(requireContext());
+    }
+
+    /** Il tasto in basso c'e' solo quando il bordo e' cambiato e i temi vanno rifatti. */
+    private void updateFab() {
+        if (mFab == null || mRv == null) return;
+        boolean show = needsRebuild();
+        mFab.setVisibility(show ? View.VISIBLE : View.GONE);
+        float d = getResources().getDisplayMetrics().density;
+        mRv.setPadding(0, 12, 0, show ? Math.round(96 * d) : 24);   // il tasto non copre l'ultima voce
+    }
+
+    private void askRebuild() {
+        final android.content.Context ctx = requireContext();
+        ObsidianTheme.themeDialog(new MaterialAlertDialogBuilder(ctx)
+                .setTitle(R.string.gb_title)
+                .setMessage(R.string.gb_rebuild_msg)
+                .setPositiveButton(android.R.string.ok, (d, w) -> {
+                    ObsidianPrefs.putString(KEY_BUILT, look());
+                    updateFab();
+                    OxydianThemeLauncher.openRebuild(ctx);
+                })
+                .setNegativeButton(R.string.gb_rebuild_later, null)
+                .show());
     }
 
     @Override
@@ -138,14 +180,41 @@ public class GradientBorderFragment extends Fragment {
         rv.setLayoutManager(new LinearLayoutManager(requireContext()));
         rv.setPadding(0, 12, 0, 24);
         rv.setClipToPadding(false);
-        return rv;
+        mRv = rv;
+
+        android.widget.FrameLayout root = new android.widget.FrameLayout(requireContext());
+        root.setLayoutParams(new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        root.addView(rv);
+
+        float d = getResources().getDisplayMetrics().density;
+        int accent = ObsidianTheme.accentColor();
+        int ink = android.graphics.Color.luminance(accent) > 0.45f ? 0xFF000000 : 0xFFFFFFFF;
+        mFab = new com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton(requireContext());
+        mFab.setText(R.string.gb_rebuild_fab);
+        mFab.setBackgroundTintList(android.content.res.ColorStateList.valueOf(accent));
+        mFab.setTextColor(ink);
+        mFab.setVisibility(View.GONE);
+        mFab.setOnClickListener(v -> askRebuild());
+        android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                android.view.Gravity.BOTTOM | android.view.Gravity.END);
+        lp.setMargins(0, 0, Math.round(16 * d), Math.round(16 * d));
+        root.addView(mFab, lp);
+        return root;
     }
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        mRv = (RecyclerView) view;
         rebuild();
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        mRv = null;
+        mFab = null;
     }
 
     private void rebuild() {
@@ -157,6 +226,7 @@ public class GradientBorderFragment extends Fragment {
         on.onChanged = () -> {
             ObsidianPrefs.putBoolean(KEY_ON, on.checked);
             applyProps();
+            updateFab();
         };
         chain.add(new SwitchWidgetAdapter(List.of(on)));
 
@@ -182,6 +252,7 @@ public class GradientBorderFragment extends Fragment {
                 })));
 
         mRv.setAdapter(new ConcatAdapter(chain.toArray(new RecyclerView.Adapter<?>[0])));
+        updateFab();
     }
 
     private static int c1() { return ObsidianPrefs.getInt(KEY_C1, it.tugaia56.obsidian.xposed.utils.AccentUtil.themeAccent(0xFF908DFF)) | 0xFF000000; }
@@ -213,9 +284,11 @@ public class GradientBorderFragment extends Fragment {
                 .setTitle(R.string.gb_direction)
                 .setSingleChoiceItems(dirNames(), sel[0], (d, which) -> sel[0] = which)
                 .setPositiveButton(R.string.apply, (d, w) -> {
+                    String before = look();
                     ObsidianPrefs.putInt(KEY_DIR, sel[0]);
                     applyProps();
                     rebuild();
+                    if (!look().equals(before) && needsRebuild()) askRebuild();
                 })
                 .setNegativeButton(R.string.cancel, null)
                 .show());

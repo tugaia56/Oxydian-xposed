@@ -1330,7 +1330,7 @@
     <string name="bf_hm_compact">години та хвилини, без роздільника</string>
     <string name="bf_hm12">12-годинний формат з AM/PM</string>
     <string name="settings_backup_time_none">Без часу (лише дата)</string>
-    <string name="gb_note">Градієнтна рамка з 2 або 3 кольорів для діалогів, спливаючих вікон, сповіщень і тостів. За замовчуванням перший колір — ваш акцентний, але можна вибрати інший.</string>
+    <string name="gb_note">Градієнтна рамка з 2 або 3 кольорів для діалогів, спливаючих вікон, сповіщень і тостів. За замовчуванням перший колір — ваш акцентний, але можна вибрати інший.\n\nЗ Oxydian Theme: під час увімкнення, зміни чи вимкнення перебудуйте оверлеї, щоб побачити це в застосунках.</string>
     <string name="gb_title">Градієнтна рамка</string>
     <string name="gb_summary">Діалоги, спливаючі вікна, сповіщення, тости та вікна</string>
     <string name="gb_colors">Кольори</string>
@@ -1346,6 +1346,9 @@
     <string name="gb_thickness_section">Товщина</string>
     <string name="gb_thickness">Товщина рамки (половина dp: 3 = 1,5 dp)</string>
     <string name="gb_preview">Попередній перегляд</string>
+    <string name="gb_rebuild_msg">Щоб побачити рамку в застосунках, потрібно перебудувати оверлеї.\n\nНатисніть OK, щоб відкрити Theme: натисніть кнопку внизу, а потім «Install selected».</string>
+    <string name="gb_rebuild_later">Пізніше</string>
+    <string name="gb_rebuild_fab">Перебудувати</string>
     <string name="gb_direction_section">Напрямок</string>
     <string name="gb_direction">Напрямок градієнта</string>
     <string name="nav_battery">Батарея</string>

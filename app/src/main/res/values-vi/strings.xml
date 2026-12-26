@@ -1330,7 +1330,7 @@
     <string name="bf_hm_compact">giờ và phút, không dấu phân cách</string>
     <string name="bf_hm12">12 giờ với AM/PM</string>
     <string name="settings_backup_time_none">Không có giờ (chỉ ngày)</string>
-    <string name="gb_note">Viền chuyển sắc 2 hoặc 3 màu cho hộp thoại, cửa sổ bật lên, thông báo và toast. Mặc định màu đầu tiên là màu nhấn của bạn, nhưng bạn có thể chọn màu khác.</string>
+    <string name="gb_note">Viền chuyển sắc 2 hoặc 3 màu cho hộp thoại, cửa sổ bật lên, thông báo và toast. Mặc định màu đầu tiên là màu nhấn của bạn, nhưng bạn có thể chọn màu khác.\n\nVới Oxydian Theme: dù bật, đổi hay tắt, hãy tạo lại overlay để thấy trong các ứng dụng.</string>
     <string name="gb_title">Viền chuyển sắc</string>
     <string name="gb_summary">Hộp thoại, cửa sổ bật lên, thông báo, toast và cửa sổ</string>
     <string name="gb_colors">Màu sắc</string>
@@ -1346,6 +1346,9 @@
     <string name="gb_thickness_section">Độ dày</string>
     <string name="gb_thickness">Độ dày viền (nửa dp: 3 = 1,5 dp)</string>
     <string name="gb_preview">Xem trước</string>
+    <string name="gb_rebuild_msg">Để thấy viền trong các ứng dụng, bạn cần tạo lại overlay.\n\nNhấn OK để mở Theme: bấm nút ở dưới, rồi \"Install selected\".</string>
+    <string name="gb_rebuild_later">Để sau</string>
+    <string name="gb_rebuild_fab">Tạo lại overlay</string>
     <string name="gb_direction_section">Hướng</string>
     <string name="gb_direction">Hướng chuyển sắc</string>
     <string name="nav_battery">Pin</string>

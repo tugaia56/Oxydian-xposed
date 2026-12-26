@@ -1330,7 +1330,7 @@
     <string name="bf_hm_compact">Stunden und Minuten, ohne Trennzeichen</string>
     <string name="bf_hm12">12-Stunden-Format mit AM/PM</string>
     <string name="settings_backup_time_none">Keine Uhrzeit (nur Datum)</string>
-    <string name="gb_note">Verlaufsrahmen mit 2 oder 3 Farben für Dialoge, Popups, Benachrichtigungen und Toasts. Standardmäßig ist die erste Farbe deine Akzentfarbe, du kannst aber eine andere wählen.</string>
+    <string name="gb_note">Verlaufsrahmen mit 2 oder 3 Farben für Dialoge, Popups, Benachrichtigungen und Toasts. Standardmäßig ist die erste Farbe deine Akzentfarbe, du kannst aber eine andere wählen.\n\nMit Oxydian Theme: Ob du ihn einschaltest, änderst oder ausschaltest – erstelle die Overlays neu, um es in den Apps zu sehen.</string>
     <string name="gb_title">Verlaufsrahmen</string>
     <string name="gb_summary">Dialoge, Popups, Benachrichtigungen, Toasts und Fenster</string>
     <string name="gb_colors">Farben</string>
@@ -1346,6 +1346,9 @@
     <string name="gb_thickness_section">Stärke</string>
     <string name="gb_thickness">Rahmenstärke (halbe dp: 3 = 1,5 dp)</string>
     <string name="gb_preview">Vorschau</string>
+    <string name="gb_rebuild_msg">Damit der Rahmen in deinen Apps erscheint, musst du die Overlays neu erstellen.\n\nMit OK öffnet sich das Theme: Tippe auf die Schaltfläche unten und dann auf „Install selected“.</string>
+    <string name="gb_rebuild_later">Später</string>
+    <string name="gb_rebuild_fab">Overlays neu erstellen</string>
     <string name="gb_direction_section">Richtung</string>
     <string name="gb_direction">Verlaufsrichtung</string>
     <string name="nav_battery">Akku</string>

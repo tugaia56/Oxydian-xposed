@@ -1330,7 +1330,7 @@
     <string name="bf_hm_compact">horas y minutos, sin separador</string>
     <string name="bf_hm12">12 horas con AM/PM</string>
     <string name="settings_backup_time_none">Sin hora (solo fecha)</string>
-    <string name="gb_note">Borde degradado con 2 o 3 colores para diálogos, ventanas emergentes, notificaciones y avisos. Por defecto, el primer color es tu acento, pero puedes elegir otro.</string>
+    <string name="gb_note">Borde degradado con 2 o 3 colores para diálogos, ventanas emergentes, notificaciones y avisos. Por defecto, el primer color es tu acento, pero puedes elegir otro.\n\nCon Oxydian Theme: tanto si lo activas, lo cambias o lo desactivas, rehaz los overlays para verlo en las apps.</string>
     <string name="gb_title">Borde degradado</string>
     <string name="gb_summary">Diálogos, ventanas emergentes, notificaciones, avisos y ventanas</string>
     <string name="gb_colors">Colores</string>
@@ -1346,6 +1346,9 @@
     <string name="gb_thickness_section">Grosor</string>
     <string name="gb_thickness">Grosor del borde (medio dp: 3 = 1,5 dp)</string>
     <string name="gb_preview">Vista previa</string>
+    <string name="gb_rebuild_msg">Para ver el borde en las apps hay que rehacer los overlays.\n\nCon OK se abre el Theme: pulsa el botón de abajo y luego «Install selected».</string>
+    <string name="gb_rebuild_later">Más tarde</string>
+    <string name="gb_rebuild_fab">Rehacer overlays</string>
     <string name="gb_direction_section">Dirección</string>
     <string name="gb_direction">Dirección del degradado</string>
     <string name="nav_battery">Batería</string>

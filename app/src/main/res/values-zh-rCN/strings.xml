@@ -1330,7 +1330,7 @@
     <string name="bf_hm_compact">时和分,不带分隔符</string>
     <string name="bf_hm12">12 小时制(AM/PM)</string>
     <string name="settings_backup_time_none">不含时间(仅日期)</string>
-    <string name="gb_note">为对话框、弹出窗口、通知和提示(Toast)添加 2 或 3 种颜色的渐变边框。默认第一种颜色为你的强调色,也可以选择其他颜色。</string>
+    <string name="gb_note">为对话框、弹出窗口、通知和提示(Toast)添加 2 或 3 种颜色的渐变边框。默认第一种颜色为你的强调色,也可以选择其他颜色。\n\n使用 Oxydian Theme 时：无论开启、更改还是关闭，都要重新生成叠加层才能在应用中看到效果。</string>
     <string name="gb_title">渐变边框</string>
     <string name="gb_summary">对话框、弹出窗口、通知、提示和窗口</string>
     <string name="gb_colors">颜色</string>
@@ -1346,6 +1346,9 @@
     <string name="gb_thickness_section">粗细</string>
     <string name="gb_thickness">边框粗细(半 dp:3 = 1.5 dp)</string>
     <string name="gb_preview">预览</string>
+    <string name="gb_rebuild_msg">要在应用中看到边框，需要重新生成叠加层。\n\n点“确定”打开 Theme：点底部按钮，然后选择“Install selected”。</string>
+    <string name="gb_rebuild_later">稍后</string>
+    <string name="gb_rebuild_fab">重新生成叠加层</string>
     <string name="gb_direction_section">方向</string>
     <string name="gb_direction">渐变方向</string>
     <string name="nav_battery">电池</string>

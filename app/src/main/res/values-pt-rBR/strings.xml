@@ -1330,7 +1330,7 @@
     <string name="bf_hm_compact">horas e minutos, sem separador</string>
     <string name="bf_hm12">12 horas com AM/PM</string>
     <string name="settings_backup_time_none">Sem hora (apenas data)</string>
-    <string name="gb_note">Borda em degradê com 2 ou 3 cores para diálogos, pop-ups, notificações e toasts. Por padrão, a primeira cor é o seu destaque, mas você pode escolher outra.</string>
+    <string name="gb_note">Borda em degradê com 2 ou 3 cores para diálogos, pop-ups, notificações e toasts. Por padrão, a primeira cor é o seu destaque, mas você pode escolher outra.\n\nCom o Oxydian Theme: ao ligar, mudar ou desligar, refaça os overlays para ver nos apps.</string>
     <string name="gb_title">Borda em degradê</string>
     <string name="gb_summary">Diálogos, pop-ups, notificações, toasts e janelas</string>
     <string name="gb_colors">Cores</string>
@@ -1346,6 +1346,9 @@
     <string name="gb_thickness_section">Espessura</string>
     <string name="gb_thickness">Espessura da borda (meio dp: 3 = 1,5 dp)</string>
     <string name="gb_preview">Pré-visualização</string>
+    <string name="gb_rebuild_msg">Para ver a borda nos apps é preciso refazer os overlays.\n\nToque em OK para abrir o Theme: aperte o botão embaixo e depois \"Install selected\".</string>
+    <string name="gb_rebuild_later">Depois</string>
+    <string name="gb_rebuild_fab">Refazer overlays</string>
     <string name="gb_direction_section">Direção</string>
     <string name="gb_direction">Direção do degradê</string>
     <string name="nav_battery">Bateria</string>

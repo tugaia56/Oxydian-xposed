@@ -1330,7 +1330,7 @@
     <string name="bf_hm_compact">jam dan menit, tanpa pemisah</string>
     <string name="bf_hm12">12 jam dengan AM/PM</string>
     <string name="settings_backup_time_none">Tanpa waktu (hanya tanggal)</string>
-    <string name="gb_note">Bingkai gradasi dengan 2 atau 3 warna untuk dialog, popup, notifikasi, dan toast. Secara default warna pertama adalah warna aksen Anda, tetapi Anda dapat memilih yang lain.</string>
+    <string name="gb_note">Bingkai gradasi dengan 2 atau 3 warna untuk dialog, popup, notifikasi, dan toast. Secara default warna pertama adalah warna aksen Anda, tetapi Anda dapat memilih yang lain.\n\nDengan Oxydian Theme: baik saat diaktifkan, diubah, maupun dimatikan, buat ulang overlay agar terlihat di aplikasi.</string>
     <string name="gb_title">Bingkai gradasi</string>
     <string name="gb_summary">Dialog, popup, notifikasi, toast, dan jendela</string>
     <string name="gb_colors">Warna</string>
@@ -1346,6 +1346,9 @@
     <string name="gb_thickness_section">Ketebalan</string>
     <string name="gb_thickness">Ketebalan bingkai (setengah dp: 3 = 1,5 dp)</string>
     <string name="gb_preview">Pratinjau</string>
+    <string name="gb_rebuild_msg">Untuk melihat bingkai di aplikasi, overlay harus dibuat ulang.\n\nKetuk OK untuk membuka Theme: tekan tombol di bawah, lalu \"Install selected\".</string>
+    <string name="gb_rebuild_later">Nanti</string>
+    <string name="gb_rebuild_fab">Buat ulang overlay</string>
     <string name="gb_direction_section">Arah</string>
     <string name="gb_direction">Arah gradasi</string>
     <string name="nav_battery">Baterai</string>
