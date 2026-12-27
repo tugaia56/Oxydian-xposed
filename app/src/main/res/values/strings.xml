@@ -1619,4 +1619,7 @@
     <string name="dial_corner_auto">Automatic</string>
     <string name="dial_callbtn_title">Call button colours</string>
     <string name="dial_callbtn_summary">The red End button of a call in the accent colour, with a white handset (off by default).</string>
+    <string name="weather_widget_settings">Widget settings</string>
+    <string name="weather_widget_settings_summary">Open the settings of the chosen widget (for example GPS)</string>
+    <string name="weather_widget_settings_wait">The widget is not on the lock screen yet: lock the screen once and try again</string>
 </resources>

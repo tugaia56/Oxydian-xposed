@@ -1617,4 +1617,7 @@
     <string name="weather_style_oxydian">Oxydian-Wetter</string>
     <string name="weather_widget_width">Widget-Breite</string>
     <string name="weather_widget_height">Widget-Höhe</string>
+    <string name="weather_widget_settings">Widget-Einstellungen</string>
+    <string name="weather_widget_settings_summary">Öffnet die Einstellungen des gewählten Widgets (zum Beispiel GPS)</string>
+    <string name="weather_widget_settings_wait">Das Widget ist noch nicht auf dem Sperrbildschirm: einmal sperren und erneut versuchen</string>
 </resources>

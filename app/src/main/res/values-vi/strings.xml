@@ -1617,4 +1617,7 @@
     <string name="weather_style_oxydian">Thời tiết Oxydian</string>
     <string name="weather_widget_width">Chiều rộng widget</string>
     <string name="weather_widget_height">Chiều cao widget</string>
+    <string name="weather_widget_settings">Cài đặt tiện ích</string>
+    <string name="weather_widget_settings_summary">Mở cài đặt của tiện ích đã chọn (ví dụ GPS)</string>
+    <string name="weather_widget_settings_wait">Tiện ích chưa có trên màn hình khóa: hãy khóa màn hình một lần rồi thử lại</string>
 </resources>

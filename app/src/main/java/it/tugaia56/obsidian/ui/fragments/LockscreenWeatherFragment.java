@@ -39,6 +39,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
+import com.topjohnwu.superuser.Shell;
+
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
@@ -169,6 +171,8 @@ public class LockscreenWeatherFragment extends Fragment {
         boolean widget = !ObsidianPrefs.getString(KEY_WIDGET, "").isEmpty();
         if (mWeatherExpanded) topRows.add(widgetChoiceItem());
         if (mWeatherExpanded && widget) {
+            ListWidgetAdapter.ListItem settings = widgetSettingsItem();
+            if (settings != null) topRows.add(settings);
             topRows.add(sliderItem(getString(R.string.weather_widget_width), KEY_WIDGET_W, 80, 360, 200, "dp", 5));
             topRows.add(sliderItem(getString(R.string.weather_widget_height), KEY_WIDGET_H, 60, 360, 185, "dp", 5));
         }
@@ -537,6 +541,53 @@ public class LockscreenWeatherFragment extends Fragment {
             }
         }
         return new ListWidgetAdapter.ListItem(title, label, () -> showWidgetDialog(title));
+    }
+
+    /** Id dell'host dei widget in SystemUI (LockAppWidget.HOST_ID). */
+    private static final int LOCK_HOST_ID = 2909;
+
+    /** Riga "Impostazioni widget", solo se il widget scelto ha una sua pagina di configurazione. */
+    private ListWidgetAdapter.ListItem widgetSettingsItem() {
+        ComponentName chosen = ComponentName.unflattenFromString(ObsidianPrefs.getString(KEY_WIDGET, ""));
+        if (chosen == null) return null;
+        for (AppWidgetProviderInfo info : AppWidgetManager.getInstance(requireContext()).getInstalledProviders()) {
+            if (!chosen.equals(info.provider) || info.configure == null) continue;
+            ComponentName configure = info.configure;
+            ListWidgetAdapter.ListItem item = new ListWidgetAdapter.ListItem(
+                    getString(R.string.weather_widget_settings), getString(R.string.weather_widget_settings_summary),
+                    () -> openWidgetSettings(chosen, configure));
+            item.useAccentColor = false;
+            return item;
+        }
+        return null;
+    }
+
+    /** La pagina spesso non e' esportata e l'id del widget appartiene a SystemUI: servono i permessi root. */
+    private void openWidgetSettings(ComponentName provider, ComponentName configure) {
+        Shell.cmd("dumpsys appwidget").submit(result -> {
+            if (!isAdded()) return;
+            int id = 0, found = 0;
+            boolean ours = false;
+            for (String line : result.getOut()) {
+                String t = line.trim();
+                int at = t.indexOf("] id=");
+                if (at >= 0) {
+                    try { id = Integer.parseInt(t.substring(at + 5).trim()); } catch (NumberFormatException e) { id = 0; }
+                    ours = false;
+                } else if (t.startsWith("host=")) {
+                    ours = t.contains("hostId:" + LOCK_HOST_ID + ", pkg:com.android.systemui");
+                } else if (ours && t.startsWith("provider=")
+                        && t.contains("ComponentInfo{" + provider.flattenToString() + "}")) {
+                    found = id;
+                }
+            }
+            if (found == 0) {
+                Toast.makeText(requireContext(), R.string.weather_widget_settings_wait, Toast.LENGTH_LONG).show();
+                return;
+            }
+            Shell.cmd("am start -a android.appwidget.action.APPWIDGET_CONFIGURE -n '" + configure.flattenToString()
+                    + "' --ei appWidgetId " + found).submit();
+        });
     }
 
     private String appLabel(String packageName) {

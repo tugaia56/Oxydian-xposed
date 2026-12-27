@@ -1617,4 +1617,7 @@
     <string name="weather_style_oxydian">Oxydian hava durumu</string>
     <string name="weather_widget_width">Widget genişliği</string>
     <string name="weather_widget_height">Widget yüksekliği</string>
+    <string name="weather_widget_settings">Widget ayarları</string>
+    <string name="weather_widget_settings_summary">Seçilen widget\'ın ayarlarını açar (örneğin GPS)</string>
+    <string name="weather_widget_settings_wait">Widget henüz kilit ekranında değil: ekranı bir kez kilitleyip yeniden deneyin</string>
 </resources>

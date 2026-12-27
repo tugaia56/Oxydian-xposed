@@ -1617,4 +1617,7 @@
     <string name="weather_style_oxydian">Tiempo de Oxydian</string>
     <string name="weather_widget_width">Ancho del widget</string>
     <string name="weather_widget_height">Alto del widget</string>
+    <string name="weather_widget_settings">Ajustes del widget</string>
+    <string name="weather_widget_settings_summary">Abre los ajustes del widget elegido (por ejemplo, el GPS)</string>
+    <string name="weather_widget_settings_wait">El widget aún no está en la pantalla de bloqueo: bloquea la pantalla una vez y vuelve a intentarlo</string>
 </resources>

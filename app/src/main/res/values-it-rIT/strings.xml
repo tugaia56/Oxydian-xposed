@@ -1587,4 +1587,7 @@
     <string name="dial_corner_auto">Automatico</string>
     <string name="dial_callbtn_title">Colori dei pulsanti di chiamata</string>
     <string name="dial_callbtn_summary">Il pulsante rosso per chiudere la chiamata in colore accento, con la cornetta bianca (di serie spento).</string>
+    <string name="weather_widget_settings">Impostazioni widget</string>
+    <string name="weather_widget_settings_summary">Apre le impostazioni del widget scelto (per esempio il GPS)</string>
+    <string name="weather_widget_settings_wait">Il widget non è ancora sulla schermata di blocco: blocca lo schermo una volta e riprova</string>
 </resources>

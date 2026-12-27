@@ -1617,4 +1617,7 @@
     <string name="weather_style_oxydian">Погода Oxydian</string>
     <string name="weather_widget_width">Ширина віджета</string>
     <string name="weather_widget_height">Висота віджета</string>
+    <string name="weather_widget_settings">Налаштування віджета</string>
+    <string name="weather_widget_settings_summary">Відкриває налаштування вибраного віджета (наприклад, GPS)</string>
+    <string name="weather_widget_settings_wait">Віджета ще немає на екрані блокування: заблокуйте екран один раз і повторіть</string>
 </resources>

@@ -1617,4 +1617,7 @@
     <string name="weather_style_oxydian">Oxydian 天气</string>
     <string name="weather_widget_width">小部件宽度</string>
     <string name="weather_widget_height">小部件高度</string>
+    <string name="weather_widget_settings">小部件设置</string>
+    <string name="weather_widget_settings_summary">打开所选小部件的设置（例如 GPS）</string>
+    <string name="weather_widget_settings_wait">小部件尚未显示在锁屏上：请先锁屏一次，然后重试</string>
 </resources>
