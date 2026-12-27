@@ -543,6 +543,7 @@ public class VolumePanelMod extends XposedMods {
                         paint.setStyle(android.graphics.Paint.Style.STROKE);
                         paint.setStrokeWidth(strokeWidth);
                         paint.setColor(mBorderUseAccent ? appAccentColor() : mBorderCustomColor);
+                        it.tugaia56.obsidian.xposed.utils.GradientBorder.tint(paint, rect.left, rect.top, rect.right, rect.bottom);
                         canvas.drawRoundRect(rect.left + inset, rect.top + inset, rect.right - inset, rect.bottom - inset,
                                 radius, radius, paint);
                     } catch (Throwable ignored) {}
