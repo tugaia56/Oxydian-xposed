@@ -1622,4 +1622,9 @@
     <string name="weather_widget_settings">Widget settings</string>
     <string name="weather_widget_settings_summary">Open the settings of the chosen widget (for example GPS)</string>
     <string name="weather_widget_settings_wait">The widget is not on the lock screen yet: lock the screen once and try again</string>
+    <string name="privacy_dot_title">Privacy dot</string>
+    <string name="privacy_dot_default">As now</string>
+    <string name="privacy_dot_hide_location">Hide location only</string>
+    <string name="privacy_dot_hide_all">Hide all</string>
+    <string name="privacy_dot_accent">Privacy dot in accent colour</string>
 </resources>

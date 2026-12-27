@@ -1620,4 +1620,9 @@
     <string name="weather_widget_settings">Налаштування віджета</string>
     <string name="weather_widget_settings_summary">Відкриває налаштування вибраного віджета (наприклад, GPS)</string>
     <string name="weather_widget_settings_wait">Віджета ще немає на екрані блокування: заблокуйте екран один раз і повторіть</string>
+    <string name="privacy_dot_title">Індикатор конфіденційності</string>
+    <string name="privacy_dot_default">Як зараз</string>
+    <string name="privacy_dot_hide_location">Приховати лише геолокацію</string>
+    <string name="privacy_dot_hide_all">Приховати все</string>
+    <string name="privacy_dot_accent">Індикатор конфіденційності кольором акценту</string>
 </resources>

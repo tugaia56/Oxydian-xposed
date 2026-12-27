@@ -1620,4 +1620,9 @@
     <string name="weather_widget_settings">Ajustes del widget</string>
     <string name="weather_widget_settings_summary">Abre los ajustes del widget elegido (por ejemplo, el GPS)</string>
     <string name="weather_widget_settings_wait">El widget aún no está en la pantalla de bloqueo: bloquea la pantalla una vez y vuelve a intentarlo</string>
+    <string name="privacy_dot_title">Punto de privacidad</string>
+    <string name="privacy_dot_default">Como ahora</string>
+    <string name="privacy_dot_hide_location">Ocultar solo la ubicación</string>
+    <string name="privacy_dot_hide_all">Ocultar todo</string>
+    <string name="privacy_dot_accent">Punto de privacidad con el color de acento</string>
 </resources>

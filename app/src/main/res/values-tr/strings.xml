@@ -1620,4 +1620,9 @@
     <string name="weather_widget_settings">Widget ayarları</string>
     <string name="weather_widget_settings_summary">Seçilen widget\'ın ayarlarını açar (örneğin GPS)</string>
     <string name="weather_widget_settings_wait">Widget henüz kilit ekranında değil: ekranı bir kez kilitleyip yeniden deneyin</string>
+    <string name="privacy_dot_title">Gizlilik noktası</string>
+    <string name="privacy_dot_default">Şimdiki gibi</string>
+    <string name="privacy_dot_hide_location">Yalnızca konumu gizle</string>
+    <string name="privacy_dot_hide_all">Tümünü gizle</string>
+    <string name="privacy_dot_accent">Gizlilik noktası vurgu renginde</string>
 </resources>

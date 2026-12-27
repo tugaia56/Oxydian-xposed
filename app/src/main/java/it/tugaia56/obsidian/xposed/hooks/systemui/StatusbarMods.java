@@ -5,14 +5,24 @@ import static it.tugaia56.obsidian.xposed.bridge.XposedBridge.log;
 import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.findClass;
 import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.setBooleanField;
 import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.callMethod;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.getBooleanField;
+import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.getObjectField;
 import static it.tugaia56.obsidian.utils.Constants.Packages.SYSTEM_UI;
 import static it.tugaia56.obsidian.xposed.XPrefs.Xprefs;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ImageView;
+
+import java.util.List;
 
 import it.tugaia56.obsidian.xposed.bridge.XC_MethodHook;
 import it.tugaia56.obsidian.xposed.bridge.XC_LoadPackage;
 import it.tugaia56.obsidian.xposed.XposedMods;
+import it.tugaia56.obsidian.xposed.bridge.XposedBridge;
+import it.tugaia56.obsidian.xposed.utils.AccentUtil;
 
 /**
  * Status bar / notification removal mods.
@@ -23,6 +33,7 @@ import it.tugaia56.obsidian.xposed.XposedMods;
  *  - remove_charging_complete_notification → OplusPowerNotificationWarnings (arg==7)
  *  - remove_flashlight_notification  → FlashlightNotification
  *  - remove_dev_mode                 → SystemPromptController + StatusBarFeatureOption
+ *  - statusbar_privacy_dot (0 di serie, 1 nasconde solo posizione, 2 sempre) → ViewState.shouldShowDot
  */
 public class StatusbarMods extends XposedMods {
 
@@ -32,6 +43,10 @@ public class StatusbarMods extends XposedMods {
     private boolean mRemoveChargingDone  = false;
     private boolean mRemoveFlashlight    = false;
     private boolean mRemoveDevMode       = false;
+    private int mPrivacyDotMode          = 0;
+    private volatile boolean mOplusDotLocationOnly = false;
+    private boolean mPrivacyDotAccent    = false;
+    private boolean mPrivacyDotTinted    = false;
 
     public StatusbarMods(Context context) { super(context); }
 
@@ -44,6 +59,9 @@ public class StatusbarMods extends XposedMods {
         mRemoveChargingDone = Xprefs.getBoolean("remove_charging_complete_notification",    false);
         mRemoveFlashlight   = Xprefs.getBoolean("remove_flashlight_notification",           false);
         mRemoveDevMode      = Xprefs.getBoolean("remove_dev_mode",                          false);
+        try { mPrivacyDotMode = Integer.parseInt(Xprefs.getString("statusbar_privacy_dot", "0")); }
+        catch (NumberFormatException e) { mPrivacyDotMode = 0; }
+        mPrivacyDotAccent = Xprefs.getBoolean("statusbar_privacy_dot_accent", false);
     }
 
     @Override
@@ -54,6 +72,120 @@ public class StatusbarMods extends XposedMods {
         hookPowerWarnings(lp);
         hookFlashlight(lp);
         hookDevMode(lp);
+        hookPrivacyDot(lp);
+    }
+
+    // ── Punto privacy (ColorOS 17, da OC 52e9f11f) ────────────────────────────
+
+    private void hookPrivacyDot(XC_LoadPackage.LoadPackageParam lp) {
+        hookPrivacyDotViews(lp.classLoader, "com.android.systemui.statusbar.events.PrivacyDotViewControllerImpl");
+        hookPrivacyDotViews(lp.classLoader, "com.oplus.systemui.privacy.OplusPrivacyDotViewControllerImpl");
+        try {
+            hookAllMethods(findClass("com.android.systemui.statusbar.events.ViewState", lp.classLoader),
+                    "shouldShowDot", new XC_MethodHook() {
+                @Override
+                protected void beforeHookedMethod(MethodHookParam param) {
+                    if (mPrivacyDotMode == 2
+                            || (mPrivacyDotMode == 1 && isLocationOnlyDot(param.thisObject))) {
+                        param.setResult(false);
+                    }
+                }
+            });
+        } catch (Throwable t) {
+            log("[ Obsidian ] StatusbarMods: privacy dot (AOSP) not found: " + t);
+        }
+        try {
+            // Il punto di Oplus non sa se e' solo posizione: lo si ricorda dall'elenco passato all'animazione
+            hookAllMethods(findClass("com.oplus.systemui.privacy.OplusPrivacyDotViewControllerImpl$systemStatusAnimationCallback$1",
+                    lp.classLoader), "onSystemStatusAnimationTransitionToPersistentDot", new XC_MethodHook() {
+                @Override
+                protected void beforeHookedMethod(MethodHookParam param) {
+                    Object items = param.args[param.args.length - 1];
+                    mOplusDotLocationOnly = items instanceof List && isLocationOnly((List<?>) items);
+                }
+            });
+            hookAllMethods(findClass("com.oplus.systemui.privacy.ViewState", lp.classLoader),
+                    "shouldShowDot", new XC_MethodHook() {
+                @Override
+                protected void beforeHookedMethod(MethodHookParam param) {
+                    if (mPrivacyDotMode == 2 || (mPrivacyDotMode == 1 && mOplusDotLocationOnly)) {
+                        param.setResult(false);
+                    }
+                }
+            });
+        } catch (Throwable t) {
+            log("[ Obsidian ] StatusbarMods: privacy dot (Oplus) not found: " + t);
+        }
+    }
+
+    /** Chi disegna il punto: ART incorpora shouldShowDot nei chiamanti (vanno deottimizzati) e il colore
+     *  si mette dopo che il punto e' stato disegnato. */
+    private void hookPrivacyDotViews(ClassLoader cl, String controllerName) {
+        try {
+            Class<?> controller = findClass(controllerName, cl);
+            for (java.lang.reflect.Method method : controller.getDeclaredMethods()) {
+                try {
+                    XposedBridge.deoptimizeMethod(method);
+                } catch (Throwable ignored) {}
+            }
+            XC_MethodHook tint = new XC_MethodHook() {
+                @Override
+                protected void afterHookedMethod(MethodHookParam param) {
+                    tintPrivacyDot(param.args);
+                }
+            };
+            for (String name : new String[]{"updateDotView", "access$processNextViewState", "processNextViewState"}) {
+                hookAllMethods(controller, name, tint);
+            }
+        } catch (Throwable t) {
+            log("[ Obsidian ] StatusbarMods: privacy dot controller not found: " + t);
+        }
+    }
+
+    private void tintPrivacyDot(Object[] args) {
+        if (!mPrivacyDotAccent && !mPrivacyDotTinted) return;
+        for (Object arg : args) {
+            if (arg == null || !arg.getClass().getName().endsWith(".ViewState")) continue;
+            try {
+                Object corner = getObjectField(arg, "designatedCorner");
+                if (!(corner instanceof View)) return;
+                tintImages((View) corner, mPrivacyDotAccent
+                        ? ColorStateList.valueOf(AccentUtil.themeAccent(AccentUtil.systemAccent())) : null);
+                mPrivacyDotTinted = mPrivacyDotAccent;
+            } catch (Throwable t) {
+                log("[ Obsidian ] StatusbarMods: privacy dot tint failed: " + t);
+            }
+            return;
+        }
+    }
+
+    private static void tintImages(View view, ColorStateList tint) {
+        if (view instanceof ImageView) {
+            ((ImageView) view).setImageTintList(tint);
+        } else if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) tintImages(group.getChildAt(i), tint);
+        }
+    }
+
+    private static boolean isLocationOnlyDot(Object viewState) {
+        try {
+            return getBooleanField(viewState, "systemPrivacyEventLocationOnlyIsActive");
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private static boolean isLocationOnly(List<?> items) {
+        if (items.isEmpty()) return false;
+        for (Object item : items) {
+            try {
+                if (!"TYPE_LOCATION".equals(String.valueOf(callMethod(item, "getPrivacyType")))) return false;
+            } catch (Throwable ignored) {
+                return false;
+            }
+        }
+        return true;
     }
 
     // ── USB dialog ────────────────────────────────────────────────────────────

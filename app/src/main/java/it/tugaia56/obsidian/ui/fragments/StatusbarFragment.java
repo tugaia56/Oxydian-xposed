@@ -91,6 +91,11 @@ public class StatusbarFragment extends Fragment {
         chain.add(mNavAdapter);
         chain.add(mIconSection);
         chain.add(mIconSwitches);
+        // Punto privacy (solo ColorOS 17, da OC)
+        if (android.os.Build.VERSION.SDK_INT >= 37 && !it.tugaia56.obsidian.ui.PureAndroidFilter.active()) {
+            it.tugaia56.obsidian.ui.adapters.GroupUtils.addGroup(chain, List.of(privacyDotRow(),
+                    makePrefSwitch(getString(R.string.privacy_dot_accent), null, "statusbar_privacy_dot_accent")));
+        }
         if (it.tugaia56.obsidian.ui.PureAndroidFilter.active()) {
             // Android puro: delle opzioni di Notifiche restano quelle con hook su classi Android normali
             chain.add(new SectionTitleAdapter(List.of(getString(R.string.section_statusbar_notifs))));
@@ -245,6 +250,28 @@ public class StatusbarFragment extends Fragment {
                             ((MainActivity) getActivity()).showColorPickerDialog(
                                     dialogId, ObsidianPrefs.getInt(colorKey, colorDef), true, true, true);
                         }
+                    })
+                    .setNegativeButton(R.string.cancel, null)
+                    .show());
+        });
+    }
+
+    private it.tugaia56.obsidian.ui.adapters.ListWidgetAdapter.ListItem privacyDotRow() {
+        String[] entries = { getString(R.string.privacy_dot_default),
+                getString(R.string.privacy_dot_hide_location), getString(R.string.privacy_dot_hide_all) };
+        int saved = 0;
+        try { saved = Integer.parseInt(ObsidianPrefs.getString("statusbar_privacy_dot", "0")); }
+        catch (NumberFormatException ignored) {}
+        final int current = saved >= 0 && saved < entries.length ? saved : 0;
+        return new it.tugaia56.obsidian.ui.adapters.ListWidgetAdapter.ListItem(
+                getString(R.string.privacy_dot_title), entries[current], () -> {
+            final int[] selected = {current};
+            it.tugaia56.obsidian.utils.ObsidianTheme.themeDialog(new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(R.string.privacy_dot_title)
+                    .setSingleChoiceItems(entries, current, (d, which) -> selected[0] = which)
+                    .setPositiveButton(R.string.apply, (d, w) -> {
+                        ObsidianPrefs.putString("statusbar_privacy_dot", String.valueOf(selected[0]));
+                        render();
                     })
                     .setNegativeButton(R.string.cancel, null)
                     .show());

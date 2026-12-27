@@ -1620,4 +1620,9 @@
     <string name="weather_widget_settings">Cài đặt tiện ích</string>
     <string name="weather_widget_settings_summary">Mở cài đặt của tiện ích đã chọn (ví dụ GPS)</string>
     <string name="weather_widget_settings_wait">Tiện ích chưa có trên màn hình khóa: hãy khóa màn hình một lần rồi thử lại</string>
+    <string name="privacy_dot_title">Chấm quyền riêng tư</string>
+    <string name="privacy_dot_default">Như hiện tại</string>
+    <string name="privacy_dot_hide_location">Chỉ ẩn vị trí</string>
+    <string name="privacy_dot_hide_all">Ẩn tất cả</string>
+    <string name="privacy_dot_accent">Chấm quyền riêng tư theo màu nhấn</string>
 </resources>

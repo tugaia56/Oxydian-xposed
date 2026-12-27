@@ -1620,4 +1620,9 @@
     <string name="weather_widget_settings">Widget-Einstellungen</string>
     <string name="weather_widget_settings_summary">Öffnet die Einstellungen des gewählten Widgets (zum Beispiel GPS)</string>
     <string name="weather_widget_settings_wait">Das Widget ist noch nicht auf dem Sperrbildschirm: einmal sperren und erneut versuchen</string>
+    <string name="privacy_dot_title">Datenschutzpunkt</string>
+    <string name="privacy_dot_default">Wie bisher</string>
+    <string name="privacy_dot_hide_location">Nur Standort ausblenden</string>
+    <string name="privacy_dot_hide_all">Alles ausblenden</string>
+    <string name="privacy_dot_accent">Datenschutzpunkt in Akzentfarbe</string>
 </resources>
