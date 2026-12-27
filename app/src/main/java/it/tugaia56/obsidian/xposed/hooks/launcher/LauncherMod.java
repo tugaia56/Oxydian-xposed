@@ -1,5 +1,6 @@
 package it.tugaia56.obsidian.xposed.hooks.launcher;
 
+import java.util.List;
 import static it.tugaia56.obsidian.xposed.bridge.XposedBridge.hookAllConstructors;
 import static it.tugaia56.obsidian.xposed.bridge.XposedBridge.hookAllMethods;
 import static it.tugaia56.obsidian.xposed.bridge.XposedHelpers.callMethod;
@@ -1102,6 +1103,48 @@ public class LauncherMod extends XposedMods {
         }
     }
 
+    /** Colonne del cassetto. Su ColorOS 17 la classe AllAppsParam e i nomi dei metodi sono offuscati: si trova
+     *  dal tipo di DeviceProfile.mAllAppsParam, e si agganciano i metodi "numero colonne" (int, senza
+     *  argomenti o con il solo ActivityContext), come fa OC. */
+    private void hookAllAppsColumns(ClassLoader cl) {
+        try {
+            Class<?> param = null;
+            try {
+                param = findClass("com.android.launcher.layoutparam.AllAppsParam", cl);
+            } catch (Throwable ignored) {}
+            if (param == null) {
+                param = findClass("com.android.launcher3.DeviceProfile", cl).getDeclaredField("mAllAppsParam").getType();
+            }
+            XC_MethodHook columns = new XC_MethodHook() {
+                @Override
+                protected void afterHookedMethod(MethodHookParam p) {
+                    if (mRearrangeDrawer) p.setResult(mDrawerColumns);
+                }
+            };
+            List<java.lang.reflect.Method> found = new ArrayList<>();
+            for (java.lang.reflect.Method method : param.getDeclaredMethods()) {
+                if (method.getName().equals("getNumAllAppsColumns")) found.add(method);
+            }
+            if (found.isEmpty()) {
+                for (java.lang.reflect.Method method : param.getDeclaredMethods()) {
+                    if (method.getReturnType() != int.class || java.lang.reflect.Modifier.isStatic(method.getModifiers())) continue;
+                    Class<?>[] types = method.getParameterTypes();
+                    if (types.length == 0 || (types.length == 1
+                            && types[0].getName().equals("com.android.launcher3.views.ActivityContext"))) {
+                        found.add(method);
+                    }
+                }
+            }
+            // un nome solo per metodo: hookAllMethods aggancia gia' tutti gli omonimi
+            java.util.Set<String> names = new java.util.LinkedHashSet<>();
+            for (java.lang.reflect.Method method : found) names.add(method.getName());
+            for (String name : names) hookAllMethods(param, name, columns);
+            if (names.isEmpty()) log("AllApps columns: no method found in " + param.getName());
+        } catch (Throwable t) {
+            log("AllApps columns hook failed: " + t);
+        }
+    }
+
     // ── Riordina Layout Drawer (colonne del cassetto app) + Cartelle (colonne/righe/anteprima) ──
     private void hookDrawerColumns(XC_LoadPackage.LoadPackageParam lpparam) {
         ClassLoader cl = lpparam.classLoader;
@@ -1133,17 +1176,7 @@ public class LauncherMod extends XposedMods {
             log("InvariantDeviceProfile$GridOption not found: " + t);
         }
 
-        try {
-            Class<?> allAppsParam = findClass("com.android.launcher.layoutparam.AllAppsParam", cl);
-            hookAllMethods(allAppsParam, "getNumAllAppsColumns", new XC_MethodHook() {
-                @Override
-                protected void afterHookedMethod(MethodHookParam param) {
-                    if (mRearrangeDrawer) param.setResult(mDrawerColumns);
-                }
-            });
-        } catch (Throwable t) {
-            log("AllAppsParam not found: " + t);
-        }
+        hookAllAppsColumns(cl);
 
         // Anteprima cartella (icona chiusa) — mostra righe/colonne piene invece della miniatura
         // 2x2 di default, solo per le cartelle con un singolo item 1x1.
