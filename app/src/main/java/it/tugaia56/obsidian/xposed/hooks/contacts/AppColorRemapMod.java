@@ -58,8 +58,10 @@ public class AppColorRemapMod extends XposedMods {
     public static boolean handles(String pkg) { return MAP.containsKey(pkg); }
 
     private volatile int mAccent = 0xFFE05D00;
-    private volatile int mBg = 0xFF1B2029;
-    private volatile int mBtn = 0xFF242832;
+    private volatile int mBg = 0;    // 0 = sfondo del Theme non ancora letto: non si sostituisce niente
+    private volatile int mBtn = 0;
+    /** La lettura dei colori del Theme ripassa dai nostri agganci: intanto non si sostituisce niente. */
+    private final ThreadLocal<Boolean> mReading = new ThreadLocal<>();
     private long mAt = 0;
     private int[][] mRules = new int[0][];
 
@@ -71,13 +73,23 @@ public class AppColorRemapMod extends XposedMods {
 
     private void refreshAccent() {
         long now = SystemClock.elapsedRealtime();
-        if (now - mAt < 2000) return;
-        mAt = now;
+        if (mReading.get() != null || now - mAt < 2000) return;
+        mReading.set(Boolean.TRUE);
+        try {
+            readColors();
+            mAt = now;
+        } finally {
+            mReading.remove();
+        }
+    }
+
+    private void readColors() {
         try {
             android.app.Application app0 = it.tugaia56.obsidian.xposed.bridge.AndroidAppHelper.currentApplication();
             Resources r0 = app0 != null ? app0.getResources() : Resources.getSystem();
             int id0 = r0.getIdentifier("system_background_dark", "color", "android");
-            if (id0 != 0) mBg = 0xFF000000 | (r0.getColor(id0, null) & 0xFFFFFF);
+            if (id0 == 0) id0 = android.R.color.background_dark;
+            mBg = 0xFF000000 | (r0.getColor(id0, null) & 0xFFFFFF);
             int id1 = r0.getIdentifier("button_material_dark", "color", "android");
             if (id1 != 0) mBtn = 0xFF000000 | (r0.getColor(id1, null) & 0xFFFFFF);
         } catch (Throwable ignored) {}
@@ -95,11 +107,13 @@ public class AppColorRemapMod extends XposedMods {
     }
 
     private int remap(int c) {
+        if (mReading.get() != null) return c;
         for (int[] rule : mRules) {
             if (rule.length > 2 ? c == rule[0] : (c & 0xFFFFFF) == (rule[0] & 0xFFFFFF)) {   // 3 valori = anche la trasparenza deve coincidere
                 refreshAccent();
                 if (rule[1] == ACC50) return (mAccent & 0xFFFFFF) | 0x80000000;
                 int to = rule[1] == ACC ? mAccent : rule[1] == BG ? mBg : rule[1] == BTN ? mBtn : rule[1];
+                if (to == 0) return c;
                 return (c & 0xFF000000) | (to & 0xFFFFFF);
             }
         }
@@ -198,13 +212,13 @@ public class AppColorRemapMod extends XposedMods {
                             else if (cf instanceof android.graphics.PorterDuffColorFilter) { c = (Integer) XposedHelpers.callMethod(cf, "getColor"); mode = XposedHelpers.callMethod(cf, "getMode"); }
                             else return;
                             if (!isCardColor(c)) return;
-                            refreshAccent();
+                            refreshAccent(); if (mBg == 0) return;
                             np = new Paint(P);
                             np.setColorFilter(mode instanceof android.graphics.BlendMode
                                     ? new android.graphics.BlendModeColorFilter(mBg, (android.graphics.BlendMode) mode)
                                     : new android.graphics.PorterDuffColorFilter(mBg, (android.graphics.PorterDuff.Mode) mode));
                         } else if (P.getShader() == null && P.getStyle() == Paint.Style.FILL && ((P.getColor() >>> 24) == 0xFF) && (isCardColor(P.getColor()) || (P.getColor() & 0xFFFFFF) == 0x1B2029)) {
-                            refreshAccent();
+                            refreshAccent(); if (mBg == 0) return;
                             np = new Paint(P);
                             np.setColor((P.getColor() & 0xFF000000) | (mBg & 0xFFFFFF));
                         }
@@ -320,7 +334,7 @@ public class AppColorRemapMod extends XposedMods {
                             try {
                                 android.view.View c = decor.getChildAt(0);
                                 if (c == null || c.getBackground() == null) return;
-                                refreshAccent();
+                                refreshAccent(); if (mBg == 0) return;
                                 float d = c.getResources().getDisplayMetrics().density;
                                 int l = c.getPaddingLeft(), t = c.getPaddingTop(), r = c.getPaddingRight(), b = c.getPaddingBottom();
                                 android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
