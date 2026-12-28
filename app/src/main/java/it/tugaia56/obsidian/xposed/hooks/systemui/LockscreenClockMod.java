@@ -15,6 +15,7 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.widget.TextClock;
 
 import androidx.core.content.res.ResourcesCompat;
@@ -381,6 +382,8 @@ public class LockscreenClockMod extends XposedMods {
             return;
         }
 
+        if (mCos17) guardStockViews(container);
+
         View existing = ViewHelper.findViewWithTag(container, TAG_MARKER);
         if (existing != null) {
             if (mInjectedStyle == style) {
@@ -429,6 +432,42 @@ public class LockscreenClockMod extends XposedMods {
         container.addView(clockView);
         applyMargins(clockView, state);
         dbg("Stile " + (style + 1) + " injected into container=" + container.getClass().getSimpleName() + " state=" + state);
+    }
+
+    private final java.util.Set<ViewGroup> mGuarded =
+            java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+
+    /** ColorOS 17: il contenitore ci viene consegnato una volta sola, e l'orologio stock puo'
+     *  essere aggiunto o rimesso visibile DOPO (visto al primo AOD dopo un riavvio di SystemUI:
+     *  due orologi). Finche' il nostro orologio e' nel contenitore, lo nascondiamo al volo. */
+    private void guardStockViews(ViewGroup container) {
+        if (!mGuarded.add(container)) return;
+        ViewTreeObserver.OnGlobalLayoutListener listener = () -> hideShownStock(container);
+        container.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override public void onViewAttachedToWindow(View v) {
+                v.getViewTreeObserver().addOnGlobalLayoutListener(listener);
+            }
+            @Override public void onViewDetachedFromWindow(View v) {
+                v.getViewTreeObserver().removeOnGlobalLayoutListener(listener);
+            }
+        });
+        if (container.isAttachedToWindow()) {
+            container.getViewTreeObserver().addOnGlobalLayoutListener(listener);
+        }
+    }
+
+    private void hideShownStock(ViewGroup container) {
+        if (mInjectedClock == null || mInjectedClock.getParent() != container) return;
+        for (int i = 0; i < container.getChildCount(); i++) {
+            View child = container.getChildAt(i);
+            Object tag = child.getTag();
+            // Le nostre viste (orologio, meteo, widget) si gestiscono da sole
+            if (tag instanceof String s && s.startsWith("obsidian_") && !s.startsWith("obsidian_stock_")) continue;
+            if (child.getVisibility() != View.VISIBLE) continue;
+            if (tag == null) child.setTag("obsidian_stock_" + i);
+            child.setVisibility(View.GONE);
+            dbg("stock view shown again, hidden: " + child.getClass().getName() + " tag=" + tag);
+        }
     }
 
     /** Margine superiore/inferiore impostabili dall'utente — vanno applicati DOPO che la view
