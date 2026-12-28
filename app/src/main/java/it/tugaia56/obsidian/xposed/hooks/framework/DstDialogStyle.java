@@ -411,6 +411,12 @@ public class DstDialogStyle {
         android.view.Window w = d.getWindow();
         if (w == null) { XposedBridge.log("[ Obsidian ] DstDialog: window null"); return; }
 
+        // Pannelli dal basso con classe offuscata (es. "Aggiungi componenti" dell'editor di blocco):
+        // la loro finestra e' a tutto schermo, lo sfondo copriva l'editor e i tasti per togliere i widget.
+        if (isScreenPanel(w)) return;
+        android.view.View decorNow = w.peekDecorView();
+        final android.graphics.drawable.Drawable original = decorNow == null ? null : decorNow.getBackground();
+
         float density = d.getContext().getResources().getDisplayMetrics().density;
         w.setBackgroundDrawable(buildDrawable(preset, accent, bg, density, cornerDp));
         XposedBridge.log("[ Obsidian ] DstDialog: applied preset=" + preset + " bg=0x"
@@ -430,6 +436,11 @@ public class DstDialogStyle {
                     try {
                         android.view.Window w2 = d.getWindow();
                         if (w2 == null) return;
+                        // Il pannello puo' diventare tale solo dopo show(): in quel caso si toglie il nostro sfondo
+                        if (isScreenPanel(w2)) {
+                            w2.setBackgroundDrawable(original);
+                            return;
+                        }
                         w2.setBackgroundDrawable(buildDrawable(preset, accent, bg, density, cornerDp));
                         clearInnerDialogBackground(d);
                         XposedBridge.log("[ Obsidian ] DstDialog: re-applied (delayed) cornerDp=" + cornerDp);
@@ -482,6 +493,31 @@ public class DstDialogStyle {
             android.view.View decor = d.getWindow() != null ? d.getWindow().peekDecorView() : null;
             if (decor != null) clearBackgroundsByIdNameRecursive(decor);
         } catch (Throwable ignored) {}
+    }
+
+    /** Finestra alta quanto lo schermo (pannelli dal basso): la card con bordo coprirebbe tutto. */
+    private static boolean isScreenPanel(android.view.Window w) {
+        try {
+            if (w.getAttributes().height == android.view.WindowManager.LayoutParams.MATCH_PARENT) return true;
+        } catch (Throwable ignored) {}
+        return isBottomPanel(w.peekDecorView());
+    }
+
+    private static boolean isBottomPanel(android.view.View v) {
+        if (v == null) return false;
+        try {
+            int id = v.getId();
+            if (id != android.view.View.NO_ID) {
+                String name = v.getResources().getResourceEntryName(id);
+                if ("design_bottom_sheet".equals(name) || "coui_panel_content_layout".equals(name)) return true;
+            }
+        } catch (Throwable ignored) {}
+        if (v instanceof android.view.ViewGroup vg) {
+            for (int i = 0; i < vg.getChildCount(); i++) {
+                if (isBottomPanel(vg.getChildAt(i))) return true;
+            }
+        }
+        return false;
     }
 
     private static void clearBackgroundsByIdNameRecursive(android.view.View v) {
