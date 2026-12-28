@@ -779,7 +779,7 @@ public class LockscreenWidgetsMod extends XposedMods {
     /** Senza colore scelto: sfondo del Theme; pieno in accento solo l'interruttore acceso (Torcia, Wi-Fi...). */
     private int defaultFill(SlotResources res) {
         return res.toggle && res.active ? appAccentColor()
-                : it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground(0xFF1B2029);
+                : it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground();
     }
 
     private GradientDrawable outlinedBg(int shape, int fill) {

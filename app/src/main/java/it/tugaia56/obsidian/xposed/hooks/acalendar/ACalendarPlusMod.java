@@ -98,7 +98,7 @@ public class ACalendarPlusMod extends XposedMods {
             String[] names = {"background_dark", "background_floating_material_dark", "button_material_dark", "ripple_material_dark"};
             for (int i = 0; i < 4; i++) {
                 int id = sys.getIdentifier(names[i], "color", "android");
-                bg[i] = id != 0 ? appRes.getColor(id, null) : 0xFF1B2029;
+                bg[i] = id != 0 ? appRes.getColor(id, null) : it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground();
             }
             HashMap<Long, Integer> map = new HashMap<>();
             mButton = bg[2];

@@ -744,7 +744,7 @@ public class QsFolderMod extends XposedMods {
         List<String> specs = QsFolders.split(Xprefs.getString(QsFolders.tilesKey(index), ""));
         Resources r = context.getResources();
         float dp = r.getDisplayMetrics().density;
-        int page = color(r, "background_dark", 0xFF1B2029), tileColor = color(r, "button_material_dark", 0xFF242832);
+        int page = color(r, "background_dark", it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground()), tileColor = color(r, "button_material_dark", 0xFF242832);
         int accent = 0xFF000000 | AccentUtil.systemAccent();
         int border = tileBorder(accent);
         boolean borderOffOnly = Xprefs.getBoolean("qs_tile_border_only_off", false);

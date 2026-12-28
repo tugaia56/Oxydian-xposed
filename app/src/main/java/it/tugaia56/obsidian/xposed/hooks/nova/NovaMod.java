@@ -67,7 +67,7 @@ public class NovaMod extends XposedMods {
             Resources r = tab.getResources();
             float density = r.getDisplayMetrics().density;
             int accent = accent(r);
-            GradientDrawable idle = pill(color(r, "background_dark", 0xFF1B2029));
+            GradientDrawable idle = pill(color(r, "background_dark", it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground()));
             GradientBorder.setStroke(idle, Math.round(1.5f * density), accent);
             TabBackground bg = new TabBackground();
             bg.addState(new int[]{android.R.attr.state_selected}, pill(accent));
@@ -113,7 +113,7 @@ public class NovaMod extends XposedMods {
         if (big && bg != null && !(bg instanceof CardBackground) && !(bg instanceof android.graphics.drawable.RippleDrawable)) {
             CardBackground card = new CardBackground();
             Resources r = view.getResources();
-            card.setColor(color(r, "background_dark", 0xFF1B2029));
+            card.setColor(color(r, "background_dark", it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground()));
             float[] radii = null;
             float radius = 24 * density;
             if (bg instanceof GradientDrawable) {

@@ -144,7 +144,7 @@ public class LauncherRecentsButtonMod extends XposedMods {
         int mode = Xprefs.getInt(KEY_STYLE, 0);
         // sfondo scuro = background_dark (nel Theme e' il colore di sfondo scelto)
         int darkId = ctx.getResources().getIdentifier("background_dark", "color", "android");
-        int dark = darkId != 0 ? 0xFF000000 | ctx.getResources().getColor(darkId, null) : 0xFF1B2029;
+        int dark = darkId != 0 ? 0xFF000000 | ctx.getResources().getColor(darkId, null) : it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground();
         String signature = color + ":" + mode + ":" + dark;
         Object applied = XposedHelpers.getAdditionalInstanceField(button, APPLIED);
         if (applied != null && applied == button.getBackground()

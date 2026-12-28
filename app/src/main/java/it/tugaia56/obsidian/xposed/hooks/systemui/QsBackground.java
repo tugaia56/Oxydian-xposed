@@ -58,12 +58,12 @@ public class QsBackground extends XposedMods {
 
     // ── Preloaded statics ─────────────────────────────────────────────────────
     private static volatile boolean sPreloadEnabled = false;
-    private static volatile int     sPreloadBgColor = 0xFF1B2029;
+    private static volatile int     sPreloadBgColor = it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground();
     private static volatile int     sPreloadBgAlpha = 100;
 
     // ── Instance state ────────────────────────────────────────────────────────
     private boolean mEnabled = false;
-    private int     mBgColor = 0xFF1B2029;
+    private int     mBgColor = it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground();
     private int     mBgAlpha = 100;
 
     // COS17: scrim di fondo e ScrimController visti nell'hook updateScrimColor
@@ -134,7 +134,7 @@ public class QsBackground extends XposedMods {
         if (Xprefs == null) return;
         mEnabled = Xprefs.getBoolean(PREF_ENABLED, false);
         int stored = Xprefs.getInt(PREF_BG_COLOR, 0);
-        mBgColor = (stored != 0) ? stored : 0xFF1B2029;
+        mBgColor = (stored != 0) ? stored : it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground();
         mBgAlpha = Xprefs.getInt(PREF_BG_ALPHA, 100);
         updateTint();  // refresh tertiary FrameLayout views
 

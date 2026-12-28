@@ -162,7 +162,7 @@ public class DstNotifStyle {
         }
     }
     private static volatile int    sAccent    = 0xFF9C27B0;
-    private static volatile int    sBg        = 0xFF1B2029;
+    private static volatile int    sBg        = it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground();
     private static volatile int    sCornerDp  = DEFAULT_CORNER_DP;
     /** "Regolazione Raggio Angoli" acceso (di serie): il modulo usa il suo raggio. Spento: lo decidono il sistema o il Theme. */
     private static volatile boolean sCornerOn = true;
@@ -205,7 +205,7 @@ public class DstNotifStyle {
 
             sPreset   = parseStringContent(xml, PREF_PRESET);
             sAccent   = parseInt(parseAttr(xml, PREF_ACCENT1, "value"), 0xFF9C27B0);
-            sBg       = parseInt(parseAttr(xml, PREF_BG,      "value"), 0xFF1B2029);
+            sBg       = parseInt(parseAttr(xml, PREF_BG,      "value"), it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground());
             int corner = parseInt(parseAttr(xml, PREF_CORNER, "value"), DEFAULT_CORNER_DP);
             sCornerDp = (corner > 0) ? corner : DEFAULT_CORNER_DP;
             sCornerOn = !"false".equals(parseAttr(xml, PREF_CORNER_ON, "value"));

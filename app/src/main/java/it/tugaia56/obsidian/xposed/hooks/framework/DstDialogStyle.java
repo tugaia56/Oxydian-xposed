@@ -49,7 +49,7 @@ public class DstDialogStyle {
     private static volatile boolean sPreloaded = false;
     private static volatile String  sDlgPreset = null;  // "DSTDHT" … "DSTDSO"
     private static volatile int     sAccent    = 0xFFFFFFFF;
-    private static volatile int     sBg        = 0xFF1B2029;
+    private static volatile int     sBg        = it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground();
     private static volatile int     sCornerDp  = DEFAULT_CORNER_DP;
 
     // ── SystemProperties helper ───────────────────────────────────────────────
@@ -86,7 +86,7 @@ public class DstDialogStyle {
 
             sDlgPreset = parseStringContent(xml, PREF_PRESET);
             sAccent    = parseInt(parseAttr(xml, PREF_ACCENT1, "value"), 0xFFFFFFFF);
-            sBg        = parseInt(parseAttr(xml, PREF_BG,      "value"), 0xFF1B2029);
+            sBg        = parseInt(parseAttr(xml, PREF_BG,      "value"), it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground());
             int corner = parseInt(parseAttr(xml, PREF_CORNER, "value"), DEFAULT_CORNER_DP);
             sCornerDp  = (corner > 0) ? corner : DEFAULT_CORNER_DP;
             if ("false".equals(parseAttr(xml, "DST_CORNER_ENABLED", "value"))) sCornerDp = DEFAULT_CORNER_DP; // raggio del modulo spento
@@ -121,7 +121,7 @@ public class DstDialogStyle {
                 if (!bgStr.isEmpty()) {
                     try { sBg = Integer.parseInt(bgStr); } catch (NumberFormatException ignored) {}
                 }
-            } // else sBg stays at default 0xFF1B2029
+            } // else sBg resta lo sfondo del Theme
             String cornStr = readProp("persist.obsidian.dst.dlg_corner", "");
             if (!cornStr.isEmpty()) {
                 try {
@@ -229,12 +229,13 @@ public class DstDialogStyle {
 
     private static Drawable shapeForPreset(String preset, int accent, int bg, float density,
                                             float corner, int stroke) {
+        int dark = it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground() & 0x00FFFFFF;
         switch (preset) {
-            case "DSTDHT":  return shape(0x331b2029, 0,      0,      corner);
-            case "DSTDHTO": return shape(0x331b2029, accent, stroke, corner);
-            case "DSTDLT":  return shape(0xcc1b2029, 0,      0,      corner);
-            case "DSTDLYO": return shape(0xcc1b2029, accent, stroke, corner);
-            case "DSTDMT":  return shape(0x801b2029, 0,      0,      corner);
+            case "DSTDHT":  return shape(0x33000000 | dark, 0,      0,      corner);
+            case "DSTDHTO": return shape(0x33000000 | dark, accent, stroke, corner);
+            case "DSTDLT":  return shape(0xcc000000 | dark, 0,      0,      corner);
+            case "DSTDLYO": return shape(0xcc000000 | dark, accent, stroke, corner);
+            case "DSTDMT":  return shape(0x80000000 | dark, 0,      0,      corner);
             case "DSTDMTO": return shape(0x80000000, accent, stroke, corner);
             case "DSTDS":   return shape(ColorUtils.adjustColor(bg, 30), 0, 0, corner);
             case "DSTDSO":  return shape(bg, accent, stroke, corner);
@@ -399,8 +400,8 @@ public class DstDialogStyle {
                 : 0xFFFFFFFF;
         boolean bgOn = "1".equals(readProp("persist.obsidian.dst.bg_on", "0"));
         int bg = bgOn
-                ? parseInt(readProp("persist.obsidian.dst.bg", ""), 0xFF1B2029)
-                : 0xFF1B2029;
+                ? parseInt(readProp("persist.obsidian.dst.bg", ""), it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground())
+                : it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground();
 
         int cornerDpTmp = parseInt(readProp("persist.obsidian.dst.dlg_corner", ""), DEFAULT_CORNER_DP);
         if (cornerDpTmp <= 0) cornerDpTmp = DEFAULT_CORNER_DP;

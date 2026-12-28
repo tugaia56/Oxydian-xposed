@@ -30,7 +30,7 @@ public class OtaPulseMod extends XposedMods {
     public static final String PKG = "com.abhinav.otapulse";
 
     private static final int HOLO_PAGE = 0x0D0D1A;
-    private static int sPage = 0xFF1B2029, sTile = 0xFF242832, sAccent = 0xFF908DFF;
+    private static int sPage = it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground(), sTile = 0xFF242832, sAccent = 0xFF908DFF;
     private static volatile boolean sReady;
 
     public OtaPulseMod(Context context) { super(context); }

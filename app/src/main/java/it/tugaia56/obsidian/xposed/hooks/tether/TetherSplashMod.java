@@ -55,7 +55,7 @@ public class TetherSplashMod extends XposedMods {
     private void style(View slogan) {
         Resources r = slogan.getResources();
         int id = r.getIdentifier("background_dark", "color", "android");
-        int background = id != 0 ? r.getColor(id, null) : 0xFF1B2029;
+        int background = id != 0 ? r.getColor(id, null) : it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground();
         if (slogan instanceof TextView) ((TextView) slogan).setTextColor(Color.WHITE);
         // lo sfondo con la casa e' quello del contenitore esterno della schermata
         for (ViewParent p = slogan.getParent(); p instanceof View; p = p.getParent()) {

@@ -474,7 +474,7 @@ public class ThemeStyleFragment extends Fragment {
      *  un asse indipendente dal Tema, alla pari di DST_ACCENT1/il resto delle impostazioni DST. */
     private int currentBg() {
         boolean bgOn = ObsidianPrefs.getBoolean("DST_BACKGROUND_on", false);
-        return bgOn ? ObsidianPrefs.getInt("DST_BACKGROUND", 0xFF1B2029) : 0xFF1B2029;
+        return bgOn ? ObsidianPrefs.getInt("DST_BACKGROUND", it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground()) : it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground();
     }
 
     private void showNotifPreviewDialog(String title, String[] names) {

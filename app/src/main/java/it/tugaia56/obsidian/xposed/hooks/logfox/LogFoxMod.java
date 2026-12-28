@@ -23,10 +23,9 @@ import it.tugaia56.obsidian.xposed.XposedMods;
 public class LogFoxMod extends XposedMods {
 
     public static final String PKG = "com.f0x1d.logfox";
-    private static final int BLUE_GRAY_DARK = 0xFF1B2029;
 
     private volatile int mAccent = it.tugaia56.obsidian.xposed.utils.AccentUtil.themeAccent(0xFF908DFF);
-    private volatile int mBg = BLUE_GRAY_DARK;
+    private volatile int mBg = it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground();
     private volatile long mAt = -10000;
 
     public LogFoxMod(Context context) {
@@ -88,12 +87,7 @@ public class LogFoxMod extends XposedMods {
                 if (id != 0) acc = r.getColor(id, null);
             }
         } catch (Throwable ignored) {}
-        int bg = BLUE_GRAY_DARK;
-        try {
-            String v = prop("persist.oxytheme.bg", "");
-            if (v != null && v.length() >= 6) bg = 0xFF000000 | (int) Long.parseLong(v.substring(v.length() - 6), 16);
-        } catch (Throwable ignored) {}
-        mBg = bg;
+        mBg = it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground();
         if (acc != 0) mAccent = acc | 0xFF000000;
     }
 

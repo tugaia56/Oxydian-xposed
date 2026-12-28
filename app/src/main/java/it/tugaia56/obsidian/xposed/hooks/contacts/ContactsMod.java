@@ -45,13 +45,12 @@ import it.tugaia56.obsidian.xposed.XposedMods;
 public class ContactsMod extends XposedMods {
 
     public static final String PKG = "com.google.android.contacts";
-    private static final int BLUE_GRAY_DARK = 0xFF1B2029;
 
     private volatile boolean mBorder = true;
     private volatile int mAccent = it.tugaia56.obsidian.xposed.utils.AccentUtil.themeAccent(0xFF908DFF);
     private volatile int mFillNoBorder = 0xFF2B2F3A;
     private long mPropsAt = 0;
-    private volatile int mBg = BLUE_GRAY_DARK;          // sfondo del Theme (system_background_dark)
+    private volatile int mBg = it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground();          // sfondo del Theme (system_background_dark)
     private volatile int mContainer = 0;                // colore "contenitore" che l'app usa come sfondo (system_surface_container_dark)
     private static final int APP_BLUE = 0xFF0091FF;     // blu fisso di icona e scritta della scheda selezionata
     private volatile int mSecondary = 0;                // lilla "secondary" di sistema (scritte e stella dell'elenco)
@@ -222,7 +221,7 @@ public class ContactsMod extends XposedMods {
     }
 
     private int fill() {
-        return mBorder ? it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground(BLUE_GRAY_DARK) : mFillNoBorder;
+        return mBorder ? it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground() : mFillNoBorder;
     }
 
     private Paint stroke() {
@@ -592,7 +591,7 @@ public class ContactsMod extends XposedMods {
                     if (!ready[0]) {
                         ready[0] = true;   // prima di leggere i colori del Theme: la lettura ripassa di qui
                         Resources res = (Resources) param.thisObject;
-                        int bg = it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground(BLUE_GRAY_DARK), acc = accent();
+                        int bg = it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground(), acc = accent();
                         for (String[] m : map) {
                             int target = res.getIdentifier("gm3_sys_color_dynamic_dark_" + m[0], "color", PKG);
                             if (target != 0) colors.put(target, "b".equals(m[1]) ? bg : "a".equals(m[1]) ? acc : 0xFFFFFFFF);

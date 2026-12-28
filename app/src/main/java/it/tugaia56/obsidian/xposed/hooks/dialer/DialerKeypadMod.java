@@ -198,7 +198,7 @@ public class DialerKeypadMod extends XposedMods {
     private static int page(Context ctx) {
         Resources r = ctx.getResources();
         int id = r.getIdentifier("background_dark", "color", "android");
-        return id != 0 ? 0xFF000000 | r.getColor(id, null) : 0xFF1B2029;
+        return id != 0 ? 0xFF000000 | r.getColor(id, null) : it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground();
     }
 
     /** Pannello (la forma con gli angoli in alto resta, cambia il colore) e pulsante di chiamata. */

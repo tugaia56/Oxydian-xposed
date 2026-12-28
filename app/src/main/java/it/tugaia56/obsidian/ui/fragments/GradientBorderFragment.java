@@ -90,7 +90,7 @@ public class GradientBorderFragment extends Fragment {
 
         PreviewView(android.content.Context c) {
             super(c);
-            mFill.setColor(0xFF1B2029);
+            mFill.setColor(it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground());
             mRing.setStyle(android.graphics.Paint.Style.STROKE);
             mText.setColor(0xFFFFFFFF);
             mText.setTextAlign(android.graphics.Paint.Align.CENTER);

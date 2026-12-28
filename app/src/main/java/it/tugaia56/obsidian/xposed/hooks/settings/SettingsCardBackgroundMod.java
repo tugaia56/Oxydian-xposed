@@ -134,14 +134,13 @@ public class SettingsCardBackgroundMod extends XposedMods {
     private boolean mThemeApplied = false;
     // Colore di default — usato quando l'utente non ha un "Colore Sfondo" (DST_BACKGROUND)
     // personalizzato attivo, stesso hex della card "invisibile" storica.
-    private static final int DEFAULT_CARD_COLOR = 0xFF1B2029;
     // 2026-09-04: prima era un valore fisso — segnalato dall'utente ("ho cambiato lo sfondo
     // tre volte con OBS, ma le card hanno sempre #1b2029"). MonetFreeze già legge DST_BACKGROUND
     // dal vivo per SystemUI (barra di stato, PIN, ecc.) — stesse chiavi/logica qui, così le card
     // seguono lo stesso colore scelto invece di restare bloccate sul default.
     private static final String PREF_BG_ON = "DST_BACKGROUND_on";
     private static final String PREF_BG    = "DST_BACKGROUND";
-    private int mCardColor = DEFAULT_CARD_COLOR;
+    private int mCardColor = it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground();
     // true quando NON c'e' un "Preset Sfondo" Oxydian attivo: il colore delle card segue allora lo
     // sfondo di sistema (android:color/background_dark, cambiato da Oxydian Theme / OOS Theme).
     private volatile boolean mCardFromSystem = true;
@@ -209,8 +208,8 @@ public class SettingsCardBackgroundMod extends XposedMods {
         mSearchBorder = Xprefs.getBoolean(PREF_SEARCH_BORDER, false);
         mCardFromSystem = true; // il colore card segue sempre lo sfondo di sistema (Colori sistema / OOS Theme)
         mCardColor = Xprefs.getBoolean(PREF_BG_ON, false)
-                ? (Xprefs.getInt(PREF_BG, DEFAULT_CARD_COLOR) | 0xFF000000)
-                : DEFAULT_CARD_COLOR;
+                ? (Xprefs.getInt(PREF_BG, it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground()) | 0xFF000000)
+                : it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground();
         mAccentColor = Xprefs.getBoolean(PREF_ACCENT_ON, false)
                 ? (Xprefs.getInt(PREF_ACCENT, DEFAULT_ACCENT_COLOR) | 0xFF000000)
                 : it.tugaia56.obsidian.xposed.utils.AccentUtil.systemAccent();
@@ -235,8 +234,8 @@ public class SettingsCardBackgroundMod extends XposedMods {
             boolean bgOn = "1".equals(readSysProp("persist.obsidian.dst.bg_on", "0"));
             mCardFromSystem = true;
             mCardColor = bgOn
-                    ? (parseIntProp(readSysProp("persist.obsidian.dst.bg", ""), DEFAULT_CARD_COLOR) | 0xFF000000)
-                    : DEFAULT_CARD_COLOR;
+                    ? (parseIntProp(readSysProp("persist.obsidian.dst.bg", ""), it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground()) | 0xFF000000)
+                    : it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground();
             boolean a1On = "1".equals(readSysProp("persist.obsidian.dst.a1_on", "0"));
             mAccentColor = a1On
                     ? (parseIntProp(readSysProp("persist.obsidian.dst.a1", ""), DEFAULT_ACCENT_COLOR) | 0xFF000000)

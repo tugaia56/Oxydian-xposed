@@ -124,7 +124,7 @@ public class GradientStopsFragment extends Fragment {
         if (mColors.size() < 2) {
             mColors.clear(); mPositions.clear();
             mColors.add(0xFF00C9FF); mPositions.add(0);
-            mColors.add(0xFF1B2029); mPositions.add(100);
+            mColors.add(it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground()); mPositions.add(100);
         }
     }
 

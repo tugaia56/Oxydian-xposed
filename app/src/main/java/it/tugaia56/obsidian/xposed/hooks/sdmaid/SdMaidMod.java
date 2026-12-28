@@ -31,7 +31,7 @@ public class SdMaidMod extends XposedMods {
     public static final String PROP_BAR = "persist.obsidian.sdm_bar";          // barra in basso e card; di serie 1
     public static final String PROP_BUTTONS = "persist.obsidian.sdm_buttons";  // pulsanti; di serie 0
 
-    private int mAccent = 0xFF908DFF, mBackground = 0xFF1B2029, mCard = 0xFF232936, mBar = 1, mButtons = 0;
+    private int mAccent = 0xFF908DFF, mBackground = it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground(), mCard = 0xFF232936, mBar = 1, mButtons = 0;
     // scelta unica "Bordo delle card": senza bordo card e pannello sono pieni nella tinta scelta, la barra resta
     // scura (per non confondersi con le card) e i pulsanti prendono il viola leggero
     private boolean mBorderless;

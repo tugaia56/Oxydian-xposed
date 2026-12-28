@@ -35,7 +35,7 @@ public class QsSolidBgFragment extends Fragment {
     private static final String PREF_QS_BG       = "DST_QS_BG_ENABLED";
     private static final String PREF_QS_BG_COLOR  = "OBS_QS_BG_COLOR";
     private static final String PREF_QS_BG_ALPHA  = "OBS_QS_BG_ALPHA";
-    private static final int    DEFAULT_COLOR      = 0xFF1B2029;
+    private final int           DEFAULT_COLOR      = it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground();
 
     private int mColorDialogId;
     private ListWidgetAdapter colorAdapter;

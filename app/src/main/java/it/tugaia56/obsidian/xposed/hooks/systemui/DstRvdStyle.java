@@ -54,7 +54,7 @@ public class DstRvdStyle {
     private static volatile int     sBarShape  = 0;    // 0 = originale (tonda, raggio 23) ... 4 squadrata
     private static final float[] BAR_RADIUS = {0f, 18f, 13f, 8f, 3f};
     private static volatile int     sAccent    = 0xFF9C27B0;
-    private static volatile int     sBg        = 0xFF1B2029;
+    private static volatile int     sBg        = it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground();
 
     // ── Shared icon drawables (module res/ names → systemui target names) ────
 
@@ -86,7 +86,7 @@ public class DstRvdStyle {
             sGearColor = "true".equals(parseAttr(xml, "DST_VOL_GEAR_COLOR", "value"));
             sBarShape  = parseInt(parseAttr(xml, "DST_VOL_BAR_SHAPE", "value"), 0);
             sAccent    = parseInt(parseAttr(xml, PREF_ACCENT1, "value"), 0xFF9C27B0);
-            sBg        = parseInt(parseAttr(xml, PREF_BG,      "value"), 0xFF1B2029);
+            sBg        = parseInt(parseAttr(xml, PREF_BG,      "value"), it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground());
             XposedBridge.log("[ Obsidian ] DstRvdStyle.preload(file): rvd=" + sRvdPreset + " svd=" + sSvdPreset);
         } catch (Throwable t) {
             XposedBridge.log("[ Obsidian ] DstRvdStyle.preload(file) ERROR: " + t + " — trying props");

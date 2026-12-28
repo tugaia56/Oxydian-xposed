@@ -62,7 +62,7 @@ public class DstToastStyle {
 
     private static volatile String sPreset   = null;
     private static volatile int    sAccent   = 0xFF9C27B0;
-    private static volatile int    sBg       = 0xFF1B2029;
+    private static volatile int    sBg       = it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground();
     private static volatile int    sCornerDp = DEFAULT_CORNER_DP;
 
     // ── Boot-time preload ────────────────────────────────────────────────────
@@ -80,7 +80,7 @@ public class DstToastStyle {
 
             sPreset = parseStringContent(xml, PREF_PRESET);
             sAccent = parseInt(parseAttr(xml, PREF_ACCENT1, "value"), 0xFF9C27B0);
-            sBg     = parseInt(parseAttr(xml, PREF_BG,      "value"), 0xFF1B2029);
+            sBg     = parseInt(parseAttr(xml, PREF_BG,      "value"), it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground());
             int corner = parseInt(parseAttr(xml, PREF_CORNER, "value"), DEFAULT_CORNER_DP);
             sCornerDp = (corner > 0) ? corner : DEFAULT_CORNER_DP;
             if ("false".equals(parseAttr(xml, "DST_CORNER_ENABLED", "value"))) sCornerDp = DEFAULT_CORNER_DP; // raggio del modulo spento

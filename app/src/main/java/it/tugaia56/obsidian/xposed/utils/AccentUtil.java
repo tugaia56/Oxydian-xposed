@@ -37,6 +37,25 @@ public final class AccentUtil {
         return def;
     }
 
+    private static final ThreadLocal<Boolean> READING_BG = new ThreadLocal<>();
+
+    /** Sfondo di riserva: quello del Theme, se no il background_dark visto dall'app. Mai un valore fisso. */
+    public static int themeBackground() {
+        int bg = themeBackground(0);
+        if (bg != 0) return bg;
+        if (READING_BG.get() != null) return 0xFF000000;   // la lettura puo' ripassare da un nostro aggancio
+        READING_BG.set(Boolean.TRUE);
+        try {
+            Application app = AndroidAppHelper.currentApplication();
+            Resources r = app != null ? app.getResources() : Resources.getSystem();
+            return 0xFF000000 | (r.getColor(android.R.color.background_dark, null) & 0xFFFFFF);
+        } catch (Throwable t) {
+            return 0xFF000000;
+        } finally {
+            READING_BG.remove();
+        }
+    }
+
     /** Accento scelto in Oxydian Theme (persist.oxytheme.accent), opaco; senza Theme il valore dato. Vale nell'app e nei ganci. */
     public static int themeAccent(int def) {
         try {

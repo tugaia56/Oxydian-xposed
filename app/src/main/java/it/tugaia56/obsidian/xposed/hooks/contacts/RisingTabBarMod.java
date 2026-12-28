@@ -38,7 +38,7 @@ public class RisingTabBarMod extends XposedMods {
         return false;
     }
 
-    private volatile int mBg = 0xFF1B2029;
+    private volatile int mBg = it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground();
     private volatile int mAccent = 0xFFE05D00;
     private float mDensity = 3f;
     private float mScreenW = 1080f;

@@ -33,7 +33,7 @@ public class ContactsSyncAdMod extends XposedMods {
 
     private static void style(View card) {
         Resources r = card.getResources();
-        int background = color(r, "background_dark", 0xFF1B2029);
+        int background = color(r, "background_dark", it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground());
         int accent = color(r, "accent_material_dark", 0xFF908DFF);
         try {
             XposedHelpers.callMethod(card, "setCardBackgroundColor", ColorStateList.valueOf(background));

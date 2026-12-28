@@ -74,7 +74,7 @@ public class WeatherBgFactory {
         GradientDrawable d = new GradientDrawable();
         d.setShape(GradientDrawable.RECTANGLE);
         d.setCornerRadius(30 * density);
-        d.setColor(it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground(0xFF1B2029));
+        d.setColor(it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground());
         it.tugaia56.obsidian.xposed.utils.GradientBorder.setStroke(d, Math.round(1.5f * density), accent1);
         return d;
     }
@@ -84,7 +84,7 @@ public class WeatherBgFactory {
         GradientDrawable inner = new GradientDrawable();
         inner.setShape(GradientDrawable.RECTANGLE);
         inner.setCornerRadius(30 * density);
-        inner.setColor(it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground(0xFF1B2029));   // sfondo del Theme
+        inner.setColor(it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground());   // sfondo del Theme
 
         LayerDrawable layered = new LayerDrawable(new Drawable[]{accentDrawable, inner});
         int inset = Math.round(1.5f * density);

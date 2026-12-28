@@ -60,15 +60,14 @@ import it.tugaia56.obsidian.xposed.XposedMods;
 public class LauncherCardBackgroundMod extends XposedMods {
 
     private boolean mThemeApplied = false;
-    private static final int DEFAULT_CARD_COLOR = 0xFF1B2029;
     // 2026-09-04: era un valore fisso (stesso bug segnalato dall'utente per Settings) — ora legge
     // il "Colore Sfondo" (DST_BACKGROUND) dal vivo, stesse chiavi/logica di MonetFreeze/
     // SettingsCardBackgroundMod, così card e pagina seguono il colore scelto invece di restare
     // bloccate sul default.
     private static final String PREF_BG_ON = "DST_BACKGROUND_on";
     private static final String PREF_BG    = "DST_BACKGROUND";
-    private int mCardColor = DEFAULT_CARD_COLOR;
-    private int mPageColor = DEFAULT_CARD_COLOR;
+    private int mCardColor = it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground();
+    private int mPageColor = it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground();
 
     private final List<WeakReference<Object>> mCardInstances = new CopyOnWriteArrayList<>();
     private final List<WeakReference<Activity>> mActivities = new CopyOnWriteArrayList<>();
@@ -80,8 +79,8 @@ public class LauncherCardBackgroundMod extends XposedMods {
         if (Xprefs == null) return;
         mThemeApplied = Xprefs.getBoolean("launcher_theme_applied", false);
         mCardColor = Xprefs.getBoolean(PREF_BG_ON, false)
-                ? (Xprefs.getInt(PREF_BG, DEFAULT_CARD_COLOR) | 0xFF000000)
-                : it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground(DEFAULT_CARD_COLOR);
+                ? (Xprefs.getInt(PREF_BG, it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground()) | 0xFF000000)
+                : it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground(it.tugaia56.obsidian.xposed.utils.AccentUtil.themeBackground());
         mPageColor = mCardColor;
         new Handler(Looper.getMainLooper()).post(() -> {
             reapplyCardColors();
