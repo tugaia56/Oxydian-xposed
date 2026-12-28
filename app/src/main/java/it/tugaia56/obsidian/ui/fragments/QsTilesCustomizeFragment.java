@@ -119,6 +119,7 @@ public class QsTilesCustomizeFragment extends Fragment {
     private static final String KEY_TILE_BG_MEDIA_COLOR = "qs_tile_bg_media_inactive_color";
     // Bordo pulsanti QS (2026-09-16) — un unico switch+colore, pulsanti+cursori+media (2026-09-17).
     private static final String KEY_TILE_BORDER_ON    = "qs_tile_border_enabled";
+    private static final String KEY_SLIDER_ICON_RING  = "qs_slider_icon_ring";
     private static final String KEY_TILE_BORDER_COLOR = "qs_tile_border_custom_color";
     private static final String KEY_TILE_BORDER_OFF_ONLY = "qs_tile_border_only_off";
     // Bordo icone dei riquadri grandi 2x1 (Wi-Fi/Torcia/Pixolor/Riavvia), 2026-09-20: switch/colore
@@ -394,7 +395,9 @@ public class QsTilesCustomizeFragment extends Fragment {
             GroupUtils.addGroup(chain, List.of(
                     singleColorRow(getString(R.string.qs_tiles_border_color_title), KEY_TILE_BORDER_COLOR, 211),
                     gatingSwitch(getString(R.string.qs_tiles_border_off_only_title),
-                            getString(R.string.qs_tiles_border_off_only_summary), KEY_TILE_BORDER_OFF_ONLY)), true);
+                            getString(R.string.qs_tiles_border_off_only_summary), KEY_TILE_BORDER_OFF_ONLY),
+                    gatingSwitch(getString(R.string.qs_tiles_slider_ring_title),
+                            getString(R.string.qs_tiles_slider_ring_summary), KEY_SLIDER_ICON_RING)), true);
         }
 
         // ── Forma riquadri (2026-09-22) — indipendente dalla "Forma tessere" nativa, vedi nota

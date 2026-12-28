@@ -156,6 +156,7 @@ public class QsTilesCustomizeMod extends XposedMods {
     private static final String KEY_ICON_BORDER_ON     = "qs_icon_border_enabled";
     private static final String KEY_ICON_BORDER_COLOR  = "qs_icon_border_custom_color";
     private static final String KEY_TILE_BORDER_OFF_ONLY = "qs_tile_border_only_off";
+    private static final String KEY_SLIDER_ICON_RING = "qs_slider_icon_ring";   // di serie spento
     private static final float TILE_BORDER_WIDTH_DP = 1.5f; // stesso spessore di Bordo barra volume
     // Tono scuro nativo delle card larghe MAI attive (Torcia/Riavvia) — misurato via pixel-pick su
     // screenshot reale 2026-09-23 (RGB ~42,45,58) — usato per neutralizzare l'accento nativo sulle
@@ -591,6 +592,7 @@ public class QsTilesCustomizeMod extends XposedMods {
     private Integer mTileViewFlagActiveAttr;
 
     private boolean mTileBorderOn;
+    private boolean mSliderIconRing;
     private boolean mTileBorderOffOnly;
     private int mTileBorderColor = it.tugaia56.obsidian.xposed.utils.AccentUtil.themeAccent(0xFF908DFF);
     private boolean mIconBorderOn;
@@ -713,6 +715,7 @@ public class QsTilesCustomizeMod extends XposedMods {
                 ? appAccentColor() : Xprefs.getInt(KEY_TILE_BG_MEDIA_COLOR, 0x19FFFFFF);
 
         mTileBorderOn = Xprefs.getBoolean(KEY_TILE_BORDER_ON, false);
+        mSliderIconRing = Xprefs.getBoolean(KEY_SLIDER_ICON_RING, false);
         mTileBorderOffOnly = Xprefs.getBoolean(KEY_TILE_BORDER_OFF_ONLY, false);
         mTileBorderColor = Xprefs.getBoolean(KEY_TILE_BORDER_COLOR + "_use_accent", false)
                 ? appAccentColor() : Xprefs.getInt(KEY_TILE_BORDER_COLOR, it.tugaia56.obsidian.xposed.utils.AccentUtil.themeAccent(0xFF908DFF));
@@ -2070,7 +2073,7 @@ public class QsTilesCustomizeMod extends XposedMods {
                         float borderRadius = Math.max(0f, radius - inset);
                         canvas.drawRoundRect(rect.left + inset, rect.top + inset, rect.right - inset, rect.bottom - inset,
                                 borderRadius, borderRadius, paint);
-                        drawSliderIconRing((View) p.thisObject, canvas, rect, strokeWidth);
+                        if (mSliderIconRing) drawSliderIconRing((View) p.thisObject, canvas, rect, strokeWidth);
                     } catch (Throwable t) { dbg("slider border draw failed: " + t); }
                 }
             });

@@ -549,6 +549,8 @@
     <string name="qs_tiles_border_summary">Colored border around large tiles, small tiles, sliders and Media</string>
     <string name="qs_tiles_border_off_only_title">Border on inactive buttons only</string>
     <string name="qs_tiles_border_off_only_summary">Buttons that are on have no border</string>
+    <string name="qs_tiles_slider_ring_title">Ring around slider icons</string>
+    <string name="qs_tiles_slider_ring_summary">Circle around the brightness and volume icons</string>
     <string name="qs_tiles_border_color_title">Border Color</string>
     <string name="qs_tiles_shape_title">Tile shape</string>
     <string name="qs_tiles_shape_summary">Changes the shape of small tiles only (octagon, ellipse, etc.) — also needs \"Small Tiles\" background on above to color the fill</string>

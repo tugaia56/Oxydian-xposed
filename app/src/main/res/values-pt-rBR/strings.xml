@@ -1132,6 +1132,8 @@
     <string name="qs_tiles_border_summary">Borda colorida ao redor de blocos grandes, blocos pequenos, controles deslizantes e Mídia</string>
     <string name="qs_tiles_border_off_only_title">Borda só nos botões desligados</string>
     <string name="qs_tiles_border_off_only_summary">Botões ligados ficam sem borda</string>
+    <string name="qs_tiles_slider_ring_title">Anel nos ícones dos controles deslizantes</string>
+    <string name="qs_tiles_slider_ring_summary">Círculo ao redor dos ícones de brilho e volume</string>
     <string name="qs_tiles_border_color_title">Cor da borda</string>
     <string name="qs_tiles_shape_title">Forma do bloco</string>
     <string name="qs_tiles_shape_summary">Muda apenas a forma dos blocos pequenos (octógono, elipse etc.) — para colorir o preenchimento, o fundo de “Blocos pequenos” acima também precisa estar ativado</string>
