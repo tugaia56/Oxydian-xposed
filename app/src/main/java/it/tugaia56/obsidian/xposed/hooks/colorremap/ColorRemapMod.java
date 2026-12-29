@@ -119,6 +119,7 @@ public class ColorRemapMod extends XposedMods {
         VIEW_FRAME.put("com.heytap.mydevices", new String[]{"com.oplus.mydevices.deviceui.devicecard.view.homecard.HomeCardView"});
         FRAME_RADIUS.put("com.heytap.mydevices", 20);
         VIEW_NO_DARK.put("com.heytap.mydevices", new String[]{"connect_state_button"});  // pulsante Connetti nel pannello
+        VIEW_NO_DARK.put("com.oneplus.filemanager", new String[]{"*"});  // tutta la finestra: il buio forzato di ColorOS rende nero il bianco della sfumatura e #1A1A1A le card
         VIEW_SHAPES.put("com.heytap.mydevices", new String[][]{
                 {"connect_state_button", String.valueOf(PAGE), "22", "1.5", "1"}});  // Connetti: scuro con bordo accento
         // finestra delle modalita' (si apre toccando due volte il tab attivo): pannello nel colore dello sfondo con bordo accento, icone nel colore delle tessere
@@ -517,6 +518,18 @@ public class ColorRemapMod extends XposedMods {
                     });
             ok++;
         } catch (Throwable t) { log("LinearGradient(int,int)", t); }
+        if ("com.oneplus.filemanager".equals(lp.packageName)) {
+            // con lo stile scuro di ColorOS l'app usa colori fissi per le card (#1A1A1A, #2F2F2F, #454545) al posto di couiColorCard:
+            // un valore fuori da 0..2 la fa tornare al colore dell'attributo, quello del Theme
+            try {
+                XposedHelpers.findAndHookMethod(android.provider.Settings.System.class, "getInt", android.content.ContentResolver.class, String.class, int.class, new XC_MethodHook() {
+                    @Override protected void afterHookedMethod(MethodHookParam p) {
+                        if ("DarkMode_style_key".equals(p.args[1]) && night()) p.setResult(3);
+                    }
+                });
+                ok++;
+            } catch (Throwable t) { log("Settings.System.getInt (stile scuro)", t); }
+        }
         final Map<Integer, Integer> fill = FILL_RULES.get(lp.packageName);
         if (fill != null) {
             try {
@@ -1007,6 +1020,10 @@ public class ColorRemapMod extends XposedMods {
                         try {
                             if (sBusy.get() != null || !night()) return;
                             android.view.View v = (android.view.View) p.thisObject;
+                            if ("*".equals(noDarkIds[0])) {   // vista radice: vale per tutto quello che contiene
+                                if (!(v.getParent() instanceof android.view.View)) v.setForceDarkAllowed(false);
+                                return;
+                            }
                             int id = v.getId();
                             if (id == android.view.View.NO_ID) return;
                             for (String n : noDarkIds) if (id == v.getResources().getIdentifier(n, "id", lp.packageName)) v.setForceDarkAllowed(false);
@@ -1051,6 +1068,13 @@ public class ColorRemapMod extends XposedMods {
                             g.setCornerRadius((FRAME_RADIUS.containsKey(lp.packageName) ? FRAME_RADIUS.get(lp.packageName) : 12) * dens);
                             v.setForceDarkAllowed(false);  // ColorOS scurisce i colori chiari di queste viste
                             v.setForeground(g);
+                            if ("com.oneplus.filemanager".equals(lp.packageName) && sColors[PAGE] >= 0) {   // card con bordo = sfondo
+                                android.graphics.drawable.GradientDrawable page = new android.graphics.drawable.GradientDrawable();
+                                page.setColor(0xFF000000 | sColors[PAGE]);
+                                page.setCornerRadius(12 * dens);
+                                v.setBackground(page);
+                                v.post(() -> v.setBackground(page));   // le sei categorie rimettono il loro sfondo dopo l'aggancio
+                            }
                         } catch (Throwable ignored) {}
                     }
                 });
