@@ -87,7 +87,15 @@ public class XPLauncher {
                     || lpparam.packageName.equals(it.tugaia56.obsidian.xposed.hooks.printershare.PrinterShareMod.PKG)
                     || it.tugaia56.obsidian.xposed.hooks.contacts.RisingTabBarMod.handles(lpparam.packageName)
                     || it.tugaia56.obsidian.xposed.hooks.youtube.YouTubeTabMod.handles(lpparam.packageName)
+                    // mod per singole app, non legati a OxygenOS: un mod nuovo di questo tipo in ModPacks va aggiunto anche qui
                     || lpparam.packageName.equals(it.tugaia56.obsidian.xposed.hooks.acalendar.ACalendarPlusMod.PKG)
+                    || lpparam.packageName.equals(it.tugaia56.obsidian.xposed.hooks.garmin.GarminConnectMod.PKG)
+                    || lpparam.packageName.equals(it.tugaia56.obsidian.xposed.hooks.garmin.GarminConnectMod.PKG_IQ)
+                    || lpparam.packageName.equals(it.tugaia56.obsidian.xposed.hooks.wunderground.WundergroundMod.PKG)
+                    || lpparam.packageName.equals(it.tugaia56.obsidian.xposed.hooks.alexa.AlexaColorMod.PKG)
+                    || lpparam.packageName.equals(it.tugaia56.obsidian.xposed.hooks.colorremap.PayloadDumperMod.PKG)
+                    || lpparam.packageName.equals(it.tugaia56.obsidian.xposed.hooks.logfox.LogFoxMod.PKG)
+                    || it.tugaia56.obsidian.xposed.hooks.colorremap.ColorRemapMod.handles(lpparam.packageName)
                     || it.tugaia56.obsidian.xposed.hooks.contacts.AppColorRemapMod.handles(lpparam.packageName)) hookOtherPackage(lpparam);
             return;
         }
