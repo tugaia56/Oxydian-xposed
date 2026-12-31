@@ -18,7 +18,7 @@ public final class DeviceInfo {
         String os = "OxygenOS";
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d+)")
                 .matcher(sysProp("ro.build.version.oplusrom"));
-        if (m.find()) os = "OOS " + m.group(1);
+        if (m.find()) os = (Integer.parseInt(m.group(1)) >= 17 ? "ColorOS " : "OOS ") + m.group(1);   // con Android 17 OnePlus usa ColorOS
         else if (isPureAndroid()) {
             // ROM diversa da OxygenOS: nome della ROM + versione di Android
             String rom = !sysProp("ro.rising.build.version").isEmpty() ? "RisingOS"
