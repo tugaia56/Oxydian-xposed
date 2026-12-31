@@ -87,6 +87,7 @@ public class XPLauncher {
                     || lpparam.packageName.equals(it.tugaia56.obsidian.xposed.hooks.printershare.PrinterShareMod.PKG)
                     || it.tugaia56.obsidian.xposed.hooks.contacts.RisingTabBarMod.handles(lpparam.packageName)
                     || it.tugaia56.obsidian.xposed.hooks.youtube.YouTubeTabMod.handles(lpparam.packageName)
+                    || lpparam.packageName.equals(it.tugaia56.obsidian.xposed.hooks.acalendar.ACalendarPlusMod.PKG)
                     || it.tugaia56.obsidian.xposed.hooks.contacts.AppColorRemapMod.handles(lpparam.packageName)) hookOtherPackage(lpparam);
             return;
         }
