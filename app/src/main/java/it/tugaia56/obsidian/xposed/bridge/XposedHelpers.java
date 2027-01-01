@@ -4,9 +4,12 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -14,6 +17,9 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class XposedHelpers {
 
     private static final Map<String, Field> FIELDS = new ConcurrentHashMap<>();
+    /** Campi e metodi gia' cercati: rifare la ricerca ad ogni chiamata bloccava l'avvio di SystemUI (ANR). */
+    private static final Set<String> NO_FIELD = ConcurrentHashMap.newKeySet();
+    private static final Map<List<Object>, Method> METHODS = new ConcurrentHashMap<>();
     private static final WeakHashMap<Object, Map<String, Object>> EXTRA = new WeakHashMap<>();
 
     private static final Map<String, Class<?>> PRIMITIVES = new HashMap<>();
@@ -86,6 +92,7 @@ public final class XposedHelpers {
         String key = System.identityHashCode(clazz) + "|" + clazz.getName() + "#" + name;
         Field cached = FIELDS.get(key);
         if (cached != null && cached.getDeclaringClass().isAssignableFrom(clazz)) return cached;
+        if (NO_FIELD.contains(key)) throw new NoSuchFieldError(clazz.getName() + "#" + name);
         for (Class<?> c = clazz; c != null; c = c.getSuperclass()) {
             try {
                 Field field = c.getDeclaredField(name);
@@ -94,6 +101,7 @@ public final class XposedHelpers {
                 return field;
             } catch (NoSuchFieldException ignored) {}
         }
+        NO_FIELD.add(key);
         throw new NoSuchFieldError(clazz.getName() + "#" + name);
     }
 
@@ -264,7 +272,20 @@ public final class XposedHelpers {
         return 0;
     }
 
+    /** La scelta dipende solo da classe, nome e tipi degli argomenti: si cerca una volta sola. */
     private static Method findMethodBestMatch(Class<?> clazz, String name, Object[] args) {
+        List<Object> key = new ArrayList<>(args.length + 2);
+        key.add(clazz);
+        key.add(name);
+        for (Object arg : args) key.add(arg == null ? null : arg.getClass());
+        Method cached = METHODS.get(key);
+        if (cached != null) return cached;
+        Method found = searchMethod(clazz, name, args);
+        METHODS.put(key, found);
+        return found;
+    }
+
+    private static Method searchMethod(Class<?> clazz, String name, Object[] args) {
         Method best = null;
         int bestScore = -1;
         for (Class<?> c = clazz; c != null; c = c.getSuperclass()) {

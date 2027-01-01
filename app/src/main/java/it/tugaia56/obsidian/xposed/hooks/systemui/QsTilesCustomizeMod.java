@@ -820,13 +820,12 @@ public class QsTilesCustomizeMod extends XposedMods {
      *  Volume (OplusQsVolumeIconView) — calcolato al momento, mai una tantum, quindi non può mai
      *  restare "bloccato" su un valore letto una volta sola. */
     private boolean hasChildOfClass(Object viewGroup, String classNameContains) {
-        try {
-            int count = (int) callMethod(viewGroup, "getChildCount");
-            for (int i = 0; i < count; i++) {
-                Object child = callMethod(viewGroup, "getChildAt", i);
-                if (child != null && child.getClass().getName().contains(classNameContains)) return true;
-            }
-        } catch (Throwable ignored) {}
+        // chiamate dirette, senza riflessione: gira per ogni cursore ad ogni aggiornamento
+        if (!(viewGroup instanceof android.view.ViewGroup group)) return false;
+        for (int i = 0; i < group.getChildCount(); i++) {
+            android.view.View child = group.getChildAt(i);
+            if (child != null && child.getClass().getName().contains(classNameContains)) return true;
+        }
         return false;
     }
 
@@ -844,8 +843,7 @@ public class QsTilesCustomizeMod extends XposedMods {
     private boolean isVolumeSliderView(Object view) {
         Object v = view;
         for (int i = 0; i < 4 && v != null; i++) {
-            Object parent;
-            try { parent = callMethod(v, "getParent"); } catch (Throwable t) { break; }
+            Object parent = v instanceof android.view.View child ? child.getParent() : null;
             if (parent == null) break;
             if (hasChildOfClass(parent, "OplusQsVolumeIconView")) return true;
             if (hasChildOfClass(parent, "ClipBrightnessView")) return false;
