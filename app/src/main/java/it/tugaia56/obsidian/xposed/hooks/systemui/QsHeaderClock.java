@@ -302,8 +302,12 @@ public class QsHeaderClock extends XposedMods {
                             if (btnParent.findViewWithTag("obs_qs_clock_container") == null) {
                                 btnParent.addView(container, 0);
                                 mContainers.add(container);
+                                // gli altri orologi sono gia' costruiti: rifarli tutti pesava sull'avvio
+                                fillContainer(container);
+                                if (!mEnabled) applyStockPrefs();
+                            } else {
+                                updateClockView();
                             }
-                            updateClockView();
                             applyStockPrefs();
                         });
                     } catch (Throwable t) {
@@ -575,28 +579,30 @@ public class QsHeaderClock extends XposedMods {
             }
         }
         if (mContainers.isEmpty()) return;
-        for (LinearLayout container : mContainers) {
-            container.removeAllViews();
-            if (!mEnabled) {
-                container.setVisibility(View.GONE);
-                setStockVisible(true);
-                continue;
-            }
-            setStockVisible(false);
-            View clockView = inflateClockStyle();
-            if (clockView == null) {
-                container.setVisibility(View.GONE);
-                continue;
-            }
-            applyColors(clockView);
-            applyScale(clockView);
-            applyFont(clockView);
-            applyFormat(clockView);
-            applyContainerMargins(container);
-            container.addView(clockView);
-            container.setVisibility(View.VISIBLE);
-        }
+        for (LinearLayout container : mContainers) fillContainer(container);
         if (!mEnabled) applyStockPrefs();
+    }
+
+    private void fillContainer(LinearLayout container) {
+        container.removeAllViews();
+        if (!mEnabled) {
+            container.setVisibility(View.GONE);
+            setStockVisible(true);
+            return;
+        }
+        setStockVisible(false);
+        View clockView = inflateClockStyle();
+        if (clockView == null) {
+            container.setVisibility(View.GONE);
+            return;
+        }
+        applyColors(clockView);
+        applyScale(clockView);
+        applyFont(clockView);
+        applyFormat(clockView);
+        applyContainerMargins(container);
+        container.addView(clockView);
+        container.setVisibility(View.VISIBLE);
     }
 
     @SuppressLint("DiscouragedApi")

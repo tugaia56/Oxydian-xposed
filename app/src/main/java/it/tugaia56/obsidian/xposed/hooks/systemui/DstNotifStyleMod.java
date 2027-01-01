@@ -65,7 +65,6 @@ public class DstNotifStyleMod extends XposedMods {
             XC_MethodHook clearTint = new XC_MethodHook() {
                 @Override
                 protected void afterHookedMethod(MethodHookParam param) {
-                    XposedBridge.log("[ Obsidian ] DstNotifStyleMod.clearTint fired, enabled=" + DstNotifStyle.isEnabled());
                     if (!DstNotifStyle.isEnabled()) return;
                     try {
                         View bgView = (View) getObjectField(param.thisObject, "mBackgroundNormal");

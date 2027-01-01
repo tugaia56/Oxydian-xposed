@@ -401,8 +401,11 @@ public class StatusbarIcons extends XposedMods {
                     synchronized (sWifiListenerViews) {
                         if (!sWifiListenerViews.add(vg)) return;
                     }
+                    // le freccette si cercano una volta: a ogni layout basta ricontrollare quelle
+                    final java.util.List<android.view.View> arrows = new java.util.ArrayList<>();
                     vg.getViewTreeObserver().addOnGlobalLayoutListener(() -> {
-                        if (mHideWifiActivity) hideWifiActivityViews(vg);
+                        if (!vg.isAttachedToWindow()) return;
+                        if (mHideWifiActivity) hideCachedActivityViews(vg, arrows);
                         applyWifiIconColor(vg);
                     });
                 }
@@ -506,6 +509,28 @@ public class StatusbarIcons extends XposedMods {
             sIdIsActivity.put(id, act);
         }
         return act;
+    }
+
+    private static void hideCachedActivityViews(android.view.ViewGroup vg, java.util.List<android.view.View> arrows) {
+        for (android.view.View arrow : arrows) {
+            if (!arrow.isAttachedToWindow()) { arrows.clear(); break; }   // viste rifatte: si ricercano
+        }
+        if (arrows.isEmpty()) collectActivityViews(vg, arrows);
+        for (android.view.View arrow : arrows) {
+            if (arrow.getVisibility() != android.view.View.GONE) arrow.setVisibility(android.view.View.GONE);
+        }
+    }
+
+    private static void collectActivityViews(android.view.ViewGroup vg, java.util.List<android.view.View> out) {
+        for (int i = 0; i < vg.getChildCount(); i++) {
+            android.view.View child = vg.getChildAt(i);
+            int id = child.getId();
+            if (id != android.view.View.NO_ID && isActivityId(child, id)) {
+                out.add(child);
+            } else if (child instanceof android.view.ViewGroup) {
+                collectActivityViews((android.view.ViewGroup) child, out);
+            }
+        }
     }
 
     private static void hideWifiActivityViews(android.view.ViewGroup vg) {

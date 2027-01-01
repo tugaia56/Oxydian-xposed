@@ -20,6 +20,8 @@ public final class XposedHelpers {
     /** Campi e metodi gia' cercati: rifare la ricerca ad ogni chiamata bloccava l'avvio di SystemUI (ANR). */
     private static final Set<String> NO_FIELD = ConcurrentHashMap.newKeySet();
     private static final Map<List<Object>, Method> METHODS = new ConcurrentHashMap<>();
+    private static final java.util.Map<List<Object>, NoSuchMethodError> MISSING_METHODS =
+            new java.util.concurrent.ConcurrentHashMap<>();
     private static final WeakHashMap<Object, Map<String, Object>> EXTRA = new WeakHashMap<>();
 
     private static final Map<String, Class<?>> PRIMITIVES = new HashMap<>();
@@ -280,7 +282,16 @@ public final class XposedHelpers {
         for (Object arg : args) key.add(arg == null ? null : arg.getClass());
         Method cached = METHODS.get(key);
         if (cached != null) return cached;
-        Method found = searchMethod(clazz, name, args);
+        // anche il "non c'e'" si ricorda: prima ogni chiamata a un metodo assente rifaceva tutta la ricerca
+        NoSuchMethodError missing = MISSING_METHODS.get(key);
+        if (missing != null) throw missing;
+        Method found;
+        try {
+            found = searchMethod(clazz, name, args);
+        } catch (NoSuchMethodError e) {
+            MISSING_METHODS.put(key, e);
+            throw e;
+        }
         METHODS.put(key, found);
         return found;
     }
