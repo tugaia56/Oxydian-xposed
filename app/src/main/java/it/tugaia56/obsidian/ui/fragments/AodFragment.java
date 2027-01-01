@@ -58,6 +58,13 @@ public class AodFragment extends Fragment {
                                 getString(R.string.nav_aod_weather))),
 
                 new NavAdapter.NavItem(
+                        R.drawable.ic_palette,
+                        getString(R.string.nav_aod_background),
+                        getString(R.string.nav_aod_background_summary),
+                        () -> navigate(new AodBackgroundFragment(),
+                                getString(R.string.nav_aod_background))),
+
+                new NavAdapter.NavItem(
                         R.drawable.ic_drawing,
                         getString(R.string.nav_aod_edge_lighting),
                         getString(R.string.nav_aod_edge_lighting_summary),

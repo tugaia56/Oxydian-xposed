@@ -820,6 +820,11 @@ public class MainActivity extends AppCompatActivity implements ColorPickerDialog
                 AodWeatherFragment::new, getString(R.string.nav_aod_weather),
                 "aod", "meteo", "weather", "temperatura", "posizione", "location", "margine"));
         all.add(new SearchEntry(
+                getString(R.string.nav_aod_background), getString(R.string.nav_aod),
+                R.drawable.ic_clock, 0xFFFF5722, R.id.tab_mods,
+                it.tugaia56.obsidian.ui.fragments.AodBackgroundFragment::new, getString(R.string.nav_aod_background),
+                "aod", "sfondo", "background", "immagine", "image", "colore", "color"));
+        all.add(new SearchEntry(
                 getString(R.string.nav_aod_edge_lighting), getString(R.string.nav_aod),
                 R.drawable.ic_clock, 0xFFFF5722, R.id.tab_mods,
                 AodEdgeLightFragment::new, getString(R.string.nav_aod_edge_lighting),

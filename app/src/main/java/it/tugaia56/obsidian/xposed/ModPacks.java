@@ -130,6 +130,7 @@ public class ModPacks {
             mods.add(AlbumArtLockscreenMod.class);
             mods.add(LockscreenClockMod.class);
             mods.add(AodClockMod.class);
+            mods.add(it.tugaia56.obsidian.xposed.hooks.systemui.AodBackgroundMod.class);
             mods.add(LockscreenWeather.class);
             mods.add(LockscreenWidgetsMod.class);
             mods.add(QsWidgetsMod.class);

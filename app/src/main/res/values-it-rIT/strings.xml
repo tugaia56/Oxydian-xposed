@@ -1608,4 +1608,14 @@
     <string name="aod_art_battery">batteria %1$d%%</string>
     <string name="aod_art_charging">in carica</string>
     <string name="aod_art_not_charging">non in carica</string>
+    <string name="nav_aod_background">Sfondo AOD</string>
+    <string name="nav_aod_background_summary">Colore o immagine dietro l\'orologio</string>
+    <string name="aod_background_type">Sfondo</string>
+    <string name="aod_background_none">Nessuno</string>
+    <string name="aod_background_color">Colore</string>
+    <string name="aod_background_image">Immagine</string>
+    <string name="aod_background_pick">Scegli immagine</string>
+    <string name="aod_background_chosen">Immagine scelta</string>
+    <string name="aod_background_missing">Nessuna immagine</string>
+    <string name="aod_background_dim">Scurisci</string>
 </resources>

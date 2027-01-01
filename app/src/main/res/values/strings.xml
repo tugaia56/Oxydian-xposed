@@ -1640,4 +1640,14 @@
     <string name="aod_art_battery">Battery %1$d%%</string>
     <string name="aod_art_charging">Charging</string>
     <string name="aod_art_not_charging">On battery</string>
+    <string name="nav_aod_background">AOD background</string>
+    <string name="nav_aod_background_summary">Colour or picture behind the clock</string>
+    <string name="aod_background_type">Background</string>
+    <string name="aod_background_none">None</string>
+    <string name="aod_background_color">Colour</string>
+    <string name="aod_background_image">Picture</string>
+    <string name="aod_background_pick">Choose picture</string>
+    <string name="aod_background_chosen">Picture chosen</string>
+    <string name="aod_background_missing">No picture yet</string>
+    <string name="aod_background_dim">Darken</string>
 </resources>
