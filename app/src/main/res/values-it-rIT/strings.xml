@@ -1597,4 +1597,15 @@
     <string name="privacy_dot_hide_location">Nascondi solo la posizione</string>
     <string name="privacy_dot_hide_all">Nascondi tutto</string>
     <string name="privacy_dot_accent">Punto privacy nel colore accento</string>
+    <string name="aod_clock_style_art_title">Stile orologio speciale</string>
+    <string name="aod_art_section">Orologio speciale</string>
+    <string name="aod_art_orbits">Orbite</string>
+    <string name="aod_art_ring">Anello di luce</string>
+    <string name="aod_art_eclipse">Eclisse</string>
+    <string name="aod_art_cards">Cartellini</string>
+    <string name="aod_art_outline">Numeri vuoti</string>
+    <string name="aod_art_timeline">Linea</string>
+    <string name="aod_art_battery">batteria %1$d%%</string>
+    <string name="aod_art_charging">in carica</string>
+    <string name="aod_art_not_charging">non in carica</string>
 </resources>

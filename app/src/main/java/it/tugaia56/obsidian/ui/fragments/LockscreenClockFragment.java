@@ -141,10 +141,34 @@ public class LockscreenClockFragment extends Fragment {
             finishRebuild(chain);
             return;
         }
-        GroupUtils.addGroup(chain, List.of(customSwitch, clockStylePickerItem(false), clockStylePickerItem(true)));
+        GroupUtils.addGroup(chain, List.of(customSwitch,
+                clockStylePickerItem(ClockStylePickerFragment.RANGE_DIGITAL),
+                clockStylePickerItem(ClockStylePickerFragment.RANGE_ANALOG),
+                clockStylePickerItem(ClockStylePickerFragment.RANGE_SPECIAL)));
 
         int currentStyle = 0;
         try { currentStyle = Integer.parseInt(ObsidianPrefs.getString(KEY_STYLE, "0")); } catch (NumberFormatException ignored) {}
+        if (it.tugaia56.obsidian.utils.AodArtClockView.isArtStyle(currentStyle)) {
+            // Orologi disegnati: due colori, dimensione (la stessa dell'analogico) e margini.
+            chain.add(new SectionTitleAdapter(List.of(getString(R.string.aod_art_section))));
+            SwitchWidgetAdapter.SwitchItem artColor = gatingSwitch(getString(R.string.lockscreen_clock_custom_color_title), getString(R.string.lockscreen_clock_custom_color_summary), KEY_COLOR_SWITCH);
+            GroupUtils.addGroup(chain, List.of(artColor));
+            if (ObsidianPrefs.getBoolean(KEY_COLOR_SWITCH, false)) {
+                List<DarkShadowItem> items = List.of(
+                        colorItem(getString(R.string.general_color_accent1), COLOR_ACCENT1, 0xFF006781),
+                        colorItem(getString(R.string.general_color_text1), COLOR_TEXT1, 0xFFFFFFFF));
+                mColorItems.addAll(items);
+                chain.add(new DarkShadowColorListener(items, this::onColorEnabled, this::onColorDisabled, this::onColorSwatch));
+            }
+            GroupUtils.addGroup(chain, List.of(
+                    sliderItem(getString(R.string.aod_analog_size), KEY_ANALOG_SIZE, 50, 150, 75, "%", false)));
+            chain.add(new SectionTitleAdapter(List.of(getString(R.string.lockscreen_clock_custom_margins))));
+            GroupUtils.addGroup(chain, List.of(
+                    sliderItem(getString(R.string.lockscreen_clock_top_margin_title), KEY_TOP_MARGIN, 0, 600, 0, "dp", true),
+                    sliderItem(getString(R.string.lockscreen_clock_bottom_margin_title), KEY_BOTTOM_MARGIN, -200, 600, 40, "dp", true)));
+            finishRebuild(chain);
+            return;
+        }
         if (currentStyle >= ClockStylePickerFragment.ANALOG_FIRST) {
             // Orologio analogico: colori e dimensione al posto delle opzioni del testo.
             chain.add(new SectionTitleAdapter(List.of(getString(R.string.aod_analog_section))));
@@ -401,23 +425,27 @@ public class LockscreenClockFragment extends Fragment {
 
     /** Due righe, "Stile orologio digitale" e "Stile orologio analogico", sulla stessa preferenza
      *  (KEY_STYLE): sceglierne uno in una riga disattiva l'altra ("Non in uso"). Come nell'AOD. */
-    private ListWidgetAdapter.ListItem clockStylePickerItem(boolean analog) {
+    private ListWidgetAdapter.ListItem clockStylePickerItem(int range) {
         int current = 0;
         try { current = Integer.parseInt(ObsidianPrefs.getString(KEY_STYLE, "0")); } catch (NumberFormatException ignored) {}
-        boolean active = (current >= ClockStylePickerFragment.ANALOG_FIRST) == analog;
+        int currentRange = it.tugaia56.obsidian.utils.AodArtClockView.isArtStyle(current) ? ClockStylePickerFragment.RANGE_SPECIAL
+                : current >= ClockStylePickerFragment.ANALOG_FIRST ? ClockStylePickerFragment.RANGE_ANALOG
+                : ClockStylePickerFragment.RANGE_DIGITAL;
         String value;
-        if (!active) value = getString(R.string.clock_style_not_in_use);
-        else if (analog) value = ClockStylePickerFragment.analogName(requireContext(), current);
+        if (currentRange != range) value = getString(R.string.clock_style_not_in_use);
+        else if (range == ClockStylePickerFragment.RANGE_SPECIAL) value = it.tugaia56.obsidian.utils.AodArtClockView.name(requireContext(), current);
+        else if (range == ClockStylePickerFragment.RANGE_ANALOG) value = ClockStylePickerFragment.analogName(requireContext(), current);
         else value = choiceLabel(KEY_STYLE, R.array.lockscreen_clock_style_entries);
-        int titleRes = analog ? R.string.aod_clock_style_analog_title : R.string.aod_clock_style_digital_title;
+        int titleRes = range == ClockStylePickerFragment.RANGE_SPECIAL ? R.string.aod_clock_style_art_title
+                : range == ClockStylePickerFragment.RANGE_ANALOG ? R.string.aod_clock_style_analog_title
+                : R.string.aod_clock_style_digital_title;
         return new ListWidgetAdapter.ListItem(
                 getString(titleRes), value,
                 () -> {
                     if (getActivity() instanceof MainActivity mainActivity) {
                         mainActivity.navigateTo(ClockStylePickerFragment.newInstance(
                                         KEY_STYLE, KEY_COLOR_SWITCH, COLOR_ACCENT1, COLOR_TEXT1,
-                                        true, ObsidianTheme.cardColor(),
-                                        analog ? ClockStylePickerFragment.RANGE_ANALOG : ClockStylePickerFragment.RANGE_DIGITAL),
+                                        true, ObsidianTheme.cardColor(), range),
                                 getString(titleRes));
                     }
                 });

@@ -45,6 +45,8 @@ public class ClockStylePickerFragment extends Fragment {
 
     /** Intervallo mostrato dal carosello: tutti gli stili, solo i digitali o solo gli analogici. */
     public static final int RANGE_ALL = 0, RANGE_DIGITAL = 1, RANGE_ANALOG = 2;
+    /** Gli orologi disegnati (AodArtClockView). */
+    public static final int RANGE_SPECIAL = 3;
 
     /** Il carosello è "circolare": moltiplichiamo gli stili reali per tante copie virtuali,
      *  cosi si può scorrere avanti/indietro senza mai incontrare una fine — es. dallo stile
@@ -107,6 +109,7 @@ public class ClockStylePickerFragment extends Fragment {
             int range = a.getInt(ARG_RANGE, RANGE_ALL);
             if (range == RANGE_DIGITAL) { first = 0; count = ANALOG_FIRST; }
             else if (range == RANGE_ANALOG) { first = ANALOG_FIRST; count = STYLE_COUNT - ANALOG_FIRST; }
+            else if (range == RANGE_SPECIAL) { first = it.tugaia56.obsidian.utils.AodArtClockView.FIRST; count = it.tugaia56.obsidian.utils.AodArtClockView.COUNT; }
             if (range == RANGE_ANALOG) {
                 final android.content.Context ctx = requireContext();
                 java.util.List<Integer> styles = new java.util.ArrayList<>();
@@ -231,7 +234,9 @@ public class ClockStylePickerFragment extends Fragment {
 
             ImageView wallpaperView = new ImageView(requireContext());
             wallpaperView.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            if (wallpaper != null) {
+            if (first == it.tugaia56.obsidian.utils.AodArtClockView.FIRST && "aod_custom_clock_style".equals(styleKey)) {
+                wallpaperView.setBackgroundColor(0xFF000000);     // sull'AOD lo sfondo e' nero
+            } else if (wallpaper != null) {
                 wallpaperView.setImageDrawable(wallpaper);
             } else {
                 wallpaperView.setBackgroundColor(bgColor);
@@ -276,7 +281,8 @@ public class ClockStylePickerFragment extends Fragment {
             col.addView(frame);
 
             TextView label = new TextView(requireContext());
-            label.setText(style >= ANALOG_FIRST && first == ANALOG_FIRST
+            label.setText(it.tugaia56.obsidian.utils.AodArtClockView.isArtStyle(style) ? it.tugaia56.obsidian.utils.AodArtClockView.name(requireContext(), style)
+                    : style >= ANALOG_FIRST && first == ANALOG_FIRST
                     ? analogName(requireContext(), style)
                     : getString(R.string.lockscreen_clock_style_title) + " " + (style + 1));
             label.setTextColor(selected ? ObsidianTheme.accentColor() : 0xCCFFFFFF);
@@ -318,6 +324,12 @@ public class ClockStylePickerFragment extends Fragment {
     /** Stessa logica del hook reale (LockscreenClockMod): inflazione per nome + styling via
      *  tag, in-app quindi senza reflection cross-processo. */
     private View inflateClockStyle(int style, int accentColor, int textColor) {
+        if (it.tugaia56.obsidian.utils.AodArtClockView.isArtStyle(style)) {
+            View art = it.tugaia56.obsidian.utils.AodArtClockView.create(requireContext(), style);
+            boolean custom = colorSwitchKey != null && ObsidianPrefs.getBoolean(colorSwitchKey, false);
+            it.tugaia56.obsidian.utils.AodArtClockView.style(art, custom ? accentColor : ObsidianTheme.accentColor(), textColor, 1f, "");
+            return art;
+        }
         int layoutId = getResources().getIdentifier(
                 "lockscreen_clock_" + style, "layout", requireContext().getPackageName());
         if (layoutId == 0) return null;

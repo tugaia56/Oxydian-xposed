@@ -268,9 +268,11 @@ public class AodClockMod extends XposedMods {
                 float minTop = Math.max(cutTop, 48 * dens) + 8 * dens;
                 float maxBottom = screenH - 100 * dens;      // sopra l'icona dell'impronta (orologio + meteo)
                 float top = loc[1] + ty, bottom = top + layout.getHeight();
-                if (top < minTop) ty += minTop - top;
-                top = loc[1] + ty; bottom = top + layout.getHeight();
+                // prima il bordo basso e poi quello alto: se il blocco e' troppo grande si perde in fondo,
+                // mai l'orologio in cima
                 if (bottom > maxBottom) ty -= bottom - maxBottom;
+                top = loc[1] + ty;
+                if (top < minTop) ty += minTop - top;
             }
             layout.setTranslationY(ty);
         } catch (Throwable t) {
@@ -332,6 +334,12 @@ public class AodClockMod extends XposedMods {
             return null;
         }
         try {
+            if (it.tugaia56.obsidian.utils.AodArtClockView.isArtStyle(mStyle)) {
+                View art = it.tugaia56.obsidian.utils.AodArtClockView.create(appContext, mStyle);
+                art.setTag(TAG_MARKER);
+                applyStyling(art);
+                return art;
+            }
             int layoutId = appContext.getResources().getIdentifier(
                     "lockscreen_clock_" + mStyle, "layout", appContext.getPackageName());
             if (layoutId == 0) {
@@ -356,6 +364,7 @@ public class AodClockMod extends XposedMods {
 
         int accentColor = mCustomColor ? mAccent1 : systemAccent;
         int textColor = mCustomColor ? mText1 : 0xFFFFFFFF;
+        if (it.tugaia56.obsidian.utils.AodArtClockView.style(clockView, accentColor, textColor, mAnalogSize, mDateFormat)) return;
         ViewHelper.findViewWithTagAndChangeColor(clockView, "accent1", accentColor);
         ViewHelper.findViewWithTagAndChangeColor(clockView, "accent2", mCustomColor && mAccent2 != 0 ? mAccent2 : accentColor);
         ViewHelper.findViewWithTagAndChangeColor(clockView, "accent3", mCustomColor && mAccent3 != 0 ? mAccent3 : accentColor);

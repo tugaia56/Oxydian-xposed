@@ -1629,4 +1629,15 @@
     <string name="privacy_dot_hide_location">Hide location only</string>
     <string name="privacy_dot_hide_all">Hide all</string>
     <string name="privacy_dot_accent">Privacy dot in accent colour</string>
+    <string name="aod_clock_style_art_title">Special clock style</string>
+    <string name="aod_art_section">Special clock</string>
+    <string name="aod_art_orbits">Orbits</string>
+    <string name="aod_art_ring">Ring of light</string>
+    <string name="aod_art_eclipse">Eclipse</string>
+    <string name="aod_art_cards">Flip cards</string>
+    <string name="aod_art_outline">Outline digits</string>
+    <string name="aod_art_timeline">Timeline</string>
+    <string name="aod_art_battery">Battery %1$d%%</string>
+    <string name="aod_art_charging">Charging</string>
+    <string name="aod_art_not_charging">On battery</string>
 </resources>

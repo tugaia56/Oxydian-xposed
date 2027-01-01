@@ -533,6 +533,12 @@ public class LockscreenClockMod extends XposedMods {
         }
         int style = styleForState(state);
         try {
+            if (it.tugaia56.obsidian.utils.AodArtClockView.isArtStyle(style)) {
+                View art = it.tugaia56.obsidian.utils.AodArtClockView.create(appContext, style);
+                art.setTag(TAG_MARKER);
+                applyStyling(art, state);
+                return art;
+            }
             int layoutId = appContext.getResources().getIdentifier(
                     "lockscreen_clock_" + style, "layout", appContext.getPackageName());
             if (layoutId == 0) {
@@ -567,6 +573,7 @@ public class LockscreenClockMod extends XposedMods {
 
         int accentColor = customColor ? accent1 : systemAccent;
         int textColor = customColor ? text1 : 0xFFFFFFFF;
+        if (it.tugaia56.obsidian.utils.AodArtClockView.style(clockView, accentColor, textColor, isAod ? mAodAnalogSize : mLsAnalogSize, dateFormat)) return;
         ViewHelper.findViewWithTagAndChangeColor(clockView, "accent1", accentColor);
         // Alcuni stili (es. 61) hanno un secondo/terzo elemento decorativo taggato
         // accent2/accent3 (OC li ricolora sempre, non solo accent1) — senza questo
