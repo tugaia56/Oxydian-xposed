@@ -232,7 +232,7 @@ public class AodArtClockView extends View {
             c.drawRect(x[i], 74, x[i] + 90, 76, mPaint);
         }
         spacedDate(c, 195);
-        text(c, battery(), 220, 245, 24, soft(), Typeface.DEFAULT, Paint.Align.CENTER, 420);
+        text(c, battery(), 220, 245, 24, mAccent, Typeface.DEFAULT, Paint.Align.CENTER, 420);
     }
 
     private void drawOutline(Canvas c, Calendar now) {
@@ -245,7 +245,7 @@ public class AodArtClockView extends View {
         fit(time, 270, 420);
         c.drawText(time, 220, 225, mPaint);
         spacedDate(c, 292);
-        text(c, battery(), 220, 345, 26, soft(), Typeface.DEFAULT, Paint.Align.CENTER, 420);
+        text(c, battery(), 220, 345, 26, mAccent, Typeface.DEFAULT, Paint.Align.CENTER, 420);
     }
 
     private void drawTimeline(Canvas c, Calendar now) {
@@ -261,7 +261,7 @@ public class AodArtClockView extends View {
                 : DateFormat.format(mDateFormat, now).toString();
         text(c, date, 82, 178, 34, mText, Typeface.DEFAULT, Paint.Align.LEFT, 340);
         text(c, DateFormat.format("EEEE", now).toString(), 82, 212, 24, grey, Typeface.DEFAULT, Paint.Align.LEFT, 340);
-        text(c, battery(), 82, 268, 34, mText, Typeface.DEFAULT, Paint.Align.LEFT, 340);
+        text(c, battery(), 82, 268, 34, mAccent, Typeface.DEFAULT, Paint.Align.LEFT, 340);
         text(c, getContext().getString(mCharging ? R.string.aod_art_charging : R.string.aod_art_not_charging),
                 82, 302, 24, grey, Typeface.DEFAULT, Paint.Align.LEFT, 340);
     }
@@ -298,7 +298,7 @@ public class AodArtClockView extends View {
 
     private void dateAndBattery(Canvas c, float dateY, float batteryY) {
         text(c, date(), 220, dateY, 32, mText, Typeface.DEFAULT, Paint.Align.CENTER, 420);
-        text(c, battery(), 220, batteryY, 24, soft(), Typeface.DEFAULT, Paint.Align.CENTER, 420);
+        text(c, battery(), 220, batteryY, 24, mAccent, Typeface.DEFAULT, Paint.Align.CENTER, 420);
     }
 
     private void spacedDate(Canvas c, float y) {
