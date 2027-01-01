@@ -1246,84 +1246,12 @@ public class DialerKeypadMod extends XposedMods {
         return null;
     }
 
-    // --- DIAGNOSTICA TEMPORANEA (persist.obsidian.dial_dbg=1): elenca i disegni grandi della schermata di chiamata ---
-    private final java.util.Set<String> mDbgSeen = java.util.concurrent.ConcurrentHashMap.newKeySet();
-
-    private void dbgDraw(ClassLoader loader) {
-        if (!"1".equals(prop("persist.obsidian.dial_dbg", "0"))) return;   // si aggancia solo se acceso prima di aprire il Telefono
-        final float dp = Resources.getSystem().getDisplayMetrics().density;
-        XC_MethodHook h = new XC_MethodHook() {
-            @Override protected void beforeHookedMethod(MethodHookParam p) {
-                try {
-                    if (!"1".equals(prop("persist.obsidian.dial_dbg", "0")) || mDbgSeen.size() > 600) return;
-                    String m = p.method.getName();
-                    StringBuilder sb = new StringBuilder(m);
-                    android.graphics.RectF r = null;
-                    if ("drawBitmap".equals(m)) {
-                        for (Object a : p.args) if (a instanceof android.graphics.Bitmap) sb.append(" bmp=").append(((android.graphics.Bitmap) a).getWidth()).append("x").append(((android.graphics.Bitmap) a).getHeight());
-                        for (Object a : p.args) if (a instanceof android.graphics.RectF) r = (android.graphics.RectF) a;
-                    } else if ("drawCircle".equals(m)) {
-                        float rad = (Float) p.args[2] / dp;
-                        sb.append(" r=").append(Math.round(rad * 10) / 10f).append(" c=").append(Math.round((Float) p.args[0] / dp)).append(",").append(Math.round((Float) p.args[1] / dp));
-                        if (rad < 12) return;
-                    } else {
-                        r = bounds(p.args);
-                    }
-                    if (m.startsWith("drawText")) sb.append(" '").append(drawnText(p.args)).append("'");
-                    if (r != null) {
-                        Object lp = p.args[p.args.length - 1];
-                        if (lp instanceof android.graphics.Paint && (((android.graphics.Paint) lp).getColor() & 0x00FFFFFF) == 0
-                                && Math.abs(r.height() - 72 * dp) < 2 * dp) return;
-                        sb.append(" ").append(Math.round(r.width() / dp)).append("x").append(Math.round(r.height() / dp)).append("dp @").append(Math.round(r.left / dp)).append(",").append(Math.round(r.top / dp));
-                        if (r.width() < 24 * dp && r.height() < 24 * dp && !"drawBitmap".equals(m)) return;
-                    }
-                    for (Object a : p.args) if (a instanceof android.graphics.Paint) {
-                        android.graphics.Paint pt = (android.graphics.Paint) a;
-                        sb.append(" col=").append(Integer.toHexString(pt.getColor())).append(" st=").append(pt.getStyle());
-                        if (pt.getColorFilter() instanceof android.graphics.BlendModeColorFilter) sb.append(" cf=").append(Integer.toHexString(((android.graphics.BlendModeColorFilter) pt.getColorFilter()).getColor()));
-                        if (pt.getShader() != null) sb.append(" shader");
-                    }
-                    if (mDbgSeen.add(sb + "|" + (android.os.SystemClock.uptimeMillis() / 8000))) XposedBridge.log("[ Obsidian ] DialerDbg " + sb);
-                } catch (Throwable ignored) {}
-            }
-        };
-        try {
-            Class<?> canvas = XposedHelpers.findClass("android.graphics.BaseRecordingCanvas", loader);
-            java.util.Set<String> names = new java.util.TreeSet<>();
-            for (java.lang.reflect.Method m : canvas.getDeclaredMethods()) {
-                String nm = m.getName();
-                if (nm.startsWith("draw") || nm.startsWith("clip")) names.add(nm);
-            }
-            for (java.lang.reflect.Method m : canvas.getSuperclass().getDeclaredMethods()) {
-                String nm = m.getName();
-                if ((nm.startsWith("draw") || nm.startsWith("clip")) && !nm.equals("drawText") && !nm.equals("drawTextRun")) names.add(nm);
-            }
-            XposedBridge.log("[ Obsidian ] DialerDbg methods " + names);
-            for (String method : names) {
-                try { XposedBridge.hookAllMethods(canvas, method, h); } catch (Throwable ignored) {}
-            }
-        } catch (Throwable t) {
-            XposedBridge.log("[ Obsidian ] DialerKeypadMod dbg: " + t);
-        }
-    }
-
     private static final java.util.WeakHashMap<View, Boolean> sHandled = new java.util.WeakHashMap<>();
 
     private void onAttached(View v) {
         try {
             if (sHandled.containsKey(v)) return;
             if ("voice_center_fragment_container".equals(idName(v))) { sHandled.put(v, true); photoSize(v); return; }
-            if ("1".equals(prop("persist.obsidian.dial_dbg", "0"))) {
-                String cn = v.getClass().getName(), id0 = idName(v);
-                if (cn.contains("Compose") || id0.startsWith("incall") || id0.contains("contact"))
-                    {
-                    Object pa = v.getParent();
-                    Object ga = pa instanceof View ? ((View) pa).getParent() : null;
-                    XposedBridge.log("[ Obsidian ] DialerDbg attach " + cn + " id=" + id0 + " " + v.getWidth() + "x" + v.getHeight()
-                            + " parent=" + (pa == null ? "-" : pa.getClass().getSimpleName() + "#" + (pa instanceof View ? ((View) pa).getId() : 0))
-                            + " grand=" + (ga == null ? "-" : ga.getClass().getSimpleName() + ":" + (ga instanceof View ? idName((View) ga) : "")));
-                }
-            }
             if ("androidx.compose.ui.platform.ComposeView".equals(v.getClass().getName())) {
                 boolean dataBox = false;
                 Object up = v.getParent();
@@ -1379,7 +1307,6 @@ public class DialerKeypadMod extends XposedMods {
         pinkCalls(lpparam.classLoader);
         callButtons(lpparam.classLoader);
         answerSlider(lpparam.classLoader);
-        dbgDraw(lpparam.classLoader);
         badges(lpparam.classLoader);
         XposedBridge.log("[ Obsidian ] DialerKeypadMod: hooks installed in " + PKG);
     }
