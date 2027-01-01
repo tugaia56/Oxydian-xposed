@@ -2,7 +2,9 @@
 # Registro dei consumi: ogni 10 minuti una riga (ora, epoch, livello, contatore di carica in uAh, stato, schermo) e i 5
 # processi piu' attivi. File in /data/local/tmp: battery_log.csv e battery_top.log (restano le ultime righe).
 PIDF=/data/local/tmp/oxydian_battery.pid
-if [ -f "$PIDF" ] && kill -0 "$(cat "$PIDF")" 2>/dev/null; then exit 0; fi
+# il numero salvato vale solo se e' ancora questo registro: dopo un riavvio puo' essere di un altro processo
+P=$(cat "$PIDF" 2>/dev/null)
+[ -n "$P" ] && grep -q oxydian_battery/logger.sh "/proc/$P/cmdline" 2>/dev/null && exit 0
 echo $$ > "$PIDF"
 LOG=/data/local/tmp/battery_log.csv
 TOP=/data/local/tmp/battery_top.log
