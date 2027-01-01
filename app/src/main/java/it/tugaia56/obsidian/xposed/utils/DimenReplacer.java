@@ -5,6 +5,7 @@ import android.content.res.TypedArray;
 import android.util.TypedValue;
 
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 import it.tugaia56.obsidian.xposed.bridge.XC_MethodHook;
@@ -22,8 +23,6 @@ public final class DimenReplacer {
     private static final class Entry {
         final String pkg, name;
         volatile float dp;
-        volatile int id;
-
         Entry(String pkg, String name, float dp) {
             this.pkg = pkg;
             this.name = name;
@@ -32,6 +31,7 @@ public final class DimenReplacer {
     }
 
     private static final Map<String, Entry> ENTRIES = new ConcurrentHashMap<>();
+    private static final Set<String> NAMES = ConcurrentHashMap.newKeySet();
     private static final String[] METHODS = {"getDimension", "getDimensionPixelSize", "getDimensionPixelOffset"};
     private static volatile boolean installed;
 
@@ -43,6 +43,7 @@ public final class DimenReplacer {
         Entry entry = ENTRIES.get(key);
         if (entry != null) entry.dp = dp;
         else ENTRIES.put(key, new Entry(pkg, name, dp));
+        NAMES.add(name);
         if (!installed) install();
     }
 
@@ -66,17 +67,24 @@ public final class DimenReplacer {
     }
 
     private static void apply(XC_MethodHook.MethodHookParam param, String method, Resources res, int id) {
-        for (Entry entry : ENTRIES.values()) {
-            // il numero della risorsa si cerca finche' non si trova: puo' servire quella del pacchetto non ancora caricata
-            if (entry.id == 0) entry.id = res.getIdentifier(entry.name, "dimen", entry.pkg);
-            if (entry.id != id) continue;
-            // lo stesso numero puo' esistere in un altro pacchetto: si controlla che sia proprio quello
-            if (!entry.pkg.equals(res.getResourcePackageName(id))) continue;
-            float px = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, entry.dp, res.getDisplayMetrics());
-            if ("getDimension".equals(method)) param.setResult(px);
-            else if ("getDimensionPixelSize".equals(method)) param.setResult(px > 0 ? Math.max(1, Math.round(px)) : 0);
-            else param.setResult((int) px);
-            return;
+        Entry entry = find(res, id);
+        if (entry == null) return;
+        float px = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, entry.dp, res.getDisplayMetrics());
+        if ("getDimension".equals(method)) param.setResult(px);
+        else if ("getDimensionPixelSize".equals(method)) param.setResult(px > 0 ? Math.max(1, Math.round(px)) : 0);
+        else param.setResult((int) px);
+    }
+
+    /** Dal numero al nome (lettura diretta) invece che dal nome al numero (ricerca lenta, rifatta ad ogni misura se il nome non c'e'). */
+    private static Entry find(Resources res, int id) {
+        if (id == 0) return null;
+        try {
+            String name = res.getResourceEntryName(id);
+            if (!NAMES.contains(name)) return null;
+            Entry entry = ENTRIES.get(res.getResourcePackageName(id) + ":" + name);
+            return entry != null && "dimen".equals(res.getResourceTypeName(id)) ? entry : null;
+        } catch (Resources.NotFoundException e) {
+            return null;
         }
     }
 }

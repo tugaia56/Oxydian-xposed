@@ -4,9 +4,8 @@ import android.content.res.Resources;
 import android.graphics.drawable.Drawable;
 import android.util.TypedValue;
 
-import java.util.HashMap;
 import java.util.Map;
-import java.util.WeakHashMap;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 import it.tugaia56.obsidian.xposed.bridge.XC_MethodHook;
@@ -37,8 +36,8 @@ public final class DrawableReplacer {
     }
 
     private static final Map<String, Entry> ENTRIES = new ConcurrentHashMap<>();
-    /** Per ogni Resources: numero della risorsa -> sostituzione. Si calcola una volta sola. */
-    private static final Map<Resources, Map<Integer, Entry>> BY_ID = new WeakHashMap<>();
+    /** Solo i nomi (senza pacchetto) da sostituire: scarta subito tutti gli altri disegni. */
+    private static final Set<String> NAMES = ConcurrentHashMap.newKeySet();
     private static volatile boolean installed;
 
     private DrawableReplacer() {}
@@ -46,7 +45,7 @@ public final class DrawableReplacer {
     /** Il disegno pkg:drawable/name viene creato da loader (in tutto il processo in cui si chiama). */
     public static synchronized void replace(String pkg, String name, Loader loader) {
         ENTRIES.put(pkg + ":" + name, new Entry(pkg, name, loader));
-        synchronized (BY_ID) { BY_ID.clear(); }   // le risorse gia' viste vanno riviste con la voce nuova
+        NAMES.add(name);
         if (!installed) install();
     }
 
@@ -62,7 +61,7 @@ public final class DrawableReplacer {
                         Resources res = (Resources) a[0];
                         int id = (Integer) a[2];
                         if (id == 0) return;
-                        Entry entry = lookup(res).get(id);
+                        Entry entry = find(res, id);
                         if (entry == null) return;
                         Drawable d = entry.loader.newDrawable(res, id);
                         if (d != null) param.setResult(d);
@@ -77,19 +76,18 @@ public final class DrawableReplacer {
         }
     }
 
-    private static Map<Integer, Entry> lookup(Resources res) {
-        synchronized (BY_ID) {
-            Map<Integer, Entry> map = BY_ID.get(res);
-            if (map == null) {
-                map = new HashMap<>();
-                for (Entry entry : ENTRIES.values()) {
-                    int id = res.getIdentifier(entry.name, "drawable", entry.pkg);
-                    // lo stesso numero puo' esistere in un altro pacchetto: si controlla che sia proprio quello
-                    if (id != 0 && entry.pkg.equals(res.getResourcePackageName(id))) map.put(id, entry);
-                }
-                BY_ID.put(res, map);
-            }
-            return map;
+    /**
+     * Dal numero al nome e' una lettura diretta; dal nome al numero (getIdentifier) e' una ricerca lenta, che rifatta per ogni
+     * Resources bloccava l'avvio di SystemUI (ANR).
+     */
+    private static Entry find(Resources res, int id) {
+        try {
+            String name = res.getResourceEntryName(id);
+            if (!NAMES.contains(name)) return null;
+            Entry entry = ENTRIES.get(res.getResourcePackageName(id) + ":" + name);
+            return entry != null && "drawable".equals(res.getResourceTypeName(id)) ? entry : null;
+        } catch (Resources.NotFoundException e) {
+            return null;
         }
     }
 }
