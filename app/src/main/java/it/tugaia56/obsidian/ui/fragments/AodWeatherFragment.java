@@ -78,6 +78,10 @@ public class AodWeatherFragment extends Fragment {
     private static final String KEY_FONT_SWITCH    = "aod_weather_custom_font_enabled";
     private static final String KEY_ICON_PACK      = "weather_icon_pack";         // shared
 
+    private static final String KEY_WIDGET         = "aod_weather_widget";        // "" = meteo Oxydian
+    private static final String KEY_WIDGET_W       = "aod_weather_widget_w";      // dp
+    private static final String KEY_WIDGET_H       = "aod_weather_widget_h";
+
     private RecyclerView mRv;
     private final List<DarkShadowItem> mColorItems = new ArrayList<>();
     private DarkShadowColorListener mColorAdapter;
@@ -144,7 +148,17 @@ public class AodWeatherFragment extends Fragment {
         List<Object> topRows = new ArrayList<>();
         topRows.add(weatherSwitch);
 
-        if (mWeatherExpanded) {
+        // stessa scelta della schermata di blocco: con un widget le opzioni della pillola non servono
+        boolean widget = !ObsidianPrefs.getString(KEY_WIDGET, "").isEmpty();
+        WeatherWidgetPicker picker = new WeatherWidgetPicker(this, KEY_WIDGET, WeatherWidgetPicker.AOD_HOST_ID, this::rebuild);
+        if (mWeatherExpanded) topRows.add(picker.choiceItem());
+        if (mWeatherExpanded && widget) {
+            ListWidgetAdapter.ListItem settings = picker.settingsItem();
+            if (settings != null) topRows.add(settings);
+            topRows.add(sliderItem(getString(R.string.weather_widget_width), KEY_WIDGET_W, 80, 360, 200, "dp", 5));
+            topRows.add(sliderItem(getString(R.string.weather_widget_height), KEY_WIDGET_H, 60, 360, 185, "dp", 5));
+        }
+        if (mWeatherExpanded && !widget) {
             topRows.add(singleChoiceItem(getString(R.string.weather_update_interval_title),
                     KEY_UPDATE_INTERVAL, R.array.weather_update_interval_entries));
             topRows.add(lastUpdateItem());
@@ -160,7 +174,7 @@ public class AodWeatherFragment extends Fragment {
         }
         GroupUtils.addGroup(chain, topRows);
 
-        if (mWeatherExpanded) {
+        if (mWeatherExpanded && !widget) {
             // 2026-09-28: era aod_clock_prefs ("Orologio") per errore di copia — questa sezione
             // è sui dati meteo mostrati (posizione/condizione/umidità/vento), non sull'orologio.
             chain.add(new SectionTitleAdapter(List.of(getString(R.string.weather_elements_section))));
@@ -173,9 +187,9 @@ public class AodWeatherFragment extends Fragment {
                     sliderItem(getString(R.string.weather_image_size), KEY_IMAGE_SIZE, 13, 24, 18, "dp")));
         }
 
-        chain.add(colorRow());
+        if (!widget) chain.add(colorRow());
 
-        if (mWeatherExpanded) {
+        if (mWeatherExpanded && !widget) {
             boolean manual = ObsidianPrefs.getBoolean(KEY_LOC_SWITCH, false);
             SwitchWidgetAdapter.SwitchItem locSwitch = new SwitchWidgetAdapter.SwitchItem(
                     getString(R.string.weather_location_mode_title), getString(R.string.weather_location_mode_summary), !manual, null);
@@ -199,6 +213,8 @@ public class AodWeatherFragment extends Fragment {
             locRows.add(prefSwitch(getString(R.string.weather_centered), getString(R.string.weather_centered_summary), KEY_CENTERED));
             GroupUtils.addGroup(chain, locRows);
         }
+        if (widget) GroupUtils.addGroup(chain, List.of(
+                prefSwitch(getString(R.string.weather_centered), getString(R.string.weather_centered_summary), KEY_CENTERED)));
 
         SwitchWidgetAdapter.SwitchItem marginsSwitch = gatingSwitch(getString(R.string.weather_custom_margins), getString(R.string.weather_custom_margins_summary), KEY_MARGINS_SWITCH);
         marginsSwitch.onChanged = () -> {
@@ -225,7 +241,7 @@ public class AodWeatherFragment extends Fragment {
         List<Object> fontRows = new ArrayList<>();
         fontRows.add(fontSwitch);
         if (mFontExpanded) fontRows.add(stubItem(getString(R.string.pick_font_title), getString(R.string.pick_font_summary)));
-        GroupUtils.addGroup(chain, fontRows);
+        if (!widget) GroupUtils.addGroup(chain, fontRows);
 
         android.os.Parcelable scrollState = mRv.getLayoutManager() != null
                 ? mRv.getLayoutManager().onSaveInstanceState() : null;

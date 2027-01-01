@@ -81,6 +81,10 @@ public class AodWeather extends XposedMods {
     private ViewGroup mRootLayout;
     private LinearLayout mContainer;
     private CurrentWeatherView mWeatherView;
+    /** Widget scelto nella pagina meteo dell'AOD ("" = meteo Oxydian). */
+    private String mWidget = "";
+    private int mWidgetW = 200, mWidgetH = 185;
+    private LockAppWidget mAppWidget;
 
     public AodWeather(Context context) {
         super(context);
@@ -114,6 +118,9 @@ public class AodWeather extends XposedMods {
         mMarginLeft = Xprefs.getInt(KEY_MARGIN_LEFT, 0);
         mTextSize = Xprefs.getInt(KEY_TEXT_SIZE, 16);
         mImageSize = Xprefs.getInt(KEY_IMAGE_SIZE, 18);
+        mWidget = Xprefs.getString("aod_weather_widget", "");
+        mWidgetW = Xprefs.getInt("aod_weather_widget_w", 200);
+        mWidgetH = Xprefs.getInt("aod_weather_widget_h", 185);
         refreshView();
     }
 
@@ -177,17 +184,34 @@ public class AodWeather extends XposedMods {
         mWeatherView.updateSizes(mTextSize, mImageSize);
         mWeatherView.updateColor(mColorOn ? (mColorUseAccent ? appAccentColor() : mColor) : Color.WHITE);
         mWeatherView.setGravityCentered(mCentered);
-        mWeatherView.setVisibility(mEnabled ? android.view.View.VISIBLE : android.view.View.GONE);
+        boolean widget = showWidget();
+        mWeatherView.setVisibility(mEnabled && !widget ? android.view.View.VISIBLE : android.view.View.GONE);
         if (mContainer != null) {
             LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) mContainer.getLayoutParams();
             if (lp != null) {
                 int density = (int) mContext.getResources().getDisplayMetrics().density;
-                lp.setMargins(mMarginsOn ? mMarginLeft * density : 20 * density,
+                lp.setMargins(mMarginsOn ? mMarginLeft * density : widget && mCentered ? 0 : 20 * density,
                         mMarginsOn ? mMarginTop * density : 0, 0, 0);
+                // per centrare il widget il contenitore deve essere largo quanto lo schermo
+                lp.width = mWidget.isEmpty() ? ViewGroup.LayoutParams.WRAP_CONTENT : ViewGroup.LayoutParams.MATCH_PARENT;
                 mContainer.setGravity(mCentered ? Gravity.CENTER_HORIZONTAL : Gravity.START);
                 mContainer.setLayoutParams(lp);
             }
         }
+    }
+
+    /** true = al posto della pillola c'e' il widget; se non e' disponibile resta la pillola. */
+    private boolean showWidget() {
+        if (mContainer == null) return false;
+        if (!mEnabled || mWidget.isEmpty()) {
+            if (mAppWidget != null) {
+                if (mWidget.isEmpty()) mAppWidget.release();
+                else mAppWidget.hide();
+            }
+            return false;
+        }
+        if (mAppWidget == null) mAppWidget = new LockAppWidget(mContext, LockAppWidget.AOD_HOST_ID);
+        return mAppWidget.show(mContainer, mWidget, mWidgetW, mWidgetH);
     }
 
     private void requestWeatherIfStale() {

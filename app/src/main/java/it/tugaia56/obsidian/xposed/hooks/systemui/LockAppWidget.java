@@ -29,7 +29,9 @@ import it.tugaia56.obsidian.xposed.bridge.XposedHelpers;
  */
 final class LockAppWidget {
 
-    private static final int HOST_ID = 0x0B5D;
+    static final int HOST_ID = 0x0B5D;
+    /** L'AOD ha il suo host: il suo widget e le sue impostazioni sono separati da quelli del blocco. */
+    static final int AOD_HOST_ID = 0x0B5E;
 
     /** L'ActivityStarter di SystemUI: senza, l'app si apre "dietro" al blocco schermo. */
     private static Object sActivityStarter;
@@ -55,7 +57,14 @@ final class LockAppWidget {
     private int mWidthDp, mHeightDp;
     private boolean mReleased;
 
-    LockAppWidget(Context context) { mContext = context; }
+    private final int mHostId;
+
+    LockAppWidget(Context context) { this(context, HOST_ID); }
+
+    LockAppWidget(Context context, int hostId) {
+        mContext = context;
+        mHostId = hostId;
+    }
 
     /**
      * Mette il widget scelto in {@code parent}. Gira a ogni passaggio del blocco schermo: se nulla e'
@@ -110,7 +119,7 @@ final class LockAppWidget {
         if (mReleased) return;
         try {
             hide();
-            if (mHost == null) mHost = new AppWidgetHost(mContext, HOST_ID);
+            if (mHost == null) mHost = new AppWidgetHost(mContext, mHostId);
             mHost.stopListening();
             mHost.deleteHost();
         } catch (Throwable t) {
@@ -166,10 +175,10 @@ final class LockAppWidget {
                     });
             return AppWidgetHost.class
                     .getConstructor(Context.class, int.class, handlerClass, Looper.class)
-                    .newInstance(mContext, HOST_ID, handler, Looper.getMainLooper());
+                    .newInstance(mContext, mHostId, handler, Looper.getMainLooper());
         } catch (Throwable t) {
             XposedBridge.log("[ Obsidian ] LockAppWidget: default click handling " + t);
-            return new AppWidgetHost(mContext, HOST_ID);
+            return new AppWidgetHost(mContext, mHostId);
         }
     }
 
