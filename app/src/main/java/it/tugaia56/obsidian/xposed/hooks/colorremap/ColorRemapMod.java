@@ -200,6 +200,13 @@ public class ColorRemapMod extends XposedMods {
         fdroid.put(0x01315E, WHITE);  // icona sopra il colore primario
         fdroid.put(0xBACF82, ACCENT); // testo verde nelle Impostazioni
         RULES.put("org.fdroid.fdroid", fdroid);
+        // MMRL (com.dergoogler.mmrl): Compose con i neri scritti nel codice -> sfondo, card e pulsanti del Theme
+        Map<Integer, Integer> mmrl = new HashMap<>();
+        mmrl.put(0x0F0F0F, PAGE);   // sfondo delle pagine
+        mmrl.put(0x161616, TILE);   // card e barra in basso
+        mmrl.put(0x202020, CARD);   // pulsanti e riquadri dentro le card
+        mmrl.put(0x262626, CARD);
+        RULES.put("com.dergoogler.mmrl", mmrl);
         // Aurora Store (com.aurora.store): il numero degli aggiornamenti (pallino sull'icona Aggiornamenti) e' Compose con i
         // colori "errore" di Material 3 scritti nel codice: sfondo #f2b8b5 -> rosso del Theme (holo_red_dark), numero #601410 -> bianco
         Map<Integer, Integer> aurora = new HashMap<>();
