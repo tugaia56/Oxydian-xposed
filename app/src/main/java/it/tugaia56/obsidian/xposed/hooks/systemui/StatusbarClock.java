@@ -371,14 +371,10 @@ public class StatusbarClock extends XposedMods {
         try { return Integer.parseInt(s); } catch (Throwable t) { return def; }
     }
 
-    /** Reads clock font size live from Xprefs, falls back to cached mSize. */
+    /** Clock font size for the hooks. Uses the value kept by updatePrefs: these hooks run on every
+     *  measure and text change, and a live Xprefs read is an IPC query each time. */
     private int liveClockSize() {
-        if (!mClockStyleOn) return 0; // spegne anche i 3 hook StatClock (onMeasure/config/minWidth) sotto
-        try {
-            return (Xprefs != null) ? Xprefs.getInt("status_bar_clock_size", mSize) : mSize;
-        } catch (Throwable t) {
-            return mSize;
-        }
+        return mClockStyleOn ? mSize : 0; // 0 spegne anche i 3 hook StatClock (onMeasure/config/minWidth) sotto
     }
 
     /** Read an int pref directly from the XML file — no ContentProvider needed. */
