@@ -272,6 +272,17 @@ public class ColorRemapMod extends XposedMods {
         FILL_RULES.put("com.anthropic.claude", claudeFill);
     }
 
+    /** Riempimenti che cambiano solo sui riquadri grandi (card): la pillola della barra in basso, dello stesso colore, resta com'e'. */
+    private static final Map<String, Map<Integer, Integer>> BIG_FILL = new HashMap<>();
+
+    static {
+        // KernelSU Next (com.rifsxd.ksunext): card dei moduli accesi nell'accento "trasparente" #5e5ca6 -> card scure del Theme
+        Map<Integer, Integer> ksuCards = new HashMap<>();
+        ksuCards.put(0x5E5CA6, TILE);
+        BIG_FILL.put("com.rifsxd.ksunext", ksuCards);
+        RULES.put("com.rifsxd.ksunext", new HashMap<>());  // nessuno scambio di colore: serve solo BIG_FILL
+    }
+
     /** Riempimenti che prendono il colore del tema e un bordo accento (card): colore originale -> ruolo del riempimento. Si agisce al momento del disegno. */
     private static final Map<String, Map<Integer, Integer>> BORDER_FILL = new HashMap<>();
 
@@ -608,6 +619,92 @@ public class ColorRemapMod extends XposedMods {
                     ok += 2;
                 }
             } catch (Throwable t) { log("BaseRecordingCanvas.drawRoundRect", t); }
+        }
+        final Map<Integer, Integer> bigFill = BIG_FILL.get(lp.packageName);
+        if (bigFill != null) {
+            try {
+                Class<?> rc = XposedHelpers.findClassIfExists("android.graphics.BaseRecordingCanvas", lp.classLoader);
+                if (rc != null) {
+                    final android.util.DisplayMetrics dm = Resources.getSystem().getDisplayMetrics();
+                    XC_MethodHook wide = new XC_MethodHook() {
+                        @Override protected void beforeHookedMethod(MethodHookParam p) {
+                            try {
+                                if (sBusy.get() != null || !night()) return;
+                                Paint paint = (Paint) p.args[p.args.length - 1];
+                                int c = paint.getColor();
+                                Integer role = bigFill.get(c & 0xFFFFFF);
+                                if (role == null) return;
+                                float w, h;
+                                Object a0 = p.args[0];
+                                if (a0 instanceof android.graphics.RectF) {
+                                    w = ((android.graphics.RectF) a0).width();
+                                    h = ((android.graphics.RectF) a0).height();
+                                } else if (a0 instanceof android.graphics.Path) {
+                                    android.graphics.RectF b = new android.graphics.RectF();
+                                    ((android.graphics.Path) a0).computeBounds(b, true);
+                                    w = b.width();
+                                    h = b.height();
+                                } else {
+                                    w = (Float) p.args[2] - (Float) p.args[0];
+                                    h = (Float) p.args[3] - (Float) p.args[1];
+                                }
+                                if (w < 0.6f * dm.widthPixels || h < 72f * dm.density) return;
+                                if (!sReady) load();
+                                if (!sReady || sColors[role] < 0) return;
+                                p.setObjectExtra("old", c);
+                                paint.setColor((c & 0xFF000000) | sColors[role]);
+                            } catch (Throwable ignored) {}
+                        }
+
+                        @Override protected void afterHookedMethod(MethodHookParam p) {
+                            try {
+                                Object old = p.getObjectExtra("old");
+                                if (old != null) ((Paint) p.args[p.args.length - 1]).setColor((Integer) old);
+                            } catch (Throwable ignored) {}
+                        }
+                    };
+                    XposedHelpers.findAndHookMethod(rc, "drawRoundRect", float.class, float.class, float.class, float.class, float.class, float.class, Paint.class, wide);
+                    XposedHelpers.findAndHookMethod(rc, "drawRoundRect", android.graphics.RectF.class, float.class, float.class, Paint.class, wide);
+                    XposedHelpers.findAndHookMethod(rc, "drawRect", float.class, float.class, float.class, float.class, Paint.class, wide);
+                    XposedHelpers.findAndHookMethod(rc, "drawRect", android.graphics.RectF.class, Paint.class, wide);
+                    XposedHelpers.findAndHookMethod(rc, "drawPath", android.graphics.Path.class, Paint.class, wide);
+                    ok += 5;
+                }
+                // card con immagine: la sfumatura in basso finisce nello stesso colore -> stesso colore scuro (la trasparenza resta)
+                XC_MethodHook fade = new XC_MethodHook() {
+                    @Override protected void beforeHookedMethod(MethodHookParam p) {
+                        try {
+                            if (sBusy.get() != null || !night()) return;
+                            Object a = p.args[4];
+                            int len = a instanceof int[] ? ((int[]) a).length : ((long[]) a).length;
+                            int[] ints = null;
+                            long[] longs = null;
+                            for (int i = 0; i < len; i++) {
+                                int c = a instanceof int[] ? ((int[]) a)[i] : Color.toArgb(((long[]) a)[i]);
+                                Integer role = bigFill.get(c & 0xFFFFFF);
+                                if (role == null) continue;
+                                if (!sReady) load();
+                                if (!sReady || sColors[role] < 0) return;
+                                int n = (c & 0xFF000000) | sColors[role];
+                                if (a instanceof int[]) {
+                                    if (ints == null) ints = ((int[]) a).clone();
+                                    ints[i] = n;
+                                } else {
+                                    if (longs == null) longs = ((long[]) a).clone();
+                                    longs[i] = Color.pack(n);
+                                }
+                            }
+                            if (ints != null) p.args[4] = ints;
+                            if (longs != null) p.args[4] = longs;
+                        } catch (Throwable ignored) {}
+                    }
+                };
+                for (Class<?> colors : new Class<?>[]{int[].class, long[].class}) {
+                    XposedHelpers.findAndHookConstructor(android.graphics.LinearGradient.class, float.class, float.class, float.class, float.class,
+                            colors, float[].class, android.graphics.Shader.TileMode.class, fade);
+                    ok++;
+                }
+            } catch (Throwable t) { log("big fill", t); }
         }
         final Map<Integer, Integer> bf = BORDER_FILL.get(lp.packageName);
         if (bf != null) {
